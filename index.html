@@ -143,8 +143,8 @@
               <div>
                 <div class="player-name">${p.username || ""}</div>
                 <div class="meta">
-                  ${p.role ? `<span class="tag tag-role">${p.role}</span>` : ""}
-                  ${p.team_power ? `<span class="tag">${p.team_power}</span>` : ""}
+                  ${p.role ? `<span class="tag tag-role">${p.roles}</span>` : ""}
+                  ${p.team_power ? `<span class="tag">${formatPoints(p.team_power)}</span>` : ""}
                   ${badges}
                 </div>
               </div>
