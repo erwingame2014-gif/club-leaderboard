@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Club Leaderboard</title>
+  <title>The Relax Top 3 Club</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -14,42 +14,48 @@
       --muted: #93a4bc;
       --gold: #f5b942;
       --accent: #38bdf8;
+      --danger: #ef4444;
       --badge-bg: #1e2d44;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; }
     .container { max-width: 680px; margin: 0 auto; }
-    .login-box, .topbar, .row-card {
+    .login-box, .topbar, .row-card, .admin-panel {
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: 12px;
     }
     .login-box { padding: 24px; margin-top: 40px; }
-    .login-box h2 { margin-bottom: 12px; }
-    .login-box input {
-      width: 100%; padding: 12px; margin-bottom: 12px;
+    .login-box h2, .admin-panel h3 { margin-bottom: 12px; }
+    input, select {
+      width: 100%; padding: 11px 12px; margin-bottom: 10px;
       border-radius: 8px; border: 1px solid var(--card-border);
-      background: var(--bg); color: var(--text);
+      background: var(--bg); color: var(--text); font-size: 14px;
     }
     button {
       background: var(--accent); color: #071019; font-weight: 700;
-      border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer;
+      border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;
     }
+    button.secondary { background: #26354d; color: var(--text); }
+    button.danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
     .topbar {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 16px; margin-bottom: 14px;
+      padding: 14px 16px; margin-bottom: 14px; gap: 8px;
     }
+    .topbar-actions { display: flex; gap: 8px; }
     .live-pill {
       background: #163b2d; color: #4ade80; font-size: 12px; font-weight: 700;
       padding: 3px 8px; border-radius: 999px; margin-left: 8px;
     }
+    .admin-panel { padding: 16px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-card {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px; margin-bottom: 10px;
+      padding: 14px 16px; margin-bottom: 10px; gap: 12px;
     }
     .left { display: flex; align-items: center; gap: 12px; }
     .rank {
-      width: 30px; height: 30px; border-radius: 8px;
+      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
       display: grid; place-items: center; font-weight: 800;
       background: #253349; color: var(--text);
     }
@@ -61,7 +67,10 @@
       border-radius: 6px; background: var(--badge-bg); color: var(--muted);
     }
     .tag-role { color: var(--gold); }
-    .points { font-weight: 800; font-size: 16px; color: var(--gold); text-align: right; }
+    .right { text-align: right; }
+    .points { font-weight: 800; font-size: 16px; color: var(--gold); }
+    .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+    .card-actions button { padding: 4px 8px; font-size: 11px; }
     .hidden { display: none; }
   </style>
 </head>
@@ -81,8 +90,35 @@
         <div>
           <strong>LEADERBOARD</strong><span class="live-pill">LIVE</span>
         </div>
-        <button onclick="signOut()" style="background:#26354d; color:var(--text);">Sign Out</button>
+        <div class="topbar-actions">
+          <button id="toggle-admin-btn" class="hidden" onclick="toggleAdminPanel()">+ Manage</button>
+          <button class="secondary" onclick="signOut()">Sign Out</button>
+        </div>
       </div>
+
+      <div id="admin-panel" class="admin-panel hidden">
+        <h3 id="form-title">Add / Update Player</h3>
+        <input type="hidden" id="edit-id" />
+        <div class="grid-2">
+          <input id="f-username" type="text" placeholder="Username (e.g. XMOH74X)" />
+          <select id="f-roles">
+            <option value="Member">Member</option>
+            <option value="AGM">AGM</option>
+            <option value="GM">GM</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <input id="f-power" type="number" placeholder="Team Power (e.g. 20373)" />
+          <input id="f-points" type="number" placeholder="Points (e.g. 1190000000)" />
+        </div>
+        <input id="f-badges" type="text" placeholder="Badges (comma-separated, e.g. MVP, Top Hitter)" />
+        <div style="display: flex; gap: 8px;">
+          <button onclick="savePlayer()">Save Player</button>
+          <button class="secondary" onclick="resetForm()">Clear</button>
+        </div>
+        <p id="admin-msg" style="margin-top: 8px; font-size: 13px;"></p>
+      </div>
+
       <div id="leaderboard-list"></div>
     </div>
   </div>
@@ -90,7 +126,11 @@
   <script>
     const SUPABASE_URL = "https://sxdevezjnusznpnorgjj.supabase.co";
     const SUPABASE_KEY = "sb_publishable_RYIQwrArxPGM15yCBamcxA_3nntNkBN";
+    const ADMIN_EMAIL = "erwingame2014@gmail.com";
+
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let currentPlayers = [];
+    let isAdmin = false;
 
     function formatPoints(num) {
       const n = Number(num) || 0;
@@ -115,6 +155,74 @@
       checkSession();
     }
 
+    function toggleAdminPanel() {
+      document.getElementById("admin-panel").classList.toggle("hidden");
+    }
+
+    function resetForm() {
+      document.getElementById("edit-id").value = "";
+      document.getElementById("f-username").value = "";
+      document.getElementById("f-roles").value = "Member";
+      document.getElementById("f-power").value = "";
+      document.getElementById("f-points").value = "";
+      document.getElementById("f-badges").value = "";
+      document.getElementById("form-title").textContent = "Add / Update Player";
+      document.getElementById("admin-msg").textContent = "";
+    }
+
+    function editPlayer(id) {
+      const p = currentPlayers.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("admin-panel").classList.remove("hidden");
+      document.getElementById("form-title").textContent = `Editing ${p.username}`;
+      document.getElementById("edit-id").value = p.id;
+      document.getElementById("f-username").value = p.username || "";
+      document.getElementById("f-roles").value = p.roles || "Member";
+      document.getElementById("f-power").value = p.team_power || "";
+      document.getElementById("f-points").value = p.points || "";
+      document.getElementById("f-badges").value = p.badges || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function savePlayer() {
+      const id = document.getElementById("edit-id").value;
+      const msgEl = document.getElementById("admin-msg");
+      const payload = {
+        username: document.getElementById("f-username").value.trim(),
+        roles: document.getElementById("f-roles").value,
+        team_power: Number(document.getElementById("f-power").value) || 0,
+        points: Number(document.getElementById("f-points").value) || 0,
+        badges: document.getElementById("f-badges").value.trim()
+      };
+
+      if (!payload.username) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "Username is required.";
+        return;
+      }
+
+      const { error } = id
+        ? await db.from("players").update(payload).eq("id", id)
+        : await db.from("players").insert([payload]);
+
+      if (error) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = error.message;
+      } else {
+        resetForm();
+        msgEl.style.color = "#4ade80";
+        msgEl.textContent = "Saved!";
+        loadLeaderboard();
+      }
+    }
+
+    async function deletePlayer(id, username) {
+      if (!confirm(`Remove ${username} from the leaderboard?`)) return;
+      const { error } = await db.from("players").delete().eq("id", id);
+      if (error) alert(error.message);
+      else loadLeaderboard();
+    }
+
     async function loadLeaderboard() {
       const { data, error } = await db
         .from("players")
@@ -127,7 +235,8 @@
         return;
       }
 
-      container.innerHTML = data.map((p, idx) => {
+      currentPlayers = data || [];
+      container.innerHTML = currentPlayers.map((p, idx) => {
         const rank = idx + 1;
         const badges = (p.badges || "")
           .split(",")
@@ -136,6 +245,13 @@
           .map(b => `<span class="tag">${b}</span>`)
           .join("");
 
+        const adminControls = isAdmin ? `
+          <div class="card-actions">
+            <button class="secondary" onclick="editPlayer(${p.id})">Edit</button>
+            <button class="danger" onclick="deletePlayer(${p.id}, '${(p.username || "").replace(/'/g, "\\'")}')">Delete</button>
+          </div>
+        ` : "";
+
         return `
           <div class="row-card">
             <div class="left">
@@ -143,13 +259,16 @@
               <div>
                 <div class="player-name">${p.username || ""}</div>
                 <div class="meta">
-                  ${p.role ? `<span class="tag tag-role">${p.roles}</span>` : ""}
+                  ${p.roles ? `<span class="tag tag-role">${p.roles}</span>` : ""}
                   ${p.team_power ? `<span class="tag">${formatPoints(p.team_power)}</span>` : ""}
                   ${badges}
                 </div>
               </div>
             </div>
-            <div class="points">${formatPoints(p.points)}</div>
+            <div class="right">
+              <div class="points">${formatPoints(p.points)}</div>
+              ${adminControls}
+            </div>
           </div>
         `;
       }).join("");
@@ -158,8 +277,12 @@
     async function checkSession() {
       const { data: { session } } = await db.auth.getSession();
       const loggedIn = Boolean(session);
+      isAdmin = loggedIn && session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
       document.getElementById("login-view").classList.toggle("hidden", loggedIn);
       document.getElementById("board-view").classList.toggle("hidden", !loggedIn);
+      document.getElementById("toggle-admin-btn").classList.toggle("hidden", !isAdmin);
+      if (!isAdmin) document.getElementById("admin-panel").classList.add("hidden");
       if (loggedIn) loadLeaderboard();
     }
 
