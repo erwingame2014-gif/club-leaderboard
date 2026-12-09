@@ -26,6 +26,7 @@
       --badge-bg: #1e2d44;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--text); padding: 16px; }
     .container { max-width: 680px; margin: 0 auto; }
     .login-box, .topbar, .row-card, .admin-panel, .section-card {
@@ -114,6 +115,23 @@
     .section-body th, .section-body td {
       border: 1px solid var(--card-border); padding: 7px 10px;
     }
+    .player-round-block {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+      scroll-margin-top: 16px;
+    }
+    .player-round-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .back-to-top-btn {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
     .hidden { display: none; }
   </style>
 </head>
@@ -133,7 +151,7 @@
     </div>
 
     <div id="board-view" class="hidden">
-      <div class="topbar">
+      <div id="page-top" class="topbar">
         <div>
           <strong>RELAX TOP 3 CLUB</strong><span class="live-pill">HOME</span>
         </div>
@@ -192,7 +210,7 @@
       </div>
 
       <div id="view-text-section" class="section-card hidden">
-        <div class="section-header">
+        <div id="prev-round-top" class="section-header">
           <h3 id="section-display-title">Section</h3>
           <span id="section-updated" style="font-size: 12px; color: var(--muted);"></span>
         </div>
@@ -219,6 +237,14 @@
     let currentPlayers = [];
     let sectionsData = {};
     let isAdmin = false;
+
+    function slugifyPlayer(name) {
+      return String(name || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    }
 
     function formatPoints(num) {
       const n = Number(num) || 0;
@@ -326,6 +352,30 @@
       }
     }
 
+    function ensurePrevRoundTargets(bodyEl) {
+      if (!bodyEl) return;
+      bodyEl.querySelectorAll("[data-player-score]").forEach(btn => {
+        const playerName = btn.getAttribute("data-player-score") || "";
+        const slug = slugifyPlayer(playerName);
+        if (!slug) return;
+        const targetId = `player-scores-${slug}`;
+
+        if (!document.getElementById(targetId)) {
+          const fallbackBlock = document.createElement("div");
+          fallbackBlock.id = targetId;
+          fallbackBlock.className = "player-round-block";
+          fallbackBlock.innerHTML = `
+            <div class="player-round-header">
+              <h3>${playerName} — Round Breakdown</h3>
+              <button type="button" class="secondary back-to-top-btn" data-scroll-top="prev-round-top">Back to Top</button>
+            </div>
+            <p style="color: var(--muted);">Round-by-round table has not been published for ${playerName} yet.</p>
+          `;
+          bodyEl.appendChild(fallbackBlock);
+        }
+      });
+    }
+
     function renderActiveTab() {
       const isCurrent = currentTab === "current_round";
       document.getElementById("view-current-round").classList.toggle("hidden", !isCurrent);
@@ -333,11 +383,16 @@
 
       if (!isCurrent) {
         const item = sectionsData[currentTab] || { content: "No updates yet.", updated_at: null };
+        const bodyEl = document.getElementById("section-display-body");
         document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
-        document.getElementById("section-display-body").innerHTML = item.content || "No updates yet.";
+        bodyEl.innerHTML = item.content || "No updates yet.";
         document.getElementById("section-updated").textContent = item.updated_at
           ? "Updated " + new Date(item.updated_at).toLocaleDateString()
           : "";
+
+        if (currentTab === "prev_round") {
+          ensurePrevRoundTargets(bodyEl);
+        }
       }
     }
 
@@ -503,11 +558,16 @@
         switchTab("prev_round");
       }
 
+      const slug = slugifyPlayer(playerName);
       const normalizedName = playerName.trim().toUpperCase();
+
       const runScroll = () => {
         const bodyEl = document.getElementById("section-display-body");
+        ensurePrevRoundTargets(bodyEl);
+
         const headings = bodyEl ? Array.from(bodyEl.querySelectorAll("h1, h2, h3, h4, [id]")) : [];
         const target =
+          (slug ? document.getElementById(`player-scores-${slug}`) : null) ||
           document.getElementById(`player-scores-${playerName}`) ||
           headings.find(el => el.textContent && el.textContent.trim().toUpperCase() === normalizedName) ||
           document.getElementById("view-text-section");
@@ -524,6 +584,13 @@
     }
 
     document.addEventListener("click", (event) => {
+      const topBtn = event.target.closest("[data-scroll-top]");
+      if (topBtn) {
+        const topEl = document.getElementById(topBtn.getAttribute("data-scroll-top")) || document.getElementById("page-top");
+        if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
       const btn = event.target.closest("[data-player-score]");
       if (!btn) return;
       const playerName = btn.getAttribute("data-player-score");
