@@ -1,0 +1,184 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2639
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;\f1\fswiss\fcharset0 ArialMT;}
+{\colortbl;\red255\green255\blue255;\red26\green26\blue26;\red255\green255\blue255;}
+{\*\expandedcolortbl;;\cssrgb\c13333\c13333\c13333;\cssrgb\c100000\c100000\c100000;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="en">\
+<head>\
+  <meta charset="UTF-8" />\
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\
+  <title>Club Leaderboard</title>\
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\
+  <style>\
+    :root \{\
+      --bg: #0b111a;\
+      --card: #131c2b;\
+      --card-border: #223047;\
+      --text: #f3f6fa;\
+      --muted: #93a4bc;\
+      --gold: #f5b942;\
+      --accent: #38bdf8;\
+      --badge-bg: #1e2d44;\
+    \}\
+    * \{ box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; \}\
+    body \{ background: var(--bg); color: var(--text); padding: 16px; \}\
+    .container \{ max-width: 680px; margin: 0 auto; \}\
+    .login-box, .topbar, .row-card \{\
+      background: var(--card);\
+      border: 1px solid var(--card-border);\
+      border-radius: 12px;\
+    \}\
+    .login-box \{ padding: 24px; margin-top: 40px; \}\
+    .login-box h2 \{ margin-bottom: 12px; \}\
+    .login-box input \{\
+      width: 100%; padding: 12px; margin-bottom: 12px;\
+      border-radius: 8px; border: 1px solid var(--card-border);\
+      background: var(--bg); color: var(--text);\
+    \}\
+    button \{\
+      background: var(--accent); color: #071019; font-weight: 700;\
+      border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer;\
+    \}\
+    .topbar \{\
+      display: flex; justify-content: space-between; align-items: center;\
+      padding: 14px 16px; margin-bottom: 14px;\
+    \}\
+    .live-pill \{\
+      background: #163b2d; color: #4ade80; font-size: 12px; font-weight: 700;\
+      padding: 3px 8px; border-radius: 999px; margin-left: 8px;\
+    \}\
+    .row-card \{\
+      display: flex; align-items: center; justify-content: space-between;\
+      padding: 14px 16px; margin-bottom: 10px;\
+    \}\
+    .left \{ display: flex; align-items: center; gap: 12px; \}\
+    .rank \{\
+      width: 30px; height: 30px; border-radius: 8px;\
+      display: grid; place-items: center; font-weight: 800;\
+      background: #253349; color: var(--text);\
+    \}\
+    .rank-1 \{ background: var(--gold); color: #1b1404; \}\
+    .player-name \{ font-weight: 700; font-size: 15px; \}\
+    .meta \{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; \}\
+    .tag \{\
+      font-size: 11px; font-weight: 700; padding: 2px 8px;\
+      border-radius: 6px; background: var(--badge-bg); color: var(--muted);\
+    \}\
+    .tag-role \{ color: var(--gold); \}\
+    .points \{ font-weight: 800; font-size: 16px; color: var(--gold); text-align: right; \}\
+    .hidden \{ display: none; \}\
+  </style>\
+</head>\
+<body>\
+  <div class="container">\
+    <div id="login-view" class="login-box">\
+      <h2>Club Leaderboard Login</h2>\
+      <p style="color: var(--muted); margin-bottom: 16px;">Sign in with your club account to view live standings.</p>\
+      <input id="email" type="email" placeholder="Email address" />\
+      <input id="password" type="password" placeholder="Password" />\
+      <button onclick="signIn()">Sign In</button>\
+      <p id="auth-error" style="color: #f87171; margin-top: 10px;"></p>\
+    </div>\
+\
+    <div id="board-view" class="hidden">\
+      <div class="topbar">\
+        <div>\
+          <strong>LEADERBOARD</strong><span class="live-pill">LIVE</span>\
+        </div>\
+        <button onclick="signOut()" style="background:#26354d; color:var(--text);">Sign Out</button>\
+      </div>\
+      <div id="leaderboard-list"></div>\
+    </div>\
+  </div>\
+\
+  <script>\
+    const SUPABASE_URL = "
+\f1\fs20 \cf2 \cb3 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 https://sxdevezjnusznpnorgjj.supabase.co/rest/v1/
+\f0\fs24 \cf0 \cb1 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 ";\
+    const SUPABASE_KEY = "
+\f1\fs20 \cf2 \cb3 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 sb_secret_KsxgmN7EHl6DId21RYIwnQ_kRFtXgEw
+\f0\fs24 \cf0 \cb1 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 ";\
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);\
+\
+    function formatPoints(num) \{\
+      const n = Number(num) || 0;\
+      if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\\.00$/, "") + "B";\
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\\.0$/, "") + "M";\
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\\.0$/, "") + "K";\
+      return String(n);\
+    \}\
+\
+    async function signIn() \{\
+      const email = document.getElementById("email").value.trim();\
+      const password = document.getElementById("password").value;\
+      const errEl = document.getElementById("auth-error");\
+      errEl.textContent = "";\
+      const \{ error \} = await db.auth.signInWithPassword(\{ email, password \});\
+      if (error) errEl.textContent = error.message;\
+      else checkSession();\
+    \}\
+\
+    async function signOut() \{\
+      await db.auth.signOut();\
+      checkSession();\
+    \}\
+\
+    async function loadLeaderboard() \{\
+      const \{ data, error \} = await db\
+        .from("players")\
+        .select("*")\
+        .order("points", \{ ascending: false \});\
+\
+      const container = document.getElementById("leaderboard-list");\
+      if (error) \{\
+        container.innerHTML = `<p style="color:#f87171;">Error loading scores: $\{error.message\}</p>`;\
+        return;\
+      \}\
+\
+      container.innerHTML = data.map((p, idx) => \{\
+        const rank = idx + 1;\
+        const badges = (p.badges || "")\
+          .split(",")\
+          .map(b => b.trim())\
+          .filter(Boolean)\
+          .map(b => `<span class="tag">$\{b\}</span>`)\
+          .join("");\
+\
+        return `\
+          <div class="row-card">\
+            <div class="left">\
+              <div class="rank $\{rank === 1 ? "rank-1" : ""\}">$\{rank\}</div>\
+              <div>\
+                <div class="player-name">$\{p.username || ""\}</div>\
+                <div class="meta">\
+                  $\{p.role ? `<span class="tag tag-role">$\{p.role\}</span>` : ""\}\
+                  $\{p.team_power ? `<span class="tag">$\{p.team_power\}</span>` : ""\}\
+                  $\{badges\}\
+                </div>\
+              </div>\
+            </div>\
+            <div class="points">$\{formatPoints(p.points)\}</div>\
+          </div>\
+        `;\
+      \}).join("");\
+    \}\
+\
+    async function checkSession() \{\
+      const \{ data: \{ session \} \} = await db.auth.getSession();\
+      const loggedIn = Boolean(session);\
+      document.getElementById("login-view").classList.toggle("hidden", loggedIn);\
+      document.getElementById("board-view").classList.toggle("hidden", !loggedIn);\
+      if (loggedIn) loadLeaderboard();\
+    \}\
+\
+    db.auth.onAuthStateChange(() => checkSession());\
+    checkSession();\
+  </script>\
+</body>\
+</html>\
+}
