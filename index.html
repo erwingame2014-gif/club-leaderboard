@@ -145,6 +145,39 @@
         <button class="tab-btn" data-tab="injury_list" onclick="switchTab('injury_list')">Injury List</button>
         <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">Important Messages</button>
       </div>
+<script>
+  document.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-player-score]");
+    if (!btn) return;
+
+    const playerName = btn.getAttribute("data-player-score");
+    console.log("Clicked View Scores for:", playerName);
+
+    // Switch player tab/dropdown/filter if your page uses one:
+    const playerSelect = document.querySelector("#player-select, [data-player-filter]");
+    if (playerSelect) {
+      playerSelect.value = playerName;
+      playerSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    const tabBtn = document.querySelector(`[data-player-tab="${playerName}"], [data-player="${playerName}"]`);
+    if (tabBtn) {
+      tabBtn.click();
+    }
+
+    // Scroll to the matching player heading/section or scores container:
+    const allHeadings = Array.from(document.querySelectorAll("h1, h2, h3, h4, [id]"));
+    const target =
+      document.getElementById(`player-scores-${playerName}`) ||
+      allHeadings.find((el) => el.textContent && el.textContent.trim() === playerName) ||
+      document.getElementById("scores-section") ||
+      document.getElementById("player-scores");
+
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+</script>
 
       <!-- Admin Panel for Current Round Players -->
       <div id="admin-player-panel" class="admin-panel hidden">
