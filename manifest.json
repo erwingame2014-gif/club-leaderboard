@@ -1,6 +1,6 @@
 {
-  "name": "Baseball Hits 26 Leaderboard",
-  "short_name": "Hits 26",
+  "name": "The Relax Top 3 Club",
+  "short_name": "Top 3 Club",
   "description": "Live club leaderboard and player rankings",
   "start_url": "./",
   "scope": "./",
@@ -9,9 +9,9 @@
   "theme_color": "#0b111a",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "./icon.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
