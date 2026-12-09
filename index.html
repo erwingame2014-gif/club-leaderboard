@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>   <link rel="manifest" href="./manifest.json" />
+<head>
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0b111a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -27,18 +28,19 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; }
     .container { max-width: 680px; margin: 0 auto; }
-    .login-box, .topbar, .row-card, .admin-panel {
+    .login-box, .topbar, .row-card, .admin-panel, .section-card {
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: 12px;
     }
     .login-box { padding: 24px; margin-top: 40px; }
     .login-box h2, .admin-panel h3 { margin-bottom: 12px; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 11px 12px; margin-bottom: 10px;
       border-radius: 8px; border: 1px solid var(--card-border);
       background: var(--bg); color: var(--text); font-size: 14px;
     }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
     button {
       background: var(--accent); color: #071019; font-weight: 700;
       border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;
@@ -47,12 +49,24 @@
     button.danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
     .topbar {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 16px; margin-bottom: 14px; gap: 8px;
+      padding: 14px 16px; margin-bottom: 12px; gap: 8px;
     }
     .topbar-actions { display: flex; gap: 8px; }
     .live-pill {
-      background: #163b2d; color: #4ade80; font-size: 12px; font-weight: 700;
+      background: #163b2d; color: #4ade80; font-size: 11px; font-weight: 700;
       padding: 3px 8px; border-radius: 999px; margin-left: 8px;
+    }
+    .nav-tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--card-border);
+      white-space: nowrap; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--gold); color: #1b1404; border-color: var(--gold); font-weight: 800;
     }
     .admin-panel { padding: 16px; margin-bottom: 14px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -78,14 +92,22 @@
     .points { font-weight: 800; font-size: 16px; color: var(--gold); }
     .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
     .card-actions button { padding: 4px 8px; font-size: 11px; }
+    .section-card { padding: 18px; }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border);
+    }
+    .section-body {
+      white-space: pre-wrap; line-height: 1.65; color: var(--text); font-size: 14px;
+    }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
     <div id="login-view" class="login-box">
-      <h2>Club Leaderboard Login</h2>
-      <p style="color: var(--muted); margin-bottom: 16px;">Sign in with your club account to view live standings.</p>
+      <h2>The Relax Top 3 Club</h2>
+      <p style="color: var(--muted); margin-bottom: 16px;">Sign in to access scores, rankings, and club updates.</p>
       <input id="email" type="email" placeholder="Email address" />
       <input id="password" type="password" placeholder="Password" />
       <button onclick="signIn()">Sign In</button>
@@ -95,15 +117,24 @@
     <div id="board-view" class="hidden">
       <div class="topbar">
         <div>
-          <strong>LEADERBOARD</strong><span class="live-pill">LIVE</span>
+          <strong>RELAX TOP 3 CLUB</strong><span class="live-pill">HOME</span>
         </div>
         <div class="topbar-actions">
-          <button id="toggle-admin-btn" class="hidden" onclick="toggleAdminPanel()">+ Manage</button>
+          <button id="toggle-admin-btn" class="hidden" onclick="toggleAdminPanel()">+ Edit</button>
           <button class="secondary" onclick="signOut()">Sign Out</button>
         </div>
       </div>
 
-      <div id="admin-panel" class="admin-panel hidden">
+      <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="current_round" onclick="switchTab('current_round')">Current Round</button>
+        <button class="tab-btn" data-tab="prev_round" onclick="switchTab('prev_round')">Previous Round</button>
+        <button class="tab-btn" data-tab="prev_event" onclick="switchTab('prev_event')">Previous Event</button>
+        <button class="tab-btn" data-tab="injury_list" onclick="switchTab('injury_list')">Injury List</button>
+        <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">Important Messages</button>
+      </div>
+
+      <!-- Admin Panel for Current Round Players -->
+      <div id="admin-player-panel" class="admin-panel hidden">
         <h3 id="form-title">Add / Update Player</h3>
         <input type="hidden" id="edit-id" />
         <div class="grid-2">
@@ -126,17 +157,48 @@
         <p id="admin-msg" style="margin-top: 8px; font-size: 13px;"></p>
       </div>
 
-      <div id="leaderboard-list"></div>
+      <!-- Admin Panel for Text Sections -->
+      <div id="admin-section-panel" class="admin-panel hidden">
+        <h3 id="section-edit-title">Edit Section</h3>
+        <textarea id="section-textarea" placeholder="Type or paste updates here (each line will be preserved)..."></textarea>
+        <div style="display: flex; gap: 8px;">
+          <button onclick="saveSection()">Save Update</button>
+          <button class="secondary" onclick="toggleAdminPanel()">Close</button>
+        </div>
+        <p id="section-msg" style="margin-top: 8px; font-size: 13px;"></p>
+      </div>
+
+      <!-- Views -->
+      <div id="view-current-round">
+        <div id="leaderboard-list"></div>
+      </div>
+
+      <div id="view-text-section" class="section-card hidden">
+        <div class="section-header">
+          <h3 id="section-display-title">Section</h3>
+          <span id="section-updated" style="font-size: 12px; color: var(--muted);"></span>
+        </div>
+        <div id="section-display-body" class="section-body"></div>
+      </div>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = "https://sxdevezjnusznpnorgjj.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_RYIQwrArxPGM15yCBamcxA_3nntNkBN";
+    const SUPABASE_KEY = "sb_secret_DpaookGo4x5pnkOq4oUEOg_Q1oY4mch";
     const ADMIN_EMAIL = "erwingame2014@gmail.com";
 
+    const SECTION_TITLES = {
+      prev_round: "Previous Round Scores",
+      prev_event: "Previous Event Rankings",
+      injury_list: "Injury List",
+      messages: "Important Messages"
+    };
+
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let currentTab = "current_round";
     let currentPlayers = [];
+    let sectionsData = {};
     let isAdmin = false;
 
     function formatPoints(num) {
@@ -162,8 +224,63 @@
       checkSession();
     }
 
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      document.getElementById("admin-player-panel").classList.add("hidden");
+      document.getElementById("admin-section-panel").classList.add("hidden");
+      renderActiveTab();
+    }
+
     function toggleAdminPanel() {
-      document.getElementById("admin-panel").classList.toggle("hidden");
+      if (!isAdmin) return;
+      if (currentTab === "current_round") {
+        document.getElementById("admin-player-panel").classList.toggle("hidden");
+      } else {
+        const panel = document.getElementById("admin-section-panel");
+        const isOpening = panel.classList.contains("hidden");
+        panel.classList.toggle("hidden");
+        if (isOpening) {
+          document.getElementById("section-edit-title").textContent = "Edit " + SECTION_TITLES[currentTab];
+          document.getElementById("section-textarea").value = (sectionsData[currentTab]?.content || "");
+          document.getElementById("section-msg").textContent = "";
+        }
+      }
+    }
+
+    function renderActiveTab() {
+      const isCurrent = currentTab === "current_round";
+      document.getElementById("view-current-round").classList.toggle("hidden", !isCurrent);
+      document.getElementById("view-text-section").classList.toggle("hidden", isCurrent);
+
+      if (!isCurrent) {
+        const item = sectionsData[currentTab] || { content: "No updates yet.", updated_at: null };
+        document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
+        document.getElementById("section-display-body").textContent = item.content || "No updates yet.";
+        document.getElementById("section-updated").textContent = item.updated_at
+          ? "Updated " + new Date(item.updated_at).toLocaleDateString()
+          : "";
+      }
+    }
+
+    async function saveSection() {
+      const content = document.getElementById("section-textarea").value;
+      const msgEl = document.getElementById("section-msg");
+      const { error } = await db
+        .from("club_sections")
+        .upsert({ key: currentTab, content, updated_at: new Date().toISOString() });
+
+      if (error) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = error.message;
+      } else {
+        msgEl.style.color = "#4ade80";
+        msgEl.textContent = "Saved!";
+        await loadSections();
+        renderActiveTab();
+      }
     }
 
     function resetForm() {
@@ -180,7 +297,7 @@
     function editPlayer(id) {
       const p = currentPlayers.find(item => item.id === id);
       if (!p) return;
-      document.getElementById("admin-panel").classList.remove("hidden");
+      document.getElementById("admin-player-panel").classList.remove("hidden");
       document.getElementById("form-title").textContent = `Editing ${p.username}`;
       document.getElementById("edit-id").value = p.id;
       document.getElementById("f-username").value = p.username || "";
@@ -281,6 +398,14 @@
       }).join("");
     }
 
+    async function loadSections() {
+      const { data } = await db.from("club_sections").select("*");
+      sectionsData = {};
+      (data || []).forEach(row => {
+        sectionsData[row.key] = row;
+      });
+    }
+
     async function checkSession() {
       const { data: { session } } = await db.auth.getSession();
       const loggedIn = Boolean(session);
@@ -289,8 +414,11 @@
       document.getElementById("login-view").classList.toggle("hidden", loggedIn);
       document.getElementById("board-view").classList.toggle("hidden", !loggedIn);
       document.getElementById("toggle-admin-btn").classList.toggle("hidden", !isAdmin);
-      if (!isAdmin) document.getElementById("admin-panel").classList.add("hidden");
-      if (loggedIn) loadLeaderboard();
+
+      if (loggedIn) {
+        await Promise.all([loadLeaderboard(), loadSections()]);
+        renderActiveTab();
+      }
     }
 
     db.auth.onAuthStateChange(() => checkSession());
