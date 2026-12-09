@@ -47,6 +47,7 @@
     }
     button.secondary { background: #26354d; color: var(--text); }
     button.danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .auth-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .topbar {
       display: flex; justify-content: space-between; align-items: center;
       padding: 14px 16px; margin-bottom: 12px; gap: 8px;
@@ -120,11 +121,15 @@
   <div class="container">
     <div id="login-view" class="login-box">
       <h2>The Relax Top 3 Club</h2>
-      <p style="color: var(--muted); margin-bottom: 16px;">Sign in with your player name or email to access scores, rankings, and club updates.</p>
+      <p style="color: var(--muted); margin-bottom: 16px;">Sign in with your player name or email, or create an account and choose your password.</p>
       <input id="email" type="text" placeholder="Player Name (e.g. XMOH74X) or Email" autocomplete="username" />
-      <input id="password" type="password" placeholder="Password" autocomplete="current-password" />
-      <button onclick="signIn()">Sign In</button>
+      <input id="password" type="password" placeholder="Password (min. 6 characters)" autocomplete="current-password" />
+      <div class="auth-actions">
+        <button onclick="signIn()">Sign In</button>
+        <button class="secondary" onclick="registerPlayer()">Create Account</button>
+      </div>
       <p id="auth-error" style="color: #f87171; margin-top: 10px;"></p>
+      <p id="auth-msg" style="color: #4ade80; margin-top: 10px;"></p>
     </div>
 
     <div id="board-view" class="hidden">
@@ -231,11 +236,16 @@
       return clean ? `${clean}@${PLAYER_EMAIL_DOMAIN}` : "";
     }
 
+    function clearAuthFeedback() {
+      document.getElementById("auth-error").textContent = "";
+      document.getElementById("auth-msg").textContent = "";
+    }
+
     async function signIn() {
       const rawLogin = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
       const errEl = document.getElementById("auth-error");
-      errEl.textContent = "";
+      clearAuthFeedback();
 
       const email = rawLogin.includes("@") ? rawLogin : playerNameToEmail(rawLogin);
       if (!email) {
@@ -246,6 +256,43 @@
       const { error } = await db.auth.signInWithPassword({ email, password });
       if (error) errEl.textContent = error.message;
       else checkSession();
+    }
+
+    async function registerPlayer() {
+      const rawLogin = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const errEl = document.getElementById("auth-error");
+      const msgEl = document.getElementById("auth-msg");
+      clearAuthFeedback();
+
+      const email = rawLogin.includes("@") ? rawLogin : playerNameToEmail(rawLogin);
+      if (!email) {
+        errEl.textContent = "Please enter a player name or email address first.";
+        return;
+      }
+      if (!password || password.length < 6) {
+        errEl.textContent = "Please choose a password of at least 6 characters.";
+        return;
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { player_name: rawLogin }
+        }
+      });
+
+      if (error) {
+        errEl.textContent = error.message;
+        return;
+      }
+
+      if (data?.session) {
+        await checkSession();
+      } else {
+        msgEl.textContent = "Account created! You can click Sign In now.";
+      }
     }
 
     async function signOut() {
