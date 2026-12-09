@@ -120,9 +120,9 @@
   <div class="container">
     <div id="login-view" class="login-box">
       <h2>The Relax Top 3 Club</h2>
-      <p style="color: var(--muted); margin-bottom: 16px;">Sign in to access scores, rankings, and club updates.</p>
-      <input id="email" type="email" placeholder="Email address" />
-      <input id="password" type="password" placeholder="Password" />
+      <p style="color: var(--muted); margin-bottom: 16px;">Sign in with your player name or email to access scores, rankings, and club updates.</p>
+      <input id="email" type="text" placeholder="Player Name (e.g. XMOH74X) or Email" autocomplete="username" />
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" />
       <button onclick="signIn()">Sign In</button>
       <p id="auth-error" style="color: #f87171; margin-top: 10px;"></p>
     </div>
@@ -145,39 +145,6 @@
         <button class="tab-btn" data-tab="injury_list" onclick="switchTab('injury_list')">Injury List</button>
         <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">Important Messages</button>
       </div>
-<script>
-  document.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-player-score]");
-    if (!btn) return;
-
-    const playerName = btn.getAttribute("data-player-score");
-    console.log("Clicked View Scores for:", playerName);
-
-    // Switch player tab/dropdown/filter if your page uses one:
-    const playerSelect = document.querySelector("#player-select, [data-player-filter]");
-    if (playerSelect) {
-      playerSelect.value = playerName;
-      playerSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-
-    const tabBtn = document.querySelector(`[data-player-tab="${playerName}"], [data-player="${playerName}"]`);
-    if (tabBtn) {
-      tabBtn.click();
-    }
-
-    // Scroll to the matching player heading/section or scores container:
-    const allHeadings = Array.from(document.querySelectorAll("h1, h2, h3, h4, [id]"));
-    const target =
-      document.getElementById(`player-scores-${playerName}`) ||
-      allHeadings.find((el) => el.textContent && el.textContent.trim() === playerName) ||
-      document.getElementById("scores-section") ||
-      document.getElementById("player-scores");
-
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  });
-</script>
 
       <!-- Admin Panel for Current Round Players -->
       <div id="admin-player-panel" class="admin-panel hidden">
@@ -233,6 +200,7 @@
     const SUPABASE_URL = "https://sxdevezjnusznpnorgjj.supabase.co";
     const SUPABASE_KEY = "sb_publishable_RYIQwrArxPGM15yCBamcxA_3nntNkBN";
     const ADMIN_EMAIL = "erwingame2014@gmail.com";
+    const PLAYER_EMAIL_DOMAIN = "relaxclub.local";
 
     const SECTION_TITLES = {
       prev_round: "Previous Round Scores",
@@ -255,11 +223,26 @@
       return String(n);
     }
 
+    function playerNameToEmail(rawInput) {
+      const clean = rawInput
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]/g, "");
+      return clean ? `${clean}@${PLAYER_EMAIL_DOMAIN}` : "";
+    }
+
     async function signIn() {
-      const email = document.getElementById("email").value.trim();
+      const rawLogin = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
       const errEl = document.getElementById("auth-error");
       errEl.textContent = "";
+
+      const email = rawLogin.includes("@") ? rawLogin : playerNameToEmail(rawLogin);
+      if (!email) {
+        errEl.textContent = "Please enter your player name or email address.";
+        return;
+      }
+
       const { error } = await db.auth.signInWithPassword({ email, password });
       if (error) errEl.textContent = error.message;
       else checkSession();
@@ -467,10 +450,35 @@
       }
     }
 
+    function scrollToPlayerScores(playerName) {
+      if (!playerName) return;
+      if (currentTab !== "prev_round") {
+        switchTab("prev_round");
+      }
+
+      requestAnimationFrame(() => {
+        const bodyEl = document.getElementById("section-display-body");
+        const headings = bodyEl ? Array.from(bodyEl.querySelectorAll("h1, h2, h3, h4, [id]")) : [];
+        const target =
+          document.getElementById(`player-scores-${playerName}`) ||
+          headings.find(el => el.textContent && el.textContent.trim() === playerName) ||
+          document.getElementById("view-text-section");
+
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-player-score]");
+      if (!btn) return;
+      const playerName = btn.getAttribute("data-player-score");
+      scrollToPlayerScores(playerName);
+    });
+
     db.auth.onAuthStateChange(() => checkSession());
     checkSession();
   </script>
 </body>
-</html>
-
 </html>
