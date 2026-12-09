@@ -503,17 +503,23 @@
         switchTab("prev_round");
       }
 
-      requestAnimationFrame(() => {
+      const normalizedName = playerName.trim().toUpperCase();
+      const runScroll = () => {
         const bodyEl = document.getElementById("section-display-body");
         const headings = bodyEl ? Array.from(bodyEl.querySelectorAll("h1, h2, h3, h4, [id]")) : [];
         const target =
           document.getElementById(`player-scores-${playerName}`) ||
-          headings.find(el => el.textContent && el.textContent.trim() === playerName) ||
+          headings.find(el => el.textContent && el.textContent.trim().toUpperCase() === normalizedName) ||
           document.getElementById("view-text-section");
 
         if (target) {
           target.scrollIntoView({ behavior: "smooth", block: "start" });
         }
+      };
+
+      requestAnimationFrame(() => {
+        runScroll();
+        setTimeout(runScroll, 60);
       });
     }
 
