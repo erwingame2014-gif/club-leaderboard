@@ -164,14 +164,14 @@
       </div>
 
       <div class="nav-tabs">
-        <button class="tab-btn active" data-tab="current_round" onclick="switchTab('current_round')">Current Round</button>
+        <button class="tab-btn active" data-tab="members" onclick="switchTab('members')">members</button>
         <button class="tab-btn" data-tab="prev_round" onclick="switchTab('prev_round')">Previous Round</button>
         <button class="tab-btn" data-tab="prev_event" onclick="switchTab('prev_event')">Previous Event</button>
         <button class="tab-btn" data-tab="injury_list" onclick="switchTab('injury_list')">Injury List</button>
         <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">Important Messages</button>
       </div>
 
-      <!-- Admin Panel for Current Round Players -->
+      <!-- Admin Panel for Members Players -->
       <div id="admin-player-panel" class="admin-panel hidden">
         <h3 id="form-title">Add / Update Player</h3>
         <input type="hidden" id="edit-id" />
@@ -207,7 +207,7 @@
       </div>
 
       <!-- Views -->
-      <div id="view-current-round">
+      <div id="view-members">
         <div id="leaderboard-list"></div>
       </div>
 
@@ -235,7 +235,7 @@
     };
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    let currentTab = "current_round";
+    let currentTab = "members";
     let currentPlayers = [];
     let sectionsData = {};
     let isAdmin = false;
@@ -349,7 +349,7 @@
 
     function toggleAdminPanel() {
       if (!isAdmin) return;
-      if (currentTab === "current_round") {
+      if (currentTab === "members") {
         document.getElementById("admin-player-panel").classList.toggle("hidden");
       } else {
         const panel = document.getElementById("admin-section-panel");
@@ -455,11 +455,11 @@
     }
 
     function renderActiveTab() {
-      const isCurrent = currentTab === "current_round";
-      document.getElementById("view-current-round").classList.toggle("hidden", !isCurrent);
-      document.getElementById("view-text-section").classList.toggle("hidden", isCurrent);
+      const isMembersTab = currentTab === "members";
+      document.getElementById("view-members").classList.toggle("hidden", !isMembersTab);
+      document.getElementById("view-text-section").classList.toggle("hidden", isMembersTab);
 
-      if (!isCurrent) {
+      if (!isMembersTab) {
         const item = sectionsData[currentTab] || { content: "No updates yet.", updated_at: null };
         const bodyEl = document.getElementById("section-display-body");
         document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
