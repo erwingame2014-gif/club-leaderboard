@@ -872,12 +872,28 @@
       `;
     }
 
+    function parseNumericValue(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val ?? "").replace(/,/g, "").trim();
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
     function renderRivalsTable(rows) {
       if (!rows.length) {
         return `<p style="color: var(--muted);">No rival clubs listed yet.</p>`;
       }
 
-      const bodyHtml = rows
+      const sortedRows = [...rows].sort((a, b) => {
+        const avgA = parseNumericValue(a?.total_average ?? a?.total_averages ?? a?.average ?? 0);
+        const avgB = parseNumericValue(b?.total_average ?? b?.total_averages ?? b?.average ?? 0);
+        if (avgB !== avgA) return avgB - avgA;
+        const playedA = parseNumericValue(a?.played_against ?? a?.played ?? 0);
+        const playedB = parseNumericValue(b?.played_against ?? b?.played ?? 0);
+        return playedB - playedA;
+      });
+
+      const bodyHtml = sortedRows
         .map((item, idx) => {
           const clubName = item?.club_name ?? item?.club ?? item?.name ?? "";
           const playedAgainst = item?.played_against ?? item?.played ?? "";
