@@ -265,6 +265,7 @@
         <button class="tab-btn" data-tab="prev_event" onclick="switchTab('prev_event')">Previous Event</button>
         <button class="tab-btn" data-tab="our_rivals" onclick="switchTab('our_rivals')">Our Rivals</button>
         <button class="tab-btn" data-tab="injury_list" onclick="switchTab('injury_list')">Injury List</button>
+        <button class="tab-btn" data-tab="message_board" onclick="switchTab('message_board')">Message Board</button>
         <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">Important Messages</button>
       </div>
 
@@ -313,6 +314,7 @@
           <h3 id="section-display-title">Section</h3>
           <div class="section-header-right">
             <button id="toggle-injury-form-btn" type="button" class="hidden" onclick="toggleInjuryComposer()">+ Add Message</button>
+            <button id="toggle-board-form-btn" type="button" class="hidden" onclick="toggleBoardComposer()">+ New Post</button>
             <button id="toggle-important-form-btn" type="button" class="hidden" onclick="toggleImportantComposer()">+ New Message</button>
             <span id="section-updated" style="font-size: 12px; color: var(--muted);"></span>
           </div>
@@ -327,6 +329,18 @@
             <button type="button" class="secondary" onclick="toggleInjuryComposer(false)">Cancel</button>
           </div>
           <p id="injury-form-msg" style="margin-top: 8px; font-size: 13px;"></p>
+        </div>
+
+        <!-- Message Board User Composer (Available to all logged-in users) -->
+        <div id="board-composer" class="injury-composer hidden">
+          <input id="board-author-input" type="text" placeholder="Your Player Name" />
+          <input id="board-title-input" type="text" placeholder="Optional Subject / Title" />
+          <textarea id="board-message-input" placeholder="Write a post for the message board..."></textarea>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" onclick="postBoardMessage()">Publish Post</button>
+            <button type="button" class="secondary" onclick="toggleBoardComposer(false)">Cancel</button>
+          </div>
+          <p id="board-form-msg" style="margin-top: 8px; font-size: 13px;"></p>
         </div>
 
         <!-- Important Messages Admin-Only Composer -->
@@ -349,6 +363,12 @@
           <div id="injury-messages-list"></div>
         </div>
 
+        <!-- Running list of user-submitted Message Board posts -->
+        <div id="board-feed-section" class="injury-feed hidden">
+          <div class="injury-feed-title">Club Message Board Posts</div>
+          <div id="board-messages-list"></div>
+        </div>
+
         <!-- Running list of admin-posted Important Messages -->
         <div id="important-feed-section" class="important-feed hidden">
           <div class="important-feed-title">Club Announcements</div>
@@ -369,6 +389,7 @@
       prev_event: "Previous Event Rankings",
       our_rivals: "Our Rivals",
       injury_list: "Injury List",
+      message_board: "Message Board",
       messages: "Important Messages"
     };
 
@@ -377,6 +398,7 @@
     let currentPlayers = [];
     let sectionsData = {};
     let injuryMessages = [];
+    let boardMessages = [];
     let importantMessages = [];
     let currentUser = null;
     let isAdmin = false;
@@ -423,6 +445,17 @@
         return email.split("@")[0].toUpperCase();
       }
       return email.split("@")[0] || "Member";
+    }
+
+    function formatTimestamp(isoString) {
+      if (!isoString) return "";
+      return new Date(isoString).toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
     }
 
     function clearAuthFeedback() {
@@ -497,6 +530,7 @@
       document.getElementById("admin-player-panel").classList.add("hidden");
       document.getElementById("admin-section-panel").classList.add("hidden");
       toggleInjuryComposer(false);
+      toggleBoardComposer(false);
       toggleImportantComposer(false);
       renderActiveTab();
     }
@@ -505,6 +539,8 @@
       if (!isAdmin) return;
       if (currentTab === "members") {
         document.getElementById("admin-player-panel").classList.toggle("hidden");
+      } else if (currentTab === "injury_list" || currentTab === "message_board" || currentTab === "messages") {
+        return;
       } else {
         const panel = document.getElementById("admin-section-panel");
         const isOpening = panel.classList.contains("hidden");
@@ -546,6 +582,25 @@
           authorInput.value = getDefaultAuthorName();
         }
         document.getElementById("injury-message-input").focus();
+      }
+    }
+
+    function toggleBoardComposer(forceState) {
+      const composer = document.getElementById("board-composer");
+      const msgEl = document.getElementById("board-form-msg");
+      const shouldOpen = typeof forceState === "boolean"
+        ? forceState
+        : composer.classList.contains("hidden");
+
+      composer.classList.toggle("hidden", !shouldOpen);
+      msgEl.textContent = "";
+
+      if (shouldOpen) {
+        const authorInput = document.getElementById("board-author-input");
+        if (!authorInput.value.trim()) {
+          authorInput.value = getDefaultAuthorName();
+        }
+        document.getElementById("board-message-input").focus();
       }
     }
 
@@ -600,16 +655,7 @@
       const myEmail = String(currentUser?.email || "").toLowerCase();
 
       listEl.innerHTML = injuryMessages.map(item => {
-        const createdText = item.created_at
-          ? new Date(item.created_at).toLocaleString([], {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit"
-            })
-          : "";
-
+        const createdText = formatTimestamp(item.created_at);
         const canDelete = isAdmin || (
           item.author_email &&
           String(item.author_email).toLowerCase() === myEmail
@@ -682,6 +728,125 @@
       await loadInjuryMessages();
     }
 
+    async function loadBoardMessages() {
+      const { data, error } = await db
+        .from("message_board_posts")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        boardMessages = [];
+        const listEl = document.getElementById("board-messages-list");
+        if (listEl) {
+          listEl.innerHTML = `<p style="color:#f87171;">Error loading message board posts: ${escapeHtml(error.message)}</p>`;
+        }
+        return;
+      }
+
+      boardMessages = data || [];
+      renderBoardMessages();
+    }
+
+    function renderBoardMessages() {
+      const listEl = document.getElementById("board-messages-list");
+      if (!listEl) return;
+
+      if (!boardMessages.length) {
+        listEl.innerHTML = `<p style="color: var(--muted);">No message board posts yet. Click "+ New Post" above to start the conversation.</p>`;
+        return;
+      }
+
+      const myEmail = String(currentUser?.email || "").toLowerCase();
+
+      listEl.innerHTML = boardMessages.map(item => {
+        const createdText = formatTimestamp(item.created_at);
+        const canDelete = isAdmin || (
+          item.author_email &&
+          String(item.author_email).toLowerCase() === myEmail
+        );
+
+        const titleHtml = item.title && String(item.title).trim()
+          ? `<div class="important-post-title">${escapeHtml(item.title)}</div>`
+          : "";
+
+        const deleteBtn = canDelete
+          ? `<button type="button" class="danger" onclick="deleteBoardMessage(${item.id})">Delete</button>`
+          : "";
+
+        return `
+          <div class="injury-post-card">
+            <div class="injury-post-header">
+              <span class="injury-post-author">${escapeHtml(item.author_name || "Member")}</span>
+              <div class="injury-post-meta">
+                <span>${escapeHtml(createdText)}</span>
+                ${deleteBtn}
+              </div>
+            </div>
+            ${titleHtml}
+            <div class="injury-post-body">${escapeHtml(item.message || "")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function postBoardMessage() {
+      const authorInput = document.getElementById("board-author-input");
+      const titleInput = document.getElementById("board-title-input");
+      const messageInput = document.getElementById("board-message-input");
+      const msgEl = document.getElementById("board-form-msg");
+
+      const authorName = authorInput.value.trim() || getDefaultAuthorName() || "Member";
+      const title = titleInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (!message) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "Please write a message before publishing.";
+        return;
+      }
+
+      const { error } = await db
+        .from("message_board_posts")
+        .insert([{
+          author_name: authorName,
+          author_email: currentUser?.email || "",
+          title,
+          message
+        }]);
+
+      if (error) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = error.message;
+        return;
+      }
+
+      titleInput.value = "";
+      messageInput.value = "";
+      msgEl.style.color = "#4ade80";
+      msgEl.textContent = "Post published!";
+      await loadBoardMessages();
+      if (currentTab === "message_board") {
+        renderActiveTab();
+      }
+    }
+
+    async function deleteBoardMessage(id) {
+      if (!confirm("Delete this message board post?")) return;
+      const { error } = await db
+        .from("message_board_posts")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      await loadBoardMessages();
+      if (currentTab === "message_board") {
+        renderActiveTab();
+      }
+    }
+
     async function loadImportantMessages() {
       const { data, error } = await db
         .from("important_messages")
@@ -711,16 +876,7 @@
       }
 
       listEl.innerHTML = importantMessages.map(item => {
-        const createdText = item.created_at
-          ? new Date(item.created_at).toLocaleString([], {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit"
-            })
-          : "";
-
+        const createdText = formatTimestamp(item.created_at);
         const titleHtml = item.title && String(item.title).trim()
           ? `<div class="important-post-title">${escapeHtml(item.title)}</div>`
           : "";
@@ -976,7 +1132,10 @@
     function renderActiveTab() {
       const isMembersTab = currentTab === "members";
       const isInjuryTab = currentTab === "injury_list";
+      const isBoardTab = currentTab === "message_board";
       const isImportantTab = currentTab === "messages";
+      const hidesBody = isBoardTab || isImportantTab;
+
       document.getElementById("view-members").classList.toggle("hidden", !isMembersTab);
       document.getElementById("view-text-section").classList.toggle("hidden", isMembersTab);
 
@@ -985,24 +1144,36 @@
         const bodyEl = document.getElementById("section-display-body");
         const summaryEl = document.getElementById("rank-summary-bar");
         const addMsgBtn = document.getElementById("toggle-injury-form-btn");
+        const addBoardBtn = document.getElementById("toggle-board-form-btn");
         const addImportantBtn = document.getElementById("toggle-important-form-btn");
         const injuryFeedEl = document.getElementById("injury-feed-section");
+        const boardFeedEl = document.getElementById("board-feed-section");
         const importantFeedEl = document.getElementById("important-feed-section");
 
         document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
-        bodyEl.classList.toggle("hidden", isImportantTab);
-        bodyEl.innerHTML = isImportantTab ? "" : renderSectionContent(item.content, currentTab);
+        bodyEl.classList.toggle("hidden", hidesBody);
+        bodyEl.innerHTML = hidesBody ? "" : renderSectionContent(item.content, currentTab);
 
-        const latestImportant = importantMessages[0]?.created_at;
-        const displayDate = isImportantTab ? latestImportant : item.updated_at;
-        document.getElementById("section-updated").textContent = displayDate
-          ? "Updated " + new Date(displayDate).toLocaleDateString()
+        const latestDate = isBoardTab
+          ? boardMessages[0]?.created_at
+          : isImportantTab
+            ? importantMessages[0]?.created_at
+            : item.updated_at;
+
+        document.getElementById("section-updated").textContent = latestDate
+          ? "Updated " + new Date(latestDate).toLocaleDateString()
           : "";
 
         addMsgBtn.classList.toggle("hidden", !isInjuryTab);
         injuryFeedEl.classList.toggle("hidden", !isInjuryTab);
         if (isInjuryTab) {
           renderInjuryMessages();
+        }
+
+        addBoardBtn.classList.toggle("hidden", !isBoardTab);
+        boardFeedEl.classList.toggle("hidden", !isBoardTab);
+        if (isBoardTab) {
+          renderBoardMessages();
         }
 
         addImportantBtn.classList.toggle("hidden", !(isImportantTab && isAdmin));
@@ -1182,6 +1353,7 @@
           loadLeaderboard(),
           loadSections(),
           loadInjuryMessages(),
+          loadBoardMessages(),
           loadImportantMessages()
         ]);
         renderActiveTab();
