@@ -96,8 +96,11 @@
     .card-actions button { padding: 4px 8px; font-size: 11px; }
     .section-card { padding: 18px; }
     .section-header {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
       margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border);
+    }
+    .section-header-right {
+      display: flex; align-items: center; gap: 8px;
     }
     .rank-summary-bar {
       display: grid;
@@ -124,6 +127,67 @@
       font-weight: 800;
       color: var(--gold);
       margin-top: 2px;
+    }
+    .injury-composer {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .injury-composer textarea {
+      min-height: 90px;
+      margin-bottom: 10px;
+    }
+    .injury-feed {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+    }
+    .injury-feed-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+    .injury-post-card {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .injury-post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .injury-post-author {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--gold);
+    }
+    .injury-post-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .injury-post-meta button {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+    .injury-post-body {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
     }
     .section-body {
       line-height: 1.65; color: var(--text); font-size: 14px; overflow-x: auto;
@@ -240,10 +304,31 @@
       <div id="view-text-section" class="section-card hidden">
         <div id="prev-round-top" class="section-header">
           <h3 id="section-display-title">Section</h3>
-          <span id="section-updated" style="font-size: 12px; color: var(--muted);"></span>
+          <div class="section-header-right">
+            <button id="toggle-injury-form-btn" type="button" class="hidden" onclick="toggleInjuryComposer()">+ Add Message</button>
+            <span id="section-updated" style="font-size: 12px; color: var(--muted);"></span>
+          </div>
         </div>
+
+        <!-- Injury List User Composer (Available to all logged-in users) -->
+        <div id="injury-composer" class="injury-composer hidden">
+          <input id="injury-author-input" type="text" placeholder="Your Player Name" />
+          <textarea id="injury-message-input" placeholder="Write your injury update or note here..."></textarea>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" onclick="postInjuryMessage()">Post Message</button>
+            <button type="button" class="secondary" onclick="toggleInjuryComposer(false)">Cancel</button>
+          </div>
+          <p id="injury-form-msg" style="margin-top: 8px; font-size: 13px;"></p>
+        </div>
+
         <div id="rank-summary-bar" class="rank-summary-bar hidden"></div>
         <div id="section-display-body" class="section-body"></div>
+
+        <!-- Running list of user-submitted Injury List messages -->
+        <div id="injury-feed-section" class="injury-feed hidden">
+          <div class="injury-feed-title">Member Injury Updates</div>
+          <div id="injury-messages-list"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -265,6 +350,8 @@
     let currentTab = "members";
     let currentPlayers = [];
     let sectionsData = {};
+    let injuryMessages = [];
+    let currentUser = null;
     let isAdmin = false;
 
     function slugifyPlayer(name) {
@@ -298,6 +385,17 @@
         .toLowerCase()
         .replace(/[^a-z0-9._-]/g, "");
       return clean ? `${clean}@${PLAYER_EMAIL_DOMAIN}` : "";
+    }
+
+    function getDefaultAuthorName() {
+      if (!currentUser) return "";
+      const metaName = currentUser.user_metadata?.player_name;
+      if (metaName && String(metaName).trim()) return String(metaName).trim();
+      const email = String(currentUser.email || "");
+      if (email.endsWith(`@${PLAYER_EMAIL_DOMAIN}`)) {
+        return email.split("@")[0].toUpperCase();
+      }
+      return email.split("@")[0] || "Member";
     }
 
     function clearAuthFeedback() {
@@ -371,6 +469,7 @@
       });
       document.getElementById("admin-player-panel").classList.add("hidden");
       document.getElementById("admin-section-panel").classList.add("hidden");
+      toggleInjuryComposer(false);
       renderActiveTab();
     }
 
@@ -388,6 +487,138 @@
           document.getElementById("section-msg").textContent = "";
         }
       }
+    }
+
+    function toggleInjuryComposer(forceState) {
+      const composer = document.getElementById("injury-composer");
+      const msgEl = document.getElementById("injury-form-msg");
+      const shouldOpen = typeof forceState === "boolean"
+        ? forceState
+        : composer.classList.contains("hidden");
+
+      composer.classList.toggle("hidden", !shouldOpen);
+      msgEl.textContent = "";
+
+      if (shouldOpen) {
+        const authorInput = document.getElementById("injury-author-input");
+        if (!authorInput.value.trim()) {
+          authorInput.value = getDefaultAuthorName();
+        }
+        document.getElementById("injury-message-input").focus();
+      }
+    }
+
+    async function loadInjuryMessages() {
+      const { data, error } = await db
+        .from("injury_messages")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        injuryMessages = [];
+        const listEl = document.getElementById("injury-messages-list");
+        if (listEl) {
+          listEl.innerHTML = `<p style="color:#f87171;">Error loading injury messages: ${escapeHtml(error.message)}</p>`;
+        }
+        return;
+      }
+
+      injuryMessages = data || [];
+      renderInjuryMessages();
+    }
+
+    function renderInjuryMessages() {
+      const listEl = document.getElementById("injury-messages-list");
+      if (!listEl) return;
+
+      if (!injuryMessages.length) {
+        listEl.innerHTML = `<p style="color: var(--muted);">No injury messages posted yet. Click "+ Add Message" above to post one.</p>`;
+        return;
+      }
+
+      const myEmail = String(currentUser?.email || "").toLowerCase();
+
+      listEl.innerHTML = injuryMessages.map(item => {
+        const createdText = item.created_at
+          ? new Date(item.created_at).toLocaleString([], {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit"
+            })
+          : "";
+
+        const canDelete = isAdmin || (
+          item.author_email &&
+          String(item.author_email).toLowerCase() === myEmail
+        );
+
+        const deleteBtn = canDelete
+          ? `<button type="button" class="danger" onclick="deleteInjuryMessage(${item.id})">Delete</button>`
+          : "";
+
+        return `
+          <div class="injury-post-card">
+            <div class="injury-post-header">
+              <span class="injury-post-author">${escapeHtml(item.author_name || "Member")}</span>
+              <div class="injury-post-meta">
+                <span>${escapeHtml(createdText)}</span>
+                ${deleteBtn}
+              </div>
+            </div>
+            <div class="injury-post-body">${escapeHtml(item.message || "")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function postInjuryMessage() {
+      const authorInput = document.getElementById("injury-author-input");
+      const messageInput = document.getElementById("injury-message-input");
+      const msgEl = document.getElementById("injury-form-msg");
+
+      const authorName = authorInput.value.trim() || getDefaultAuthorName() || "Member";
+      const message = messageInput.value.trim();
+
+      if (!message) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "Please write a message before posting.";
+        return;
+      }
+
+      const { error } = await db
+        .from("injury_messages")
+        .insert([{
+          author_name: authorName,
+          author_email: currentUser?.email || "",
+          message
+        }]);
+
+      if (error) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = error.message;
+        return;
+      }
+
+      messageInput.value = "";
+      msgEl.style.color = "#4ade80";
+      msgEl.textContent = "Message posted!";
+      await loadInjuryMessages();
+    }
+
+    async function deleteInjuryMessage(id) {
+      if (!confirm("Delete this injury message?")) return;
+      const { error } = await db
+        .from("injury_messages")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      await loadInjuryMessages();
     }
 
     function tryParseJsonArray(rawContent) {
@@ -508,6 +739,7 @@
 
     function renderActiveTab() {
       const isMembersTab = currentTab === "members";
+      const isInjuryTab = currentTab === "injury_list";
       document.getElementById("view-members").classList.toggle("hidden", !isMembersTab);
       document.getElementById("view-text-section").classList.toggle("hidden", isMembersTab);
 
@@ -515,11 +747,20 @@
         const item = sectionsData[currentTab] || { content: "No updates yet.", updated_at: null };
         const bodyEl = document.getElementById("section-display-body");
         const summaryEl = document.getElementById("rank-summary-bar");
+        const addMsgBtn = document.getElementById("toggle-injury-form-btn");
+        const injuryFeedEl = document.getElementById("injury-feed-section");
+
         document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
         bodyEl.innerHTML = renderSectionContent(item.content);
         document.getElementById("section-updated").textContent = item.updated_at
           ? "Updated " + new Date(item.updated_at).toLocaleDateString()
           : "";
+
+        addMsgBtn.classList.toggle("hidden", !isInjuryTab);
+        injuryFeedEl.classList.toggle("hidden", !isInjuryTab);
+        if (isInjuryTab) {
+          renderInjuryMessages();
+        }
 
         const parsedArray = currentTab === "prev_event" ? tryParseJsonArray(item.content) : null;
         if (parsedArray) {
@@ -680,6 +921,7 @@
     async function checkSession() {
       const { data: { session } } = await db.auth.getSession();
       const loggedIn = Boolean(session);
+      currentUser = session?.user || null;
       isAdmin = loggedIn && session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
       document.getElementById("login-view").classList.toggle("hidden", loggedIn);
@@ -687,7 +929,7 @@
       document.getElementById("toggle-admin-btn").classList.toggle("hidden", !isAdmin);
 
       if (loggedIn) {
-        await Promise.all([loadLeaderboard(), loadSections()]);
+        await Promise.all([loadLeaderboard(), loadSections(), loadInjuryMessages()]);
         renderActiveTab();
       }
     }
