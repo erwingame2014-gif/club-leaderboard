@@ -263,6 +263,7 @@
         <button class="tab-btn active" data-tab="members" onclick="switchTab('members')">members</button>
         <button class="tab-btn" data-tab="prev_round" onclick="switchTab('prev_round')">Previous Round</button>
         <button class="tab-btn" data-tab="prev_event" onclick="switchTab('prev_event')">Previous Event</button>
+        <button class="tab-btn" data-tab="our_rivals" onclick="switchTab('our_rivals')">Our Rivals</button>
         <button class="tab-btn" data-tab="injury_list" onclick="switchTab('injury_list')">Injury List</button>
         <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">Important Messages</button>
       </div>
@@ -366,6 +367,7 @@
     const SECTION_TITLES = {
       prev_round: "Previous Round Scores",
       prev_event: "Previous Event Rankings",
+      our_rivals: "Our Rivals",
       injury_list: "Injury List",
       messages: "Important Messages"
     };
@@ -509,7 +511,20 @@
         panel.classList.toggle("hidden");
         if (isOpening) {
           document.getElementById("section-edit-title").textContent = "Edit " + SECTION_TITLES[currentTab];
-          document.getElementById("section-textarea").value = (sectionsData[currentTab]?.content || "");
+          const existing = sectionsData[currentTab]?.content;
+          if (existing) {
+            document.getElementById("section-textarea").value = existing;
+          } else if (currentTab === "our_rivals") {
+            document.getElementById("section-textarea").value = JSON.stringify([
+              {
+                club_name: "RIVAL CLUB NAME",
+                played_against: 1,
+                total_average: 850000000
+              }
+            ], null, 2);
+          } else {
+            document.getElementById("section-textarea").value = "";
+          }
           document.getElementById("section-msg").textContent = "";
         }
       }
@@ -857,11 +872,56 @@
       `;
     }
 
-    function renderSectionContent(rawContent) {
+    function renderRivalsTable(rows) {
+      if (!rows.length) {
+        return `<p style="color: var(--muted);">No rival clubs listed yet.</p>`;
+      }
+
+      const bodyHtml = rows
+        .map((item, idx) => {
+          const clubName = item?.club_name ?? item?.club ?? item?.name ?? "";
+          const playedAgainst = item?.played_against ?? item?.played ?? "";
+          const rawAvg = item?.total_average ?? item?.total_averages ?? item?.average ?? "";
+          const avgNum = Number(String(rawAvg).replace(/,/g, ""));
+          const formattedAvg = rawAvg !== "" && Number.isFinite(avgNum)
+            ? avgNum.toLocaleString()
+            : escapeHtml(rawAvg);
+
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td>${escapeHtml(clubName)}</td>
+              <td class="num">${escapeHtml(playedAgainst)}</td>
+              <td class="num">${formattedAvg}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Club Name</th>
+              <th class="num">Played Against</th>
+              <th class="num">Total Averages</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function renderSectionContent(rawContent, tabKey = currentTab) {
       if (!rawContent) return "No updates yet.";
 
       const parsedArray = tryParseJsonArray(rawContent);
       if (parsedArray) {
+        if (tabKey === "our_rivals") {
+          return renderRivalsTable(parsedArray);
+        }
+
         const looksLikeRankings = parsedArray.some(
           row => row && typeof row === "object" && ("date" in row || "rank" in row || "total_score" in row)
         );
@@ -915,7 +975,7 @@
 
         document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
         bodyEl.classList.toggle("hidden", isImportantTab);
-        bodyEl.innerHTML = isImportantTab ? "" : renderSectionContent(item.content);
+        bodyEl.innerHTML = isImportantTab ? "" : renderSectionContent(item.content, currentTab);
 
         const latestImportant = importantMessages[0]?.created_at;
         const displayDate = isImportantTab ? latestImportant : item.updated_at;
