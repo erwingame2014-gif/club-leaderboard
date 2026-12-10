@@ -99,6 +99,32 @@
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border);
     }
+    .rank-summary-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .rank-stat-card {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .rank-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .rank-stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 2px;
+    }
     .section-body {
       line-height: 1.65; color: var(--text); font-size: 14px; overflow-x: auto;
     }
@@ -216,6 +242,7 @@
           <h3 id="section-display-title">Section</h3>
           <span id="section-updated" style="font-size: 12px; color: var(--muted);"></span>
         </div>
+        <div id="rank-summary-bar" class="rank-summary-bar hidden"></div>
         <div id="section-display-body" class="section-body"></div>
       </div>
     </div>
@@ -376,6 +403,31 @@
       }
     }
 
+    function renderEventRankSummary(rows) {
+      const counts = { 1: 0, 2: 0, 3: 0 };
+      rows.forEach(item => {
+        const r = Number(item?.rank);
+        if (r === 1 || r === 2 || r === 3) {
+          counts[r] += 1;
+        }
+      });
+
+      return `
+        <div class="rank-stat-card">
+          <div class="rank-stat-label">Rank 1</div>
+          <div class="rank-stat-value">${counts[1]}</div>
+        </div>
+        <div class="rank-stat-card">
+          <div class="rank-stat-label">Rank 2</div>
+          <div class="rank-stat-value">${counts[2]}</div>
+        </div>
+        <div class="rank-stat-card">
+          <div class="rank-stat-label">Rank 3</div>
+          <div class="rank-stat-value">${counts[3]}</div>
+        </div>
+      `;
+    }
+
     function renderEventRankingsTable(rows) {
       if (!rows.length) {
         return `<p style="color: var(--muted);">No rankings available.</p>`;
@@ -462,11 +514,21 @@
       if (!isMembersTab) {
         const item = sectionsData[currentTab] || { content: "No updates yet.", updated_at: null };
         const bodyEl = document.getElementById("section-display-body");
+        const summaryEl = document.getElementById("rank-summary-bar");
         document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
         bodyEl.innerHTML = renderSectionContent(item.content);
         document.getElementById("section-updated").textContent = item.updated_at
           ? "Updated " + new Date(item.updated_at).toLocaleDateString()
           : "";
+
+        const parsedArray = currentTab === "prev_event" ? tryParseJsonArray(item.content) : null;
+        if (parsedArray) {
+          summaryEl.innerHTML = renderEventRankSummary(parsedArray);
+          summaryEl.classList.remove("hidden");
+        } else {
+          summaryEl.innerHTML = "";
+          summaryEl.classList.add("hidden");
+        }
 
         if (currentTab === "prev_round") {
           ensurePrevRoundTargets(bodyEl);
