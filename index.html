@@ -277,6 +277,15 @@
       </div>
 
       <div class="nav-bar">
+        <select id="tab-select" class="tab-dropdown" aria-label="Select section" onchange="switchTab(this.value)">
+          <option value="members" selected>members</option>
+          <option value="prev_round">Previous Round</option>
+          <option value="prev_event">Previous Event</option>
+          <option value="our_rivals">Our Rivals</option>
+          <option value="injury_list">Injury List</option>
+          <option value="message_board">Message Board</option>
+          <option value="messages">Important Messages</option>
+        </select>
         <div class="nav-tabs">
           <button class="tab-btn active" data-tab="members" onclick="switchTab('members')">members</button>
           <button class="tab-btn" data-tab="prev_round" onclick="switchTab('prev_round')">Previous Round</button>
@@ -286,15 +295,6 @@
           <button class="tab-btn" data-tab="message_board" onclick="switchTab('message_board')">Message Board</button>
           <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">Important Messages</button>
         </div>
-        <select id="tab-select" class="tab-dropdown" aria-label="Select tab" onchange="switchTab(this.value)">
-          <option value="members" selected>Tab: members</option>
-          <option value="prev_round">Tab: Previous Round</option>
-          <option value="prev_event">Tab: Previous Event</option>
-          <option value="our_rivals">Tab: Our Rivals</option>
-          <option value="injury_list">Tab: Injury List</option>
-          <option value="message_board">Tab: Message Board</option>
-          <option value="messages">Tab: Important Messages</option>
-        </select>
       </div>
 
       <!-- Admin Panel for Members Players -->
