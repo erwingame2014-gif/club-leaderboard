@@ -452,8 +452,8 @@
 
     function escapeJsSingleQuote(val) {
       return String(val ?? "")
-        .replace(/\/g, "\\")
-        .replace(/'/g, "\'");
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'");
     }
 
     function formatPoints(num) {
@@ -1610,4 +1610,4 @@
     checkSession();
   </script>
 </body>
-
+</html>
