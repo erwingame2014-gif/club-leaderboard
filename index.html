@@ -439,7 +439,15 @@
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9._-]/g, "");
-      return clean ? `${clean}@${PLAYER_EMAIL_DOMAIN}` : ""; }  function getDefaultAuthorName() { if (!currentUser) return ""; const metaName = currentUser.user_metadata?.player_name; if (metaName && String(metaName).trim()) return String(metaName).trim(); const email = String(currentUser.email \vert{}\vert{} ""); if (email.endsWith(`@${PLAYER_EMAIL_DOMAIN}`)) {
+      return clean ? `${clean}@${PLAYER_EMAIL_DOMAIN}` : "";
+    }
+
+    function getDefaultAuthorName() {
+      if (!currentUser) return "";
+      const metaName = currentUser.user_metadata?.player_name;
+      if (metaName && String(metaName).trim()) return String(metaName).trim();
+      const email = String(currentUser.email || "");
+      if (email.endsWith(`@${PLAYER_EMAIL_DOMAIN}`)) {
         return email.split("@")[0].toUpperCase();
       }
       return email.split("@")[0] || "Member";
@@ -668,7 +676,8 @@
             <div class="injury-post-header">
               <span class="injury-post-author">${escapeHtml(item.author_name || "Member")}</span>
               <div class="injury-post-meta">
-                <span>${escapeHtml(createdText)}</span>${deleteBtn}
+                <span>${escapeHtml(createdText)}</span>
+                ${deleteBtn}
               </div>
             </div>
             <div class="injury-post-body">${escapeHtml(item.message || "")}</div>
@@ -779,4 +788,654 @@
         return `
           <div class="injury-post-card">
             <div class="injury-post-header">
-              <span class="
+              <span class="injury-post-author">${escapeHtml(item.author_name || "Member")}</span>
+              <div class="injury-post-meta">
+                <span>${escapeHtml(createdText)}</span>
+                ${deleteBtn}
+              </div>
+            </div>
+            ${titleHtml}
+            <div class="injury-post-body">${escapeHtml(item.message || "")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function postBoardMessage() {
+      const authorInput = document.getElementById("board-author-input");
+      const titleInput = document.getElementById("board-title-input");
+      const messageInput = document.getElementById("board-message-input");
+      const msgEl = document.getElementById("board-form-msg");
+
+      const authorName = authorInput.value.trim() || getDefaultAuthorName() || "Member";
+      const title = titleInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (!message) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "Please write a message before publishing.";
+        return;
+      }
+
+      const payload = {
+        author_name: authorName,
+        author_email: currentUser?.email || "",
+        title,
+        message
+      };
+      if (currentUser?.id) {
+        payload.user_id = currentUser.id;
+      }
+
+      const { error } = await db
+        .from("message_board_posts")
+        .insert([payload]);
+
+      if (error) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = error.message;
+        return;
+      }
+
+      titleInput.value = "";
+      messageInput.value = "";
+      msgEl.style.color = "#4ade80";
+      msgEl.textContent = "Post published!";
+      await loadBoardMessages();
+      if (currentTab === "message_board") {
+        renderActiveTab();
+      }
+    }
+
+    async function deleteBoardMessage(id) {
+      if (!confirm("Delete this message board post?")) return;
+      const { data, error } = await db
+        .from("message_board_posts")
+        .delete()
+        .eq("id", id)
+        .select();
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      if (!data || data.length === 0) {
+        alert("Post could not be deleted (check Supabase delete policy or post owner).");
+        return;
+      }
+      await loadBoardMessages();
+      if (currentTab === "message_board") {
+        renderActiveTab();
+      }
+    }
+
+    async function loadImportantMessages() {
+      const { data, error } = await db
+        .from("important_messages")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        importantMessages = [];
+        const listEl = document.getElementById("important-messages-list");
+        if (listEl) {
+          listEl.innerHTML = `<p style="color:#f87171;">Error loading important messages: ${escapeHtml(error.message)}</p>`;
+        }
+        return;
+      }
+
+      importantMessages = data || [];
+      renderImportantMessages();
+    }
+
+    function renderImportantMessages() {
+      const listEl = document.getElementById("important-messages-list");
+      if (!listEl) return;
+
+      if (!importantMessages.length) {
+        listEl.innerHTML = `<p style="color: var(--muted);">No important messages posted yet.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = importantMessages.map(item => {
+        const createdText = formatTimestamp(item.created_at);
+        const titleHtml = item.title && String(item.title).trim()
+          ? `<div class="important-post-title">${escapeHtml(item.title)}</div>`
+          : "";
+
+        const safeId = escapeJsSingleQuote(item.id);
+        const deleteBtn = isAdmin
+          ? `<button type="button" class="danger" onclick="deleteImportantMessage('${safeId}')">Delete</button>`
+          : "";
+
+        return `
+          <div class="important-post-card">
+            <div class="important-post-header">
+              <span class="important-post-author">${escapeHtml(item.created_by || "Admin")}</span>
+              <div class="important-post-meta">
+                <span>${escapeHtml(createdText)}</span>
+                ${deleteBtn}
+              </div>
+            </div>
+            ${titleHtml}
+            <div class="important-post-body">${escapeHtml(item.message || "")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function postImportantMessage() {
+      if (!isAdmin) return;
+      const titleInput = document.getElementById("important-title-input");
+      const messageInput = document.getElementById("important-message-input");
+      const msgEl = document.getElementById("important-form-msg");
+
+      const title = titleInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (!message) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "Please write an important message before publishing.";
+        return;
+      }
+
+      const { error } = await db
+        .from("important_messages")
+        .insert([{
+          title,
+          message,
+          created_by: "Admin"
+        }]);
+
+      if (error) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = error.message;
+        return;
+      }
+
+      titleInput.value = "";
+      messageInput.value = "";
+      msgEl.style.color = "#4ade80";
+      msgEl.textContent = "Important message published!";
+      await loadImportantMessages();
+    }
+
+    async function deleteImportantMessage(id) {
+      if (!isAdmin) return;
+      if (!confirm("Delete this important message?")) return;
+      const { data, error } = await db
+        .from("important_messages")
+        .delete()
+        .eq("id", id)
+        .select();
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      if (!data || data.length === 0) {
+        alert("Message could not be deleted (check Supabase delete policy).");
+        return;
+      }
+      await loadImportantMessages();
+    }
+
+    function tryParseJsonArray(rawContent) {
+      if (Array.isArray(rawContent)) return rawContent;
+      if (typeof rawContent !== "string") return null;
+      const trimmed = rawContent.trim();
+      if (!trimmed.startsWith("[")) return null;
+      try {
+        const parsed = JSON.parse(trimmed);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    function renderEventRankSummary(rows) {
+      const counts = { 1: 0, 2: 0, 3: 0 };
+      rows.forEach(item => {
+        const r = Number(item?.rank);
+        if (r === 1 || r === 2 || r === 3) {
+          counts[r] += 1;
+        }
+      });
+
+      return `
+        <div class="rank-stat-card">
+          <div class="rank-stat-label">Rank 1</div>
+          <div class="rank-stat-value">${counts[1]}</div>
+        </div>
+        <div class="rank-stat-card">
+          <div class="rank-stat-label">Rank 2</div>
+          <div class="rank-stat-value">${counts[2]}</div>
+        </div>
+        <div class="rank-stat-card">
+          <div class="rank-stat-label">Rank 3</div>
+          <div class="rank-stat-value">${counts[3]}</div>
+        </div>
+      `;
+    }
+
+    function renderEventRankingsTable(rows) {
+      if (!rows.length) {
+        return `<p style="color: var(--muted);">No rankings available.</p>`;
+      }
+
+      const bodyHtml = rows
+        .map((item, idx) => {
+          const scoreNum = Number(item?.total_score);
+          const formattedScore = Number.isFinite(scoreNum)
+            ? scoreNum.toLocaleString()
+            : escapeHtml(item?.total_score ?? "");
+
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td>${escapeHtml(item?.date ?? "")}</td>
+              <td class="num">${escapeHtml(item?.rank ?? "")}</td>
+              <td class="num">${formattedScore}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Date</th>
+              <th class="num">Rank</th>
+              <th class="num">Total Score</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function parseNumericValue(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val ?? "").replace(/,/g, "").trim();
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function renderRivalsTable(rows) {
+      if (!rows.length) {
+        return `<p style="color: var(--muted);">No rival clubs listed yet.</p>`;
+      }
+
+      const sortedRows = [...rows].sort((a, b) => {
+        const avgA = parseNumericValue(a?.total_average ?? a?.total_averages ?? a?.average ?? 0);
+        const avgB = parseNumericValue(b?.total_average ?? b?.total_averages ?? b?.average ?? 0);
+        if (avgB !== avgA) return avgB - avgA;
+        const playedA = parseNumericValue(a?.played_against ?? a?.played ?? 0);
+        const playedB = parseNumericValue(b?.played_against ?? b?.played ?? 0);
+        return playedB - playedA;
+      });
+
+      const bodyHtml = sortedRows
+        .map((item, idx) => {
+          const clubName = item?.club_name ?? item?.club ?? item?.name ?? "";
+          const playedAgainst = item?.played_against ?? item?.played ?? "";
+          const rawAvg = item?.total_average ?? item?.total_averages ?? item?.average ?? "";
+          const avgNum = Number(String(rawAvg).replace(/,/g, ""));
+          const formattedAvg = rawAvg !== "" && Number.isFinite(avgNum)
+            ? avgNum.toLocaleString()
+            : escapeHtml(rawAvg);
+
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td>${escapeHtml(clubName)}</td>
+              <td class="num">${escapeHtml(playedAgainst)}</td>
+              <td class="num">${formattedAvg}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Club Name</th>
+              <th class="num">Played Against</th>
+              <th class="num">Total Averages</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function renderSectionContent(rawContent, tabKey = currentTab) {
+      if (!rawContent) return "";
+
+      const parsedArray = tryParseJsonArray(rawContent);
+      if (parsedArray) {
+        if (tabKey === "our_rivals") {
+          return renderRivalsTable(parsedArray);
+        }
+
+        const looksLikeRankings = parsedArray.some(
+          row => row && typeof row === "object" && ("date" in row || "rank" in row || "total_score" in row)
+        );
+        if (looksLikeRankings) {
+          return renderEventRankingsTable(parsedArray);
+        }
+      }
+
+      return rawContent;
+    }
+
+    function ensurePrevRoundTargets(bodyEl) {
+      if (!bodyEl) return;
+      bodyEl.querySelectorAll("[data-player-score]").forEach(btn => {
+        const playerName = btn.getAttribute("data-player-score") || "";
+        const slug = slugifyPlayer(playerName);
+        if (!slug) return;
+        const targetId = `player-scores-${slug}`;
+
+        if (!document.getElementById(targetId)) {
+          const fallbackBlock = document.createElement("div");
+          fallbackBlock.id = targetId;
+          fallbackBlock.className = "player-round-block";
+          fallbackBlock.innerHTML = `
+            <div class="player-round-header">
+              <h3>${escapeHtml(playerName)} — Round Breakdown</h3>
+              <button type="button" class="secondary back-to-top-btn" data-scroll-top="prev-round-top">Back to Top</button>
+            </div>
+            <p style="color: var(--muted);">Round-by-round table has not been published for ${escapeHtml(playerName)} yet.</p>
+          `;
+          bodyEl.appendChild(fallbackBlock);
+        }
+      });
+    }
+
+    function renderActiveTab() {
+      const isMembersTab = currentTab === "members";
+      const isInjuryTab = currentTab === "injury_list";
+      const isBoardTab = currentTab === "message_board";
+      const isImportantTab = currentTab === "messages";
+
+      document.getElementById("view-members").classList.toggle("hidden", !isMembersTab);
+      document.getElementById("view-text-section").classList.toggle("hidden", isMembersTab);
+
+      if (!isMembersTab) {
+        const item = sectionsData[currentTab] || { content: "", updated_at: null };
+        const bodyEl = document.getElementById("section-display-body");
+        const summaryEl = document.getElementById("rank-summary-bar");
+        const addMsgBtn = document.getElementById("toggle-injury-form-btn");
+        const addBoardBtn = document.getElementById("toggle-board-form-btn");
+        const addImportantBtn = document.getElementById("toggle-important-form-btn");
+        const injuryFeedEl = document.getElementById("injury-feed-section");
+        const boardFeedEl = document.getElementById("board-feed-section");
+        const importantFeedEl = document.getElementById("important-feed-section");
+
+        document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
+        const renderedBody = renderSectionContent(item.content, currentTab);
+        const showFallbackNote = !renderedBody && !isInjuryTab && !isBoardTab && !isImportantTab;
+        bodyEl.innerHTML = showFallbackNote ? "No updates yet." : renderedBody;
+        bodyEl.classList.toggle("hidden", !bodyEl.innerHTML);
+
+        const latestDate = isBoardTab
+          ? (boardMessages[0]?.created_at || item.updated_at)
+          : isImportantTab
+            ? (importantMessages[0]?.created_at || item.updated_at)
+            : item.updated_at;
+
+        document.getElementById("section-updated").textContent = latestDate
+          ? "Updated " + new Date(latestDate).toLocaleDateString()
+          : "";
+
+        addMsgBtn.classList.toggle("hidden", !isInjuryTab);
+        injuryFeedEl.classList.toggle("hidden", !isInjuryTab);
+        if (isInjuryTab) {
+          renderInjuryMessages();
+        }
+
+        addBoardBtn.classList.toggle("hidden", !isBoardTab);
+        boardFeedEl.classList.toggle("hidden", !isBoardTab);
+        if (isBoardTab) {
+          renderBoardMessages();
+        }
+
+        addImportantBtn.classList.toggle("hidden", !(isImportantTab && isAdmin));
+        importantFeedEl.classList.toggle("hidden", !isImportantTab);
+        if (isImportantTab) {
+          renderImportantMessages();
+        }
+
+        const parsedArray = currentTab === "prev_event" ? tryParseJsonArray(item.content) : null;
+        if (parsedArray) {
+          summaryEl.innerHTML = renderEventRankSummary(parsedArray);
+          summaryEl.classList.remove("hidden");
+        } else {
+          summaryEl.innerHTML = "";
+          summaryEl.classList.add("hidden");
+        }
+
+        if (currentTab === "prev_round") {
+          ensurePrevRoundTargets(bodyEl);
+        }
+      }
+    }
+
+    async function saveSection() {
+      const content = document.getElementById("section-textarea").value;
+      const msgEl = document.getElementById("section-msg");
+      const { error } = await db
+        .from("club_sections")
+        .upsert({ key: currentTab, content, updated_at: new Date().toISOString() });
+
+      if (error) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = error.message;
+      } else {
+        msgEl.style.color = "#4ade80";
+        msgEl.textContent = "Saved!";
+        await loadSections();
+        renderActiveTab();
+      }
+    }
+
+    function resetForm() {
+      document.getElementById("edit-id").value = "";
+      document.getElementById("f-username").value = "";
+      document.getElementById("f-roles").value = "Member";
+      document.getElementById("f-power").value = "";
+      document.getElementById("f-points").value = "";
+      document.getElementById("f-badges").value = "";
+      document.getElementById("form-title").textContent = "Add / Update Player";
+      document.getElementById("admin-msg").textContent = "";
+    }
+
+    function editPlayer(id) {
+      const p = currentPlayers.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("admin-player-panel").classList.remove("hidden");
+      document.getElementById("form-title").textContent = `Editing ${p.username}`;
+      document.getElementById("edit-id").value = p.id;
+      document.getElementById("f-username").value = p.username || "";
+      document.getElementById("f-roles").value = p.roles || "Member";
+      document.getElementById("f-power").value = p.team_power || "";
+      document.getElementById("f-points").value = p.points || "";
+      document.getElementById("f-badges").value = p.badges || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function savePlayer() {
+      const id = document.getElementById("edit-id").value;
+      const msgEl = document.getElementById("admin-msg");
+      const payload = {
+        username: document.getElementById("f-username").value.trim(),
+        roles: document.getElementById("f-roles").value,
+        team_power: Number(document.getElementById("f-power").value) || 0,
+        points: Number(document.getElementById("f-points").value) || 0,
+        badges: document.getElementById("f-badges").value.trim()
+      };
+
+      if (!payload.username) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "Username is required.";
+        return;
+      }
+
+      const { error } = id
+        ? await db.from("players").update(payload).eq("id", id)
+        : await db.from("players").insert([payload]);
+
+      if (error) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = error.message;
+      } else {
+        resetForm();
+        msgEl.style.color = "#4ade80";
+        msgEl.textContent = "Saved!";
+        loadLeaderboard();
+      }
+    }
+
+    async function deletePlayer(id, username) {
+      if (!confirm(`Remove ${username} from the leaderboard?`)) return;
+      const { error } = await db.from("players").delete().eq("id", id);
+      if (error) alert(error.message);
+      else loadLeaderboard();
+    }
+
+    async function loadLeaderboard() {
+      const { data, error } = await db
+        .from("players")
+        .select("*")
+        .order("points", { ascending: false });
+
+      const container = document.getElementById("leaderboard-list");
+      if (error) {
+        container.innerHTML = `<p style="color:#f87171;">Error loading scores: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+
+      currentPlayers = data || [];
+      container.innerHTML = currentPlayers.map((p, idx) => {
+        const rank = idx + 1;
+        const badges = (p.badges || "")
+          .split(",")
+          .map(b => b.trim())
+          .filter(Boolean)
+          .map(b => `<span class="tag">${escapeHtml(b)}</span>`)
+          .join("");
+
+        const adminControls = isAdmin ? `
+          <div class="card-actions">
+            <button class="secondary" onclick="editPlayer(${p.id})">Edit</button>
+            <button class="danger" onclick="deletePlayer(${p.id}, '${escapeJsSingleQuote(p.username)}')">Delete</button>
+          </div>
+        ` : "";
+
+        return `
+          <div class="row-card">
+            <div class="left">
+              <div class="rank ${rank === 1 ? "rank-1" : ""}">${rank}</div>
+              <div>
+                <div class="player-name">${escapeHtml(p.username || "")}</div>
+                <div class="meta">
+                  ${p.roles ? `<span class="tag tag-role">${escapeHtml(p.roles)}</span>` : ""}
+                  ${p.team_power ? `<span class="tag">${formatPoints(p.team_power)}</span>` : ""}
+                  ${badges}
+                </div>
+              </div>
+            </div>
+            <div class="right">
+              <div class="points">${formatPoints(p.points)}</div>
+              ${adminControls}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadSections() {
+      const { data } = await db.from("club_sections").select("*");
+      sectionsData = {};
+      (data || []).forEach(row => {
+        sectionsData[row.key] = row;
+      });
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await db.auth.getSession();
+      const loggedIn = Boolean(session);
+      currentUser = session?.user || null;
+      isAdmin = loggedIn && session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+      document.getElementById("login-view").classList.toggle("hidden", loggedIn);
+      document.getElementById("board-view").classList.toggle("hidden", !loggedIn);
+      document.getElementById("toggle-admin-btn").classList.toggle("hidden", !isAdmin);
+
+      if (loggedIn) {
+        await Promise.all([
+          loadLeaderboard(),
+          loadSections(),
+          loadInjuryMessages(),
+          loadBoardMessages(),
+          loadImportantMessages()
+        ]);
+        renderActiveTab();
+      }
+    }
+
+    function scrollToPlayerScores(playerName) {
+      if (!playerName) return;
+      if (currentTab !== "prev_round") {
+        switchTab("prev_round");
+      }
+
+      const slug = slugifyPlayer(playerName);
+      const normalizedName = playerName.trim().toUpperCase();
+
+      const runScroll = () => {
+        const bodyEl = document.getElementById("section-display-body");
+        ensurePrevRoundTargets(bodyEl);
+
+        const headings = bodyEl ? Array.from(bodyEl.querySelectorAll("h1, h2, h3, h4, [id]")) : [];
+        const target =
+          (slug ? document.getElementById(`player-scores-${slug}`) : null) ||
+          document.getElementById(`player-scores-${playerName}`) ||
+          headings.find(el => el.textContent && el.textContent.trim().toUpperCase() === normalizedName) ||
+          document.getElementById("view-text-section");
+
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
+
+      requestAnimationFrame(() => {
+        runScroll();
+        setTimeout(runScroll, 60);
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      const topBtn = event.target.closest("[data-scroll-top]");
+      if (topBtn) {
+        const topEl = document.getElementById(topBtn.getAttribute("data-scroll-top")) || document.getElementById("page-top");
+        if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const btn = event.target.closest("[data-player-score]");
+      if (!btn) return;
+      const playerName = btn.getAttribute("data-player-score");
+      scrollToPlayerScores(playerName);
+    });
+
+    db.auth.onAuthStateChange(() => checkSession());
+    checkSession();
+  </script>
+</body>
+</html>
