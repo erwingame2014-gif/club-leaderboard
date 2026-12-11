@@ -410,6 +410,7 @@
   <script>
     const SUPABASE_URL = "https://sxdevezjnusznpnorgjj.supabase.co";
     const SUPABASE_KEY = "sb_publishable_RYIQwrArxPGM15yCBamcxA_3nntNkBN";
+    const MEMBERS_TABLE = "Members";
     const ADMIN_EMAIL = "erwingame2014@gmail.com";
     const PLAYER_EMAIL_DOMAIN = "relaxclub.local";
 
@@ -451,8 +452,8 @@
 
     function escapeJsSingleQuote(val) {
       return String(val ?? "")
-        .replace(/\\/g, "\\\\")
-        .replace(/'/g, "\\'");
+        .replace(/\/g, "\\")
+        .replace(/'/g, "\'");
     }
 
     function formatPoints(num) {
@@ -1236,7 +1237,7 @@
       // Remove players no longer in Round 83
       for (const p of currentPlayers) {
         if (!r83NamesLower.has(String(p.username || "").trim().toLowerCase())) {
-          const { error } = await db.from("players").delete().eq("id", p.id);
+          const { error } = await db.from(MEMBERS_TABLE).delete().eq("id", p.id);
           if (error) {
             if (msgEl) { msgEl.style.color = "#f87171"; msgEl.textContent = error.message; }
             return;
@@ -1254,13 +1255,13 @@
         const existing = existingByLower.get(key);
         if (existing) {
           const updatedPoints = (Number(existing.points) || 0) + Number(r83Score || 0);
-          const { error } = await db.from("players").update({ points: updatedPoints }).eq("id", existing.id);
+          const { error } = await db.from(MEMBERS_TABLE).update({ points: updatedPoints }).eq("id", existing.id);
           if (error) {
             if (msgEl) { msgEl.style.color = "#f87171"; msgEl.textContent = error.message; }
             return;
           }
         } else {
-          const { error } = await db.from("players").insert([{
+          const { error } = await db.from(MEMBERS_TABLE).insert([{
             username: player,
             roles: "Member",
             team_power: 0,
@@ -1458,8 +1459,8 @@
       }
 
       const { error } = id
-        ? await db.from("players").update(payload).eq("id", id)
-        : await db.from("players").insert([payload]);
+        ? await db.from(MEMBERS_TABLE).update(payload).eq("id", id)
+        : await db.from(MEMBERS_TABLE).insert([payload]);
 
       if (error) {
         msgEl.style.color = "#f87171";
@@ -1474,14 +1475,14 @@
 
     async function deletePlayer(id, username) {
       if (!confirm(`Remove ${username} from the leaderboard?`)) return;
-      const { error } = await db.from("players").delete().eq("id", id);
+      const { error } = await db.from(MEMBERS_TABLE).delete().eq("id", id);
       if (error) alert(error.message);
       else loadLeaderboard();
     }
 
     async function loadLeaderboard() {
       const { data, error } = await db
-        .from("players")
+        .from(MEMBERS_TABLE)
         .select("*")
         .order("points", { ascending: false });
 
