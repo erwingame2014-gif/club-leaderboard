@@ -58,9 +58,12 @@
       background: #163b2d; color: #4ade80; font-size: 11px; font-weight: 700;
       padding: 3px 8px; border-radius: 999px; margin-left: 8px;
     }
+    .nav-bar {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    }
     .nav-tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
-      scrollbar-width: none;
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none; flex: 1 1 auto; min-width: 0;
     }
     .nav-tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
@@ -69,6 +72,20 @@
     }
     .tab-btn.active {
       background: var(--gold); color: #1b1404; border-color: var(--gold); font-weight: 800;
+    }
+    .tab-dropdown {
+      width: auto; min-width: 148px; max-width: 195px; margin-bottom: 0; flex-shrink: 0;
+      padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: var(--card); color: var(--text); border: 1px solid var(--card-border);
+      cursor: pointer;
+    }
+    .tab-dropdown:focus {
+      outline: none; border-color: var(--gold);
+    }
+    @media (max-width: 560px) {
+      .nav-bar { flex-wrap: wrap; }
+      .nav-tabs { width: 100%; flex: none; }
+      .tab-dropdown { width: 100%; max-width: none; }
     }
     .admin-panel { padding: 16px; margin-bottom: 14px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -259,14 +276,25 @@
         </div>
       </div>
 
-      <div class="nav-tabs">
-        <button class="tab-btn active" data-tab="members" onclick="switchTab('members')">members</button>
-        <button class="tab-btn" data-tab="prev_round" onclick="switchTab('prev_round')">Previous Round</button>
-        <button class="tab-btn" data-tab="prev_event" onclick="switchTab('prev_event')">Previous Event</button>
-        <button class="tab-btn" data-tab="our_rivals" onclick="switchTab('our_rivals')">Our Rivals</button>
-        <button class="tab-btn" data-tab="injury_list" onclick="switchTab('injury_list')">Injury List</button>
-        <button class="tab-btn" data-tab="message_board" onclick="switchTab('message_board')">Message Board</button>
-        <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">Important Messages</button>
+      <div class="nav-bar">
+        <div class="nav-tabs">
+          <button class="tab-btn active" data-tab="members" onclick="switchTab('members')">members</button>
+          <button class="tab-btn" data-tab="prev_round" onclick="switchTab('prev_round')">Previous Round</button>
+          <button class="tab-btn" data-tab="prev_event" onclick="switchTab('prev_event')">Previous Event</button>
+          <button class="tab-btn" data-tab="our_rivals" onclick="switchTab('our_rivals')">Our Rivals</button>
+          <button class="tab-btn" data-tab="injury_list" onclick="switchTab('injury_list')">Injury List</button>
+          <button class="tab-btn" data-tab="message_board" onclick="switchTab('message_board')">Message Board</button>
+          <button class="tab-btn" data-tab="messages" onclick="switchTab('messages')">Important Messages</button>
+        </div>
+        <select id="tab-select" class="tab-dropdown" aria-label="Select tab" onchange="switchTab(this.value)">
+          <option value="members" selected>Tab: members</option>
+          <option value="prev_round">Tab: Previous Round</option>
+          <option value="prev_event">Tab: Previous Event</option>
+          <option value="our_rivals">Tab: Our Rivals</option>
+          <option value="injury_list">Tab: Injury List</option>
+          <option value="message_board">Tab: Message Board</option>
+          <option value="messages">Tab: Important Messages</option>
+        </select>
       </div>
 
       <!-- Admin Panel for Members Players -->
@@ -534,6 +562,10 @@
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tab);
       });
+      const tabSelect = document.getElementById("tab-select");
+      if (tabSelect && tabSelect.value !== tab) {
+        tabSelect.value = tab;
+      }
       document.getElementById("admin-player-panel").classList.add("hidden");
       document.getElementById("admin-section-panel").classList.add("hidden");
       toggleInjuryComposer(false);
@@ -1577,3 +1609,4 @@
     checkSession();
   </script>
 </body>
+</html>
