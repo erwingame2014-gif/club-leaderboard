@@ -1059,7 +1059,24 @@
         return `<p style="color: var(--muted);">No rankings available.</p>`;
       }
 
-      const bodyHtml = rows
+      const sortedRows = [...rows]
+        .map((item, originalIdx) => ({ item, originalIdx }))
+        .sort((a, b) => {
+          const dateA = String(a.item?.date ?? "").trim();
+          const dateB = String(b.item?.date ?? "").trim();
+          const timeA = Date.parse(dateA);
+          const timeB = Date.parse(dateB);
+          if (Number.isFinite(timeA) && Number.isFinite(timeB) && timeB !== timeA) {
+            return timeB - timeA;
+          }
+          if (dateB !== dateA) {
+            return dateB.localeCompare(dateA);
+          }
+          return b.originalIdx - a.originalIdx;
+        })
+        .map(entry => entry.item);
+
+      const bodyHtml = sortedRows
         .map((item, idx) => {
           const scoreNum = Number(item?.total_score);
           const formattedScore = Number.isFinite(scoreNum)
