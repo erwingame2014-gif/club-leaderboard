@@ -107,6 +107,7 @@
       border-radius: 6px; background: var(--badge-bg); color: var(--muted);
     }
     .tag-role { color: var(--gold); }
+    .tag-avg { color: var(--accent); }
     .right { text-align: right; }
     .points { font-weight: 800; font-size: 16px; color: var(--gold); }
     .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
@@ -1543,6 +1544,62 @@
         ${breakdownBlocks}
       `;
     }
+    const PLAYER_AVERAGES = {
+      "xmoh74x": 77686493.0,
+      "bradb19": 35845532.6,
+      "slayer197200": 48396514.9,
+      "jester70": 57347421.7,
+      "teammissouri": 42116335.6,
+      "expos1994": 53264153.1,
+      "wj6262": 55354758.0,
+      "skev01": 32686296.4,
+      "dutch": 24814880.6,
+      "localboy808": 40513864.0,
+      "missdodgeball927": 33267696.1,
+      "graybeard": 25055398.4,
+      "the real 606": 20478333.9,
+      "umfan1909": 36511113.0,
+      "harty": 34503597.0,
+      "lapeρada": 16240549.7,
+      "razncane 70": 32597156.4,
+      "cassino-d": 30113924.2,
+      "vladdyplakata": 27932563.1,
+      "steelcitycrush": 26490640.0,
+      "madplanter15": 32943985.5,
+      "philly 70": 14447289.2,
+      "saturateddrought3": 26609113.0,
+      "shawn1974": 16410933.1,
+      "rickeygone24": 28990380.6,
+      "fvdes": 52944959.7,
+      "quan422": 27774941.7,
+      "harwoodooo": 21227920.0,
+      "fungobombz": 21751570.6,
+      "angrymantis": 23734998.8,
+      "makinbetts26": 17140200.9,
+      "sweetdj23": 13566006.0,
+      "craine88 88": 20007239.4,
+      "projectpat": 15436594.4,
+      "twright": 14875560.0,
+      "bigpapapump76": 19491235.2,
+      "f1reman1717": 12425834.2,
+      "jeff496497": 21407625.3,
+      "jonocop53": 16600933.0,
+      "flacotrxpz": 25724012.0,
+      "dontworrybehappy": 42956890.0,
+      "alternatiwax6181": 16114706.7,
+      "chumblercat9": 22629210.0,
+      "darthvaderxp9": 13492046.7,
+      "darthmilo": 63884100.0,
+      "chicag055": 61158490.0,
+      "dodgersquillami": 31351800.0
+};
+
+    function getPlayerAverage(username) {
+      const key = String(username || "").trim().toLowerCase();
+      if (!key || !(key in PLAYER_AVERAGES)) return null;
+      return Number(PLAYER_AVERAGES[key]);
+    }
+
     const TOWER_EVENTS_SCORES = {
       "WJ6262": 34411900,
       "CHICAG055": 26433400,
@@ -2060,6 +2117,10 @@
                 <div class="meta">
                   ${p.roles ? `<span class="tag tag-role">${escapeHtml(p.roles)}</span>` : ""}
                   ${p.team_power ? `<span class="tag">${formatPoints(p.team_power)}</span>` : ""}
+                  ${(() => {
+                    const avgScore = getPlayerAverage(p.username);
+                    return avgScore !== null ? `<span class="tag tag-avg">Avg: ${formatPoints(avgScore)}</span>` : "";
+                  })()}
                   ${badges}
                 </div>
               </div>
