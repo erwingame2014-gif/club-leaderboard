@@ -319,7 +319,7 @@
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button onclick="savePlayer()">Save Player</button>
           <button class="secondary" onclick="resetForm()">Clear</button>
-          <button type="button" class="secondary" onclick="syncRound83ToLeaderboard()">Sync Round 83 Roster</button>
+          <button type="button" class="secondary" onclick="syncRound84ToLeaderboard()">Sync Round 84 Roster</button>
         </div>
         <p id="admin-msg" style="margin-top: 8px; font-size: 13px;"></p>
       </div>
@@ -600,7 +600,7 @@
               }
             ], null, 2);
           } else if (currentTab === "prev_round") {
-            document.getElementById("section-textarea").value = buildRound83Html().trim();
+            document.getElementById("section-textarea").value = buildRound84Html().trim();
           } else if (currentTab === "tower_events") {
             document.getElementById("section-textarea").value = buildTowerEventsHtml().trim();
           } else {
@@ -1219,58 +1219,58 @@
       `;
     }
 
-    const ROUND_83_SCORES = {
-      "XMOH74X": 80177270,
-      "BRADB19": 64912080,
-      "SLAYER197200": 61481010,
-      "JESTER70": 32232920,
-      "TEAMMISSOURI": 40051350,
-      "EXPOS1994": 62517640,
-      "WJ6262": 62665150,
-      "SKEV01": 43185730,
-      "DUTCH": 30375600,
-      "LOCALBOY808": 30521790,
-      "MISSDODGEBALL927": 32773200,
-      "GRAYBEARD": 39612390,
-      "THE REAL 606": 34194370,
-      "UMFAN1909": 19079120,
-      "HARTY": 30345150,
-      "LAPEΡADA": 34125650,
-      "RAZNCANE 70": 55353560,
-      "CASSINO-D": 31205980,
-      "VLADDYPLAKATA": 31699040,
-      "STEELCITYCRUSH": 37224500,
-      "MADPLANTER15": 38184600,
-      "PHILLY 70": 30430410,
-      "SATURATEDDROUGHT3": 31363990,
-      "SHAWN1974": 33140400,
-      "RICKEYGONE24": 33184270,
-      "FVDES": 61929890,
-      "QUAN422": 18963890,
-      "HARWOODOOO": 19557350,
-      "REDEYEDCAT": 0,
-      "FUNGOBOMBZ": 20576190,
-      "ANGRYMANTIS": 23242330,
-      "MAKINBETTS26": 30003730,
-      "SWEETDJ23": 22835470,
-      "CRAINE88 88": 16480060,
-      "PROJECTPAT": 18301820,
-      "TWRIGHT": 26591070,
-      "BIGPAPAPUMP76": 28909090,
-      "F1REMAN1717": 23178990,
-      "JEFF496497": 31655110,
-      "JONOCOP53": 19052650,
-      "FLACOTRXPZ": 23696740,
-      "DONTWORRYBEHAPPY": 31932450,
-      "ALTERNATIWAX6181": 11259960,
-      "CHUMBLERCAT9": 23912310,
-      "YANKEES73": 10521240,
-      "MARTIANSCLUB59": 15038190,
-      "DARTHVADERXP9": 15133320
+    const ROUND_84_SCORES = {
+      "XMOH74X": 100182250,
+      "BRADB19": 73341640,
+      "SLAYER197200": 62425750,
+      "JESTER70": 83778650,
+      "TEAMMISSOURI": 130597700,
+      "EXPOS1994": 63764470,
+      "WJ6262": 64078260,
+      "SKEV01": 63628910,
+      "DUTCH": 78511470,
+      "LOCALBOY808": 47231060,
+      "MISSDODGEBALL927": 68946000,
+      "GRAYBEARD": 33712070,
+      "THE REAL 606": 36421180,
+      "UMFAN1909": 61275130,
+      "HARTY": 52837250,
+      "LAPEΡADA": 34001490,
+      "RAZNCANE 70": 62277000,
+      "CASSINO-D": 60283580,
+      "VLADDYPLAKATA": 41733660,
+      "STEELCITYCRUSH": 35310620,
+      "MADPLANTER15": 60551520,
+      "PHILLY 70": 30470580,
+      "SATURATEDDROUGHT3": 69998270,
+      "SHAWN1974": 25617230,
+      "RICKEYGONE24": 34984220,
+      "FVDES": 32060030,
+      "QUAN422": 72028870,
+      "HARWOODOOO": 54343790,
+      "FUNGOBOMBZ": 31420210,
+      "ANGRYMANTIS": 34519120,
+      "MAKINBETTS26": 37069290,
+      "SWEETDJ23": 15693940,
+      "CRAINE88 88": 16902000,
+      "PROJECTPAT": 27523300,
+      "TWRIGHT": 17765010,
+      "BIGPAPAPUMP76": 34040120,
+      "F1REMAN1717": 24631170,
+      "JEFF496497": 33621330,
+      "JONOCOP53": 21902310,
+      "FLACOTRXPZ": 33534980,
+      "DONTWORRYBEHAPPY": 65346140,
+      "ALTERNATIWAX6181": 15279770,
+      "CHUMBLERCAT9": 24322540,
+      "DARTHVADERXP9": 15254020,
+      "DARTHMILO": 63884100,
+      "CHICAG055": 61158490,
+      "DODGERSQUILLAMI": 31351800
     };
 
-    function buildRound83Html() {
-      const sorted = Object.entries(ROUND_83_SCORES).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    function buildRound84Html() {
+      const sorted = Object.entries(ROUND_84_SCORES).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
       const total = sorted.reduce((sum, [, v]) => sum + v, 0);
       const avg = sorted.length ? Math.round(total / sorted.length) : 0;
       const rows = sorted.map(([player, score], idx) => `
@@ -1282,14 +1282,14 @@
       `).join("");
 
       return `
-        <h2>Round 83 Standings</h2>
+        <h2>Round 84 Standings</h2>
         <p><strong>Total Score:</strong> ${total.toLocaleString()} &bull; <strong>Players:</strong> ${sorted.length} &bull; <strong>Average:</strong> ${avg.toLocaleString()}</p>
         <table>
           <thead>
             <tr>
               <th class="num">#</th>
               <th>Player</th>
-              <th class="num">Round 83 Score</th>
+              <th class="num">Round 84 Score</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -1414,16 +1414,16 @@
       `;
     }
 
-    async function syncRound83ToLeaderboard() {
+    async function syncRound84ToLeaderboard() {
       if (!isAdmin) return;
-      if (!confirm("Sync Round 83 scores to the Members leaderboard (adds new Round 83 players and removes players not in Round 83)?")) return;
+      if (!confirm("Sync Round 84 scores to the Members leaderboard (adds new Round 84 players and removes players not in Round 84)?")) return;
 
       const msgEl = document.getElementById("admin-msg");
-      const r83NamesLower = new Set(Object.keys(ROUND_83_SCORES).map(n => n.toLowerCase()));
+      const r84NamesLower = new Set(Object.keys(ROUND_84_SCORES).map(n => n.toLowerCase()));
 
-      // Remove players no longer in Round 83
+      // Remove players no longer in Round 84
       for (const p of currentPlayers) {
-        if (!r83NamesLower.has(String(p.username || "").trim().toLowerCase())) {
+        if (!r84NamesLower.has(String(p.username || "").trim().toLowerCase())) {
           const { error } = await db.from(MEMBERS_TABLE).delete().eq("id", p.id);
           if (error) {
             if (msgEl) { msgEl.style.color = "#f87171"; msgEl.textContent = error.message; }
@@ -1432,16 +1432,16 @@
         }
       }
 
-      // Add or update Round 83 players
+      // Add or update Round 84 players
       const existingByLower = new Map(
         currentPlayers.map(p => [String(p.username || "").trim().toLowerCase(), p])
       );
 
-      for (const [player, r83Score] of Object.entries(ROUND_83_SCORES)) {
+      for (const [player, r84Score] of Object.entries(ROUND_84_SCORES)) {
         const key = player.toLowerCase();
         const existing = existingByLower.get(key);
         if (existing) {
-          const updatedPoints = (Number(existing.points) || 0) + Number(r83Score || 0);
+          const updatedPoints = (Number(existing.points) || 0) + Number(r84Score || 0);
           const { error } = await db.from(MEMBERS_TABLE).update({ points: updatedPoints }).eq("id", existing.id);
           if (error) {
             if (msgEl) { msgEl.style.color = "#f87171"; msgEl.textContent = error.message; }
@@ -1452,7 +1452,7 @@
             username: player,
             roles: "Member",
             team_power: 0,
-            points: Number(r83Score || 0),
+            points: Number(r84Score || 0),
             badges: ""
           }]);
           if (error) {
@@ -1464,7 +1464,7 @@
 
       if (msgEl) {
         msgEl.style.color = "#4ade80";
-        msgEl.textContent = "Round 83 synced to Members leaderboard!";
+        msgEl.textContent = "Round 84 synced to Members leaderboard!";
       }
       await loadLeaderboard();
     }
@@ -1608,7 +1608,7 @@
         document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
         let renderedBody = renderSectionContent(item.content, currentTab);
         if (!renderedBody && currentTab === "prev_round") {
-          renderedBody = buildRound83Html();
+          renderedBody = buildRound84Html();
         } else if (!renderedBody && currentTab === "tower_events") {
           renderedBody = buildTowerEventsHtml();
         }
