@@ -1600,6 +1600,64 @@
       return Number(PLAYER_AVERAGES[key]);
     }
 
+    const CSV_PLAYER_TOTALS = {
+      "xmoh74x": 5049622045,
+      "bradb19": 2795951540,
+      "slayer197200": 1984257110,
+      "jester70": 1032253590,
+      "teammissouri": 3074492497,
+      "expos1994": 1704452900,
+      "wj6262": 2269545080,
+      "skev01": 2288040750,
+      "dutch": 2084449970,
+      "localboy808": 202569320,
+      "missdodgeball927": 765157010,
+      "graybeard": 2104653465,
+      "the real 606": 1720180045,
+      "umfan1909": 1095333390,
+      "harty": 552057552,
+      "lapeρada": 1185560125,
+      "razncane 70": 1271289100,
+      "cassino-d": 1294898740,
+      "vladdyplakata": 1005572270,
+      "steelcitycrush": 900681760,
+      "madplanter15": 1251871450,
+      "philly 70": 1112441270,
+      "saturateddrought3": 1144191860,
+      "shawn1974": 1345696515,
+      "rickeygone24": 492836470,
+      "fvdes": 1535403830,
+      "quan422": 1166547550,
+      "harwoodooo": 636837600,
+      "fungobombz": 369776700,
+      "angrymantis": 379759980,
+      "makinbetts26": 1216954265,
+      "sweetdj23": 1098846490,
+      "craine88 88": 320115830,
+      "projectpat": 246985510,
+      "twright": 238008960,
+      "bigpapapump76": 643210760,
+      "f1reman1717": 994066735,
+      "jeff496497": 363929630,
+      "jonocop53": 614234520,
+      "flacotrxpz": 128620060,
+      "dontworrybehappy": 128870670,
+      "alternatiwax6181": 48344120,
+      "chumblercat9": 67887630,
+      "darthvaderxp9": 40476140,
+      "darthmilo": 63884100,
+      "chicag055": 61158490,
+      "dodgersquillami": 31351800
+};
+
+    function getPlayerTotalPoints(p) {
+      const key = String(p?.username || "").trim().toLowerCase();
+      if (key && (key in CSV_PLAYER_TOTALS)) {
+        return Number(CSV_PLAYER_TOTALS[key]) || 0;
+      }
+      return Number(p?.points) || 0;
+    }
+
     const TOWER_EVENTS_SCORES = {
       "WJ6262": 34411900,
       "CHICAG055": 26433400,
@@ -2079,6 +2137,79 @@
       else loadLeaderboard();
     }
 
+    function normalizePlayerKey(name) {
+      return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function mergeBadges(existingBadges, incomingBadges) {
+      const seen = new Set();
+      const result = [];
+      [existingBadges, incomingBadges].forEach(raw => {
+        String(raw || "")
+          .split(",")
+          .map(b => b.trim())
+          .filter(Boolean)
+          .forEach(b => {
+            const k = b.toLowerCase();
+            if (!seen.has(k)) {
+              seen.add(k);
+              result.push(b);
+            }
+          });
+      });
+      return result.join(", ");
+    }
+
+    function pickBetterRole(currentRole, candidateRole) {
+      const rank = { "GM": 3, "AGM": 2, "Member": 1 };
+      const cur = String(currentRole || "").trim();
+      const cand = String(candidateRole || "").trim();
+      if (!cur) return cand || "Member";
+      if (!cand) return cur;
+      const rCur = rank[cur] ?? (cur.toLowerCase() === "member" ? 1 : 0);
+      const rCand = rank[cand] ?? (cand.toLowerCase() === "member" ? 1 : 0);
+      return rCand > rCur ? cand : cur;
+    }
+
+    function deduplicatePlayers(rows) {
+      const grouped = new Map();
+      (rows || []).forEach(row => {
+        const key = normalizePlayerKey(row.username);
+        if (!key) return;
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            ...row,
+            username: String(row.username || "").trim(),
+            roles: String(row.roles || "Member").trim() || "Member",
+            team_power: Number(row.team_power) || 0,
+            points: Number(row.points) || 0,
+            badges: String(row.badges || "").trim(),
+            _allIds: [row.id].filter(v => v !== undefined && v !== null)
+          });
+        } else {
+          const acc = grouped.get(key);
+          if (row.id !== undefined && row.id !== null && !acc._allIds.includes(row.id)) {
+            acc._allIds.push(row.id);
+          }
+          acc.roles = pickBetterRole(acc.roles, row.roles);
+          const candPower = Number(row.team_power) || 0;
+          if (candPower > (Number(acc.team_power) || 0)) {
+            acc.team_power = candPower;
+          }
+          const candPts = Number(row.points) || 0;
+          if (candPts > (Number(acc.points) || 0)) {
+            acc.points = candPts;
+          }
+          acc.badges = mergeBadges(acc.badges, row.badges);
+        }
+      });
+
+      return Array.from(grouped.values()).map(p => ({
+        ...p,
+        points: getPlayerTotalPoints(p)
+      }));
+    }
+
     async function loadLeaderboard() {
       const { data, error } = await db
         .from(MEMBERS_TABLE)
@@ -2091,9 +2222,17 @@
         return;
       }
 
-      currentPlayers = data || [];
+      const rawRows = data || [];
+      const deduped = deduplicatePlayers(rawRows).sort((a, b) => {
+        const ptsDiff = (Number(b.points) || 0) - (Number(a.points) || 0);
+        if (ptsDiff !== 0) return ptsDiff;
+        return String(a.username || "").localeCompare(String(b.username || ""));
+      });
+
+      currentPlayers = deduped;
       container.innerHTML = currentPlayers.map((p, idx) => {
         const rank = idx + 1;
+        const avgScore = getPlayerAverage(p.username);
         const badges = (p.badges || "")
           .split(",")
           .map(b => b.trim())
@@ -2117,10 +2256,7 @@
                 <div class="meta">
                   ${p.roles ? `<span class="tag tag-role">${escapeHtml(p.roles)}</span>` : ""}
                   ${p.team_power ? `<span class="tag">${formatPoints(p.team_power)}</span>` : ""}
-                  ${(() => {
-                    const avgScore = getPlayerAverage(p.username);
-                    return avgScore !== null ? `<span class="tag tag-avg">Avg: ${formatPoints(avgScore)}</span>` : "";
-                  })()}
+                  ${avgScore !== null ? `<span class="tag tag-avg">Avg: ${formatPoints(avgScore)}</span>` : ""}
                   ${badges}
                 </div>
               </div>
