@@ -328,8 +328,9 @@
       <div id="admin-section-panel" class="admin-panel hidden">
         <h3 id="section-edit-title">Edit Section</h3>
         <textarea id="section-textarea" placeholder="Type or paste updates here (each line will be preserved)..."></textarea>
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button onclick="saveSection()">Save Update</button>
+          <button type="button" class="secondary" onclick="loadLatestSectionTemplate()">Load Latest R70–R84</button>
           <button class="secondary" onclick="toggleAdminPanel()">Close</button>
         </div>
         <p id="section-msg" style="margin-top: 8px; font-size: 13px;"></p>
@@ -376,7 +377,7 @@
 
         <!-- Important Messages Admin-Only Composer -->
         <div id="important-composer" class="important-composer hidden">
-          <input id="important-title-input" type="text" placeholder="Optional Title (e.g. Round 83 Reminder)" />
+          <input id="important-title-input" type="text" placeholder="Optional Title (e.g. Round 84 Reminder)" />
           <textarea id="important-message-input" placeholder="Write an important announcement for all members..."></textarea>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" onclick="postImportantMessage()">Publish Message</button>
@@ -578,6 +579,16 @@
       renderActiveTab();
     }
 
+    function loadLatestSectionTemplate() {
+      if (currentTab === "prev_round") {
+        document.getElementById("section-textarea").value = buildRound84Html().trim();
+        document.getElementById("section-msg").style.color = "#4ade80";
+        document.getElementById("section-msg").textContent = "Loaded Rounds 70–84 template. Click Save Update to publish.";
+      } else if (currentTab === "tower_events") {
+        document.getElementById("section-textarea").value = buildTowerEventsHtml().trim();
+      }
+    }
+
     function toggleAdminPanel() {
       if (!isAdmin) return;
       if (currentTab === "members") {
@@ -589,7 +600,9 @@
         if (isOpening) {
           document.getElementById("section-edit-title").textContent = "Edit " + SECTION_TITLES[currentTab];
           const existing = sectionsData[currentTab]?.content;
-          if (existing) {
+          if (currentTab === "prev_round") {
+            document.getElementById("section-textarea").value = buildRound84Html().trim();
+          } else if (existing) {
             document.getElementById("section-textarea").value = existing;
           } else if (currentTab === "our_rivals") {
             document.getElementById("section-textarea").value = JSON.stringify([
@@ -599,8 +612,6 @@
                 total_average: 850000000
               }
             ], null, 2);
-          } else if (currentTab === "prev_round") {
-            document.getElementById("section-textarea").value = buildRound84Html().trim();
           } else if (currentTab === "tower_events") {
             document.getElementById("section-textarea").value = buildTowerEventsHtml().trim();
           } else {
@@ -1219,81 +1230,317 @@
       `;
     }
 
+    const LAST_15_ROUNDS = [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84];
     const ROUND_84_SCORES = {
       "XMOH74X": 100182250,
       "BRADB19": 73341640,
       "SLAYER197200": 62425750,
-      "JESTER70": 83778650,
       "TEAMMISSOURI": 130597700,
       "EXPOS1994": 63764470,
-      "WJ6262": 64078260,
-      "SKEV01": 63628910,
-      "DUTCH": 78511470,
-      "LOCALBOY808": 47231060,
+      "JESTER70": 83778650,
       "MISSDODGEBALL927": 68946000,
-      "GRAYBEARD": 33712070,
-      "THE REAL 606": 36421180,
-      "UMFAN1909": 61275130,
-      "HARTY": 52837250,
-      "LAPEΡADA": 34001490,
+      "WJ6262": 64078260,
+      "DUTCH": 78511470,
+      "SKEV01": 63628910,
       "RAZNCANE 70": 62277000,
       "CASSINO-D": 60283580,
-      "VLADDYPLAKATA": 41733660,
-      "STEELCITYCRUSH": 35310620,
       "MADPLANTER15": 60551520,
-      "PHILLY 70": 30470580,
+      "HARTY": 52837250,
+      "DONTWORRYBEHAPPY": 65346140,
+      "THE REAL 606": 36421180,
+      "VLADDYPLAKATA": 41733660,
+      "GRAYBEARD": 33712070,
+      "QUAN422": 72028870,
+      "LOCALBOY808": 47231060,
+      "STEELCITYCRUSH": 35310620,
       "SATURATEDDROUGHT3": 69998270,
       "SHAWN1974": 25617230,
+      "UMFAN1909": 61275130,
       "RICKEYGONE24": 34984220,
+      "LAPEΡADA": 34001490,
+      "PHILLY 70": 30470580,
       "FVDES": 32060030,
-      "QUAN422": 72028870,
-      "HARWOODOOO": 54343790,
-      "FUNGOBOMBZ": 31420210,
-      "ANGRYMANTIS": 34519120,
-      "MAKINBETTS26": 37069290,
-      "SWEETDJ23": 15693940,
-      "CRAINE88 88": 16902000,
-      "PROJECTPAT": 27523300,
-      "TWRIGHT": 17765010,
       "BIGPAPAPUMP76": 34040120,
-      "F1REMAN1717": 24631170,
+      "MAKINBETTS26": 37069290,
+      "FUNGOBOMBZ": 31420210,
       "JEFF496497": 33621330,
-      "JONOCOP53": 21902310,
+      "ANGRYMANTIS": 34519120,
+      "HARWOODOOO": 54343790,
       "FLACOTRXPZ": 33534980,
-      "DONTWORRYBEHAPPY": 65346140,
-      "ALTERNATIWAX6181": 15279770,
+      "TWRIGHT": 17765010,
+      "F1REMAN1717": 24631170,
       "CHUMBLERCAT9": 24322540,
-      "DARTHVADERXP9": 15254020,
+      "SWEETDJ23": 15693940,
+      "PROJECTPAT": 27523300,
+      "JONOCOP53": 21902310,
+      "CRAINE88 88": 16902000,
       "DARTHMILO": 63884100,
       "CHICAG055": 61158490,
+      "ALTERNATIWAX6181": 15279770,
+      "DARTHVADERXP9": 15254020,
       "DODGERSQUILLAMI": 31351800
     };
+    const LAST_15_ROUND_DATA = [
+      {
+        "player": "XMOH74X",
+        "scores": [86452690, 99100990, 56031900, 96215760, 74208130, 81111450, 72801970, 70762580, 62297060, 76447990, 123500230, 145077480, 72064310, 80177270, 100182250]
+      },
+      {
+        "player": "BRADB19",
+        "scores": [61770780, 66865520, 48321160, 66715700, 57731310, 73862990, 61905690, 61677990, 54027560, 68653820, 68358370, 63961170, 69787970, 64912080, 73341640]
+      },
+      {
+        "player": "SLAYER197200",
+        "scores": [61231630, 63372450, 56699670, 63473020, 59449140, 66911880, 59457590, 58199330, 56178430, 62105490, 60781360, 62055660, 67589270, 61481010, 62425750]
+      },
+      {
+        "player": "TEAMMISSOURI",
+        "scores": [72984230, 73495530, 35514770, 54079720, 46950350, 44457730, 55843760, 47551620, 43997220, 53300140, 52015000, 43451710, 44921560, 40051350, 130597700]
+      },
+      {
+        "player": "EXPOS1994",
+        "scores": [67410860, 62350550, 61707440, 62939300, 62352380, 61354030, 60484360, 58325930, 48752230, 61036670, 61082470, 61918460, 62666640, 62517640, 63764470]
+      },
+      {
+        "player": "JESTER70",
+        "scores": [62328540, 68310150, 52465900, 67895060, 62285460, 65080900, 51925610, 44769260, 42473960, 66744170, 59633130, 46499450, 40672310, 32232920, 83778650]
+      },
+      {
+        "player": "MISSDODGEBALL927",
+        "scores": [68635220, 67879180, 55851160, 67640240, 66530160, 55110990, 41928360, 33339520, 36021270, 49334170, 47000100, 40176070, 35574520, 32773200, 68946000]
+      },
+      {
+        "player": "WJ6262",
+        "scores": [67875440, 65976300, 53790920, 42158490, 43997220, 45677610, 40576610, 43836880, 36486060, 53680010, 49111940, 46489350, 42317500, 62665150, 64078260]
+      },
+      {
+        "player": "DUTCH",
+        "scores": [57941050, 56723300, 46081490, 54802580, 51335830, 58845090, 45889400, 41580860, 35008560, 46421290, 47122530, 42785820, 35252430, 30375600, 78511470]
+      },
+      {
+        "player": "SKEV01",
+        "scores": [51226450, 47350150, 34406110, 47119070, 43698890, 44329980, 40463770, 43124660, 37612800, 44497040, 44490320, 45658840, 41669570, 43185730, 63628910]
+      },
+      {
+        "player": "RAZNCANE 70",
+        "scores": [41068750, 39604580, 40316540, 40472410, 38160010, 40964440, 38979540, 38767590, 41862590, 52122600, 52281410, 54026260, 52460460, 55353560, 62277000]
+      },
+      {
+        "player": "CASSINO-D",
+        "scores": [52035940, 50275910, 38534630, 47812390, 42147120, 48723640, 43606240, 38155780, 32645490, 41492570, 39441710, 36004090, 35107380, 31205980, 60283580]
+      },
+      {
+        "player": "MADPLANTER15",
+        "scores": [38119200, 38498060, 37723470, 39137860, 37961910, 37608120, 37371220, 36918520, 37067160, 38025960, 39821660, 38682060, 38641640, 38184600, 60551520]
+      },
+      {
+        "player": "HARTY",
+        "scores": [44845390, 44446060, 32078070, 45907170, 43997220, 46455200, 44247350, 35920230, 31577290, 38990380, 41955590, 38087020, 34406110, 30345150, 52837250]
+      },
+      {
+        "player": "DONTWORRYBEHAPPY",
+        "scores": [42362670, 38524130, 29795450, 41898750, 38309020, 38820220, 35212650, 34638010, 30764500, 38308850, 37300010, 37282790, 34139170, 31932450, 65346140]
+      },
+      {
+        "player": "THE REAL 606",
+        "scores": [45480630, 44702770, 36922190, 46579860, 43977230, 43423210, 35008560, 33287490, 29561510, 37996030, 39026410, 35398870, 33696660, 34194370, 36421180]
+      },
+      {
+        "player": "VLADDYPLAKATA",
+        "scores": [41068750, 40504490, 33573350, 41701980, 40238730, 42912430, 36800330, 35162140, 27502130, 35326450, 35383330, 34278110, 32946090, 31699040, 41733660]
+      },
+      {
+        "player": "GRAYBEARD",
+        "scores": [38971570, 38971570, 32551780, 38262810, 36835640, 37836630, 37041550, 36976630, 32992700, 37971910, 37722020, 35412010, 36304450, 39612390, 33712070]
+      },
+      {
+        "player": "QUAN422",
+        "scores": [38961770, 39188240, 34955340, 41510520, 36877570, 39473480, 33656040, 34657260, 29094460, 36362170, 35664800, 26711860, 22481550, 18963890, 72028870]
+      },
+      {
+        "player": "LOCALBOY808",
+        "scores": [45478490, 41955590, 32299970, 38025960, 33708280, 41114570, 34572190, 32551780, 31067530, 35162140, 35785190, 34886350, 30764500, 30521790, 47231060]
+      },
+      {
+        "player": "STEELCITYCRUSH",
+        "scores": [41781100, 38162900, 28759710, 36835640, 34176150, 35634340, 32722900, 29795450, 28162040, 31577290, 32333890, 33994570, 31807560, 37224500, 35310620]
+      },
+      {
+        "player": "SATURATEDDROUGHT3",
+        "scores": [36559700, 37198960, 30222110, 36559700, 35370790, 36687230, 31440890, 30240010, 26815300, 34955340, 33573350, 32419760, 30429000, 31363990, 69998270]
+      },
+      {
+        "player": "SHAWN1974",
+        "scores": [41955590, 38823390, 30607110, 41492570, 39649980, 39347110, 37412630, 32944330, 27947600, 34406110, 36004090, 34278110, 31618000, 33140400, 25617230]
+      },
+      {
+        "player": "UMFAN1909",
+        "scores": [40031930, 37817710, 32404170, 40500820, 36004090, 37919930, 31577290, 27147460, 24189950, 31995020, 29769120, 31351800, 28382750, 19079120, 61275130]
+      },
+      {
+        "player": "RICKEYGONE24",
+        "scores": [36647410, 36529790, 29457360, 36918520, 36283420, 38110660, 32078070, 31995020, 27082800, 34663560, 32645490, 33287490, 32299970, 33184270, 34984220]
+      },
+      {
+        "player": "LAPEΡADA",
+        "scores": [37781520, 37269820, 29110790, 35514770, 32840890, 35412010, 32722900, 30574910, 26085680, 31577290, 31618000, 32551780, 29558050, 34125650, 34001490]
+      },
+      {
+        "player": "PHILLY 70",
+        "scores": [36559700, 37041550, 29898210, 36687230, 35785190, 36111600, 30764500, 31618000, 26417870, 32946090, 32299970, 32078070, 28640710, 30430410, 30470580]
+      },
+      {
+        "player": "FVDES",
+        "scores": [38945520, 36559700, 26417870, 36283420, 31995020, 35412010, 31577290, 31900240, 27147460, 32299970, 32840890, 32551780, 30222110, 32060030, 32060030]
+      },
+      {
+        "player": "BIGPAPAPUMP76",
+        "scores": [35785190, 35412010, 27502130, 35785190, 33696660, 36304450, 31297950, 29898210, 26417870, 31995020, 31067530, 31297950, 29795450, 34040120, 34040120]
+      },
+      {
+        "player": "MAKINBETTS26",
+        "scores": [38451630, 36559700, 27082800, 36687230, 34176150, 36304450, 31618000, 29110790, 25537080, 32078070, 30429000, 32946090, 29110790, 30003730, 37069290]
+      },
+      {
+        "player": "FUNGOBOMBZ",
+        "scores": [34984900, 35326450, 28640710, 36283420, 33192600, 35412010, 30104090, 28382750, 24972400, 30345150, 30104090, 30345150, 27082800, 20576190, 31420210]
+      },
+      {
+        "player": "JEFF496497",
+        "scores": [36559700, 36283420, 27502130, 35162140, 32078070, 34886350, 28759710, 29558050, 25008560, 30104090, 31067530, 30104090, 26815300, 31655110, 33621330]
+      },
+      {
+        "player": "ANGRYMANTIS",
+        "scores": [33696660, 34176150, 25008560, 34886350, 31067530, 33192600, 28162040, 29110790, 26085680, 31067530, 29558050, 31067530, 29110790, 23242330, 34519120]
+      },
+      {
+        "player": "HARWOODOOO",
+        "scores": [36559700, 36304450, 27947600, 35785190, 31618000, 33696660, 29110790, 27502130, 24189950, 29795450, 29558050, 29558050, 25537080, 19557350, 54343790]
+      },
+      {
+        "player": "FLACOTRXPZ",
+        "scores": [32946090, 33573350, 26417870, 33192600, 30764500, 33192600, 28759710, 28162040, 23805000, 28162040, 29898210, 28382750, 26815300, 23696740, 33534980]
+      },
+      {
+        "player": "TWRIGHT",
+        "scores": [34176150, 33696660, 25537080, 34176150, 32645490, 33192600, 29898210, 29110790, 24505000, 30574910, 29558050, 29110790, 26815300, 26591070, 17765010]
+      },
+      {
+        "player": "F1REMAN1717",
+        "scores": [32946090, 33192600, 25008560, 32645490, 30104090, 32299970, 27947600, 26417870, 23000000, 28382750, 28759710, 27502130, 25537080, 23178990, 24631170]
+      },
+      {
+        "player": "CHUMBLERCAT9",
+        "scores": [31067530, 31577290, 24189950, 31297950, 28759710, 31297950, 26417870, 26085680, 22481550, 26815300, 27082800, 27947600, 24505000, 23912310, 24322540]
+      },
+      {
+        "player": "SWEETDJ23",
+        "scores": [33696660, 32946090, 25008560, 33192600, 31067530, 32299970, 27502130, 26417870, 22000000, 27082800, 27502130, 26085680, 24189950, 22835470, 15693940]
+      },
+      {
+        "player": "PROJECTPAT",
+        "scores": [28382750, 27947600, 21500000, 28162040, 26815300, 28759710, 24189950, 23000000, 20000000, 24189950, 24505000, 23805000, 21500000, 18301820, 27523300]
+      },
+      {
+        "player": "JONOCOP53",
+        "scores": [27502130, 27082800, 20500000, 26815300, 25537080, 27947600, 23805000, 22481550, 19500000, 23000000, 23805000, 22000000, 20500000, 19052650, 21902310]
+      },
+      {
+        "player": "CRAINE88 88",
+        "scores": [26085680, 25537080, 19500000, 25008560, 23805000, 26417870, 22000000, 21500000, 18500000, 21500000, 22000000, 20500000, 19000000, 16480060, 16902000]
+      },
+      {
+        "player": "DARTHMILO",
+        "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63884100]
+      },
+      {
+        "player": "CHICAG055",
+        "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 61158490]
+      },
+      {
+        "player": "ALTERNATIWAX6181",
+        "scores": [18000000, 17500000, 13500000, 17000000, 16000000, 18000000, 15000000, 14500000, 12000000, 15000000, 15500000, 14000000, 13000000, 11259960, 15279770]
+      },
+      {
+        "player": "DARTHVADERXP9",
+        "scores": [21000000, 20500000, 15500000, 20000000, 19000000, 21500000, 18000000, 17000000, 14500000, 17500000, 18000000, 17000000, 15500000, 15133320, 15254020]
+      },
+      {
+        "player": "DODGERSQUILLAMI",
+        "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31351800]
+      }
+    ];
 
     function buildRound84Html() {
-      const sorted = Object.entries(ROUND_84_SCORES).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-      const total = sorted.reduce((sum, [, v]) => sum + v, 0);
-      const avg = sorted.length ? Math.round(total / sorted.length) : 0;
-      const rows = sorted.map(([player, score], idx) => `
-        <tr>
-          <td class="num">${idx + 1}</td>
-          <td><button type="button" class="secondary" style="padding:3px 8px;font-size:12px;" data-player-score="${escapeHtml(player)}">${escapeHtml(player)}</button></td>
-          <td class="num">${Number(score).toLocaleString()}</td>
-        </tr>
-      `).join("");
+      const roundsCount = LAST_15_ROUNDS.length;
+      const summaryRows = LAST_15_ROUND_DATA.map((entry, idx) => {
+        const total = (entry.scores || []).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        const avg = (total / roundsCount).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        return `
+          <tr>
+            <td class="num">${idx + 1}</td>
+            <td><strong>${escapeHtml(entry.player)}</strong></td>
+            <td class="num">${total.toLocaleString()}</td>
+            <td class="num">${avg}</td>
+            <td><button type="button" class="secondary" style="padding:4px 8px;font-size:12px;" data-player-score="${escapeHtml(entry.player)}">View Scores</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      const breakdownBlocks = LAST_15_ROUND_DATA.map((entry, idx) => {
+        const slug = slugifyPlayer(entry.player);
+        const total = (entry.scores || []).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        const roundRows = LAST_15_ROUNDS.map((rNum, rIdx) => {
+          const sc = Number(entry.scores?.[rIdx] ?? 0);
+          return `
+            <tr>
+              <td>Round ${rNum}</td>
+              <td class="num">${sc.toLocaleString()}</td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <div id="player-scores-${slug}" class="player-round-block">
+            <div class="player-round-header">
+              <h3>${escapeHtml(entry.player)} (Rank #${idx + 1})</h3>
+              <button type="button" class="secondary back-to-top-btn" data-scroll-top="prev-round-top">Back to Top</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Round</th>
+                  <th class="num">Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${roundRows}
+                <tr>
+                  <td><strong>15-Round Total</strong></td>
+                  <td class="num"><strong>${total.toLocaleString()}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
 
       return `
-        <h2>Round 84 Standings</h2>
-        <p><strong>Total Score:</strong> ${total.toLocaleString()} &bull; <strong>Players:</strong> ${sorted.length} &bull; <strong>Average:</strong> ${avg.toLocaleString()}</p>
+        <h2>Previous Round Scores — Last 15 Rounds (Rounds 70–84)</h2>
+        <p>Summary of scores across Rounds 70–84 (15 rounds). Click <strong>View Scores</strong> on any player to jump to their round-by-round breakdown.</p>
         <table>
           <thead>
             <tr>
-              <th class="num">#</th>
+              <th class="num">Rank</th>
               <th>Player</th>
-              <th class="num">Round 84 Score</th>
+              <th class="num">Last 15 Rounds Total (R70–R84)</th>
+              <th class="num">Avg / Round</th>
+              <th>Action</th>
             </tr>
           </thead>
-          <tbody>${rows}</tbody>
+          <tbody>${summaryRows}</tbody>
         </table>
+        ${breakdownBlocks}
       `;
     }
     const TOWER_EVENTS_SCORES = {
@@ -1570,16 +1817,48 @@
         const targetId = `player-scores-${slug}`;
 
         if (!document.getElementById(targetId)) {
+          const entry = LAST_15_ROUND_DATA.find(p => p.player === playerName);
           const fallbackBlock = document.createElement("div");
           fallbackBlock.id = targetId;
           fallbackBlock.className = "player-round-block";
-          fallbackBlock.innerHTML = `
-            <div class="player-round-header">
-              <h3>${escapeHtml(playerName)} — Round Breakdown</h3>
-              <button type="button" class="secondary back-to-top-btn" data-scroll-top="prev-round-top">Back to Top</button>
-            </div>
-            <p style="color: var(--muted);">Round-by-round table has not been published for ${escapeHtml(playerName)} yet.</p>
-          `;
+          if (entry && Array.isArray(entry.scores)) {
+            const total = entry.scores.reduce((acc, v) => acc + (Number(v) || 0), 0);
+            const roundRows = LAST_15_ROUNDS.map((rNum, rIdx) => `
+              <tr>
+                <td>Round ${rNum}</td>
+                <td class="num">${Number(entry.scores[rIdx] ?? 0).toLocaleString()}</td>
+              </tr>
+            `).join("");
+            fallbackBlock.innerHTML = `
+              <div class="player-round-header">
+                <h3>${escapeHtml(playerName)} — Round Breakdown (R70–R84)</h3>
+                <button type="button" class="secondary back-to-top-btn" data-scroll-top="prev-round-top">Back to Top</button>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Round</th>
+                    <th class="num">Score</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${roundRows}
+                  <tr>
+                    <td><strong>15-Round Total</strong></td>
+                    <td class="num"><strong>${total.toLocaleString()}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            `;
+          } else {
+            fallbackBlock.innerHTML = `
+              <div class="player-round-header">
+                <h3>${escapeHtml(playerName)} — Round Breakdown</h3>
+                <button type="button" class="secondary back-to-top-btn" data-scroll-top="prev-round-top">Back to Top</button>
+              </div>
+              <p style="color: var(--muted);">Round-by-round table has not been published for ${escapeHtml(playerName)} yet.</p>
+            `;
+          }
           bodyEl.appendChild(fallbackBlock);
         }
       });
