@@ -281,6 +281,7 @@
           <option value="members" selected>members</option>
           <option value="prev_round">Previous Round</option>
           <option value="prev_event">Previous Event</option>
+          <option value="tower_events">Tower Events</option>
           <option value="our_rivals">Our Rivals</option>
           <option value="injury_list">Injury List</option>
           <option value="message_board">Message Board</option>
@@ -290,6 +291,7 @@
           <button class="tab-btn active" data-tab="members" onclick="switchTab('members')">members</button>
           <button class="tab-btn" data-tab="prev_round" onclick="switchTab('prev_round')">Previous Round</button>
           <button class="tab-btn" data-tab="prev_event" onclick="switchTab('prev_event')">Previous Event</button>
+          <button class="tab-btn" data-tab="tower_events" onclick="switchTab('tower_events')">Tower Events</button>
           <button class="tab-btn" data-tab="our_rivals" onclick="switchTab('our_rivals')">Our Rivals</button>
           <button class="tab-btn" data-tab="injury_list" onclick="switchTab('injury_list')">Injury List</button>
           <button class="tab-btn" data-tab="message_board" onclick="switchTab('message_board')">Message Board</button>
@@ -417,6 +419,7 @@
     const SECTION_TITLES = {
       prev_round: "Previous Round Scores",
       prev_event: "Previous Event Rankings",
+      tower_events: "Tower Events",
       our_rivals: "Our Rivals",
       injury_list: "Injury List",
       message_board: "Message Board",
@@ -598,6 +601,8 @@
             ], null, 2);
           } else if (currentTab === "prev_round") {
             document.getElementById("section-textarea").value = buildRound83Html().trim();
+          } else if (currentTab === "tower_events") {
+            document.getElementById("section-textarea").value = buildTowerEventsHtml().trim();
           } else {
             document.getElementById("section-textarea").value = "";
           }
@@ -1291,6 +1296,84 @@
         </table>
       `;
     }
+    const TOWER_EVENTS_SCORES = {
+      "WJ6262": 34411900,
+      "CHICAG055": 26433400,
+      "PHILLY 70": 8162264,
+      "XMOH74X": 7593070,
+      "BRADB19": 5514140,
+      "SATURATEDDROUGHT3": 1442770,
+      "EXPOS1994": 1316410,
+      "VLADDYPLAKATA": 1250450,
+      "TEAMMISSOURI": 1200420,
+      "THE REAL 606": 978080,
+      "LOCALBOY808": 907200,
+      "MADPLANTER15": 907200,
+      "SLAYER197200": 866700,
+      "GRAYBEARD": 789750,
+      "JESTER70": 786996,
+      "CHUMBLERCAT9": 749250,
+      "DARTHMILO": 745200,
+      "DODGERSQUILLAMI": 708750,
+      "MAKINBETTS26": 688510,
+      "SKEV01": 669870,
+      "HARTY": 668250,
+      "MISSDODGEBALL927": 668250,
+      "UMFAN1909": 668250,
+      "TWRIGHT": 648000,
+      "STEELCITYCRUSH": 640580,
+      "DONTWORRYBEHAPPY": 637880,
+      "CASSINO-D": 635850,
+      "BIGPAPAPUMP76": 627750,
+      "ANGRYMANTIS": 623700,
+      "DUTCH": 405000,
+      "QUAN422": 384750,
+      "FUNGOBOMBZ": 267300,
+      "CRAINE88 88": 263250,
+      "RAZNCANE 70": 243000,
+      "SHAWN1974": 221400,
+      "YANKEES73": 209250,
+      "RICKEYGONE24": 190350,
+      "HARWOODOOO": 133650,
+      "FLACOTRXPZ": 128250,
+      "FVDES": 101250,
+      "JEFF496497": 101250,
+      "LAPEΡADA": 101250,
+      "PROJECTPAT": 60750,
+      "SWEETDJ23": 28350,
+      "JONOCOP53": 10800,
+      "ALTERNATIWAX6181": 4050,
+      "F1REMAN1717": 810,
+      "DARTHVADERXP9": 0
+    };
+
+    function buildTowerEventsHtml() {
+      const sorted = Object.entries(TOWER_EVENTS_SCORES).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      const total = sorted.reduce((sum, [, v]) => sum + v, 0);
+      const avg = sorted.length ? Math.round(total / sorted.length) : 0;
+      const rows = sorted.map(([player, score], idx) => `
+        <tr>
+          <td class="num">${idx + 1}</td>
+          <td>${escapeHtml(player)}</td>
+          <td class="num">${Number(score).toLocaleString()}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <h2>Tower Events — Round 1 Standings</h2>
+        <p><strong>Total Score:</strong> ${total.toLocaleString()} &bull; <strong>Players:</strong> ${sorted.length} &bull; <strong>Average:</strong> ${avg.toLocaleString()}</p>
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Player</th>
+              <th class="num">Round 1 Score</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
 
     async function syncRound83ToLeaderboard() {
       if (!isAdmin) return;
@@ -1418,6 +1501,8 @@
         let renderedBody = renderSectionContent(item.content, currentTab);
         if (!renderedBody && currentTab === "prev_round") {
           renderedBody = buildRound83Html();
+        } else if (!renderedBody && currentTab === "tower_events") {
+          renderedBody = buildTowerEventsHtml();
         }
         const showFallbackNote = !renderedBody && !isInjuryTab && !isBoardTab && !isImportantTab;
         bodyEl.innerHTML = showFallbackNote ? "No updates yet." : renderedBody;
