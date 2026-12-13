@@ -1349,29 +1349,68 @@
 
     function buildTowerEventsHtml() {
       const sorted = Object.entries(TOWER_EVENTS_SCORES).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-      const total = sorted.reduce((sum, [, v]) => sum + v, 0);
-      const avg = sorted.length ? Math.round(total / sorted.length) : 0;
-      const rows = sorted.map(([player, score], idx) => `
-        <tr>
-          <td class="num">${idx + 1}</td>
-          <td>${escapeHtml(player)}</td>
-          <td class="num">${Number(score).toLocaleString()}</td>
-        </tr>
-      `).join("");
+      const roundsCount = 1;
+      const summaryRows = sorted.map(([player, score], idx) => {
+        const total = Number(score) || 0;
+        const avg = (total / roundsCount).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(player)}</strong></td>
+            <td>${total.toLocaleString()}</td>
+            <td>${avg}</td>
+            <td><button type="button" data-tower-player-score="${escapeHtml(player)}">View Scores</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      const breakdownBlocks = sorted.map(([player, score], idx) => {
+        const slug = slugifyPlayer(player);
+        const total = Number(score) || 0;
+        return `
+          <div id="tower-player-scores-${slug}" class="player-round-block">
+            <div class="player-round-header">
+              <h3>${escapeHtml(player)} (Rank #${idx + 1})</h3>
+              <button type="button" class="secondary back-to-top-btn" data-scroll-top="prev-round-top">Back to Top</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Round</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Round 1</td>
+                  <td>${total.toLocaleString()}</td>
+                </tr>
+                <tr>
+                  <td><strong>Total (1 Round)</strong></td>
+                  <td><strong>${total.toLocaleString()}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
 
       return `
-        <h2>Tower Events — Round 1 Standings</h2>
-        <p><strong>Total Score:</strong> ${total.toLocaleString()} &bull; <strong>Players:</strong> ${sorted.length} &bull; <strong>Average:</strong> ${avg.toLocaleString()}</p>
+        <h2>Tower Event Scores — Round 1</h2>
+        <p>Summary of scores across Round 1 (1 round). Click <strong>View Scores</strong> on any player to jump to their round-by-round breakdown.</p>
         <table>
           <thead>
             <tr>
-              <th class="num">#</th>
+              <th>Rank</th>
               <th>Player</th>
-              <th class="num">Round 1 Score</th>
+              <th>Tower Event Total (R1)</th>
+              <th>Avg / Round</th>
+              <th>Action</th>
             </tr>
           </thead>
-          <tbody>${rows}</tbody>
+          <tbody>${summaryRows}</tbody>
         </table>
+        ${breakdownBlocks}
       `;
     }
 
@@ -1451,6 +1490,75 @@
       }
 
       return rawContent;
+    }
+
+    function ensureTowerEventTargets(bodyEl) {
+      if (!bodyEl) return;
+      bodyEl.querySelectorAll("[data-tower-player-score]").forEach(btn => {
+        const playerName = btn.getAttribute("data-tower-player-score") || "";
+        const slug = slugifyPlayer(playerName);
+        if (!slug) return;
+        const targetId = `tower-player-scores-${slug}`;
+
+        if (!document.getElementById(targetId)) {
+          const scoreVal = Number(TOWER_EVENTS_SCORES[playerName] ?? 0);
+          const fallbackBlock = document.createElement("div");
+          fallbackBlock.id = targetId;
+          fallbackBlock.className = "player-round-block";
+          fallbackBlock.innerHTML = `
+            <div class="player-round-header">
+              <h3>${escapeHtml(playerName)} — Round Breakdown</h3>
+              <button type="button" class="secondary back-to-top-btn" data-scroll-top="prev-round-top">Back to Top</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Round</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Round 1</td>
+                  <td>${scoreVal.toLocaleString()}</td>
+                </tr>
+              </tbody>
+            </table>
+          `;
+          bodyEl.appendChild(fallbackBlock);
+        }
+      });
+    }
+
+    function scrollToTowerPlayerScores(playerName) {
+      if (!playerName) return;
+      if (currentTab !== "tower_events") {
+        switchTab("tower_events");
+      }
+
+      const slug = slugifyPlayer(playerName);
+      const normalizedName = playerName.trim().toUpperCase();
+
+      const runScroll = () => {
+        const bodyEl = document.getElementById("section-display-body");
+        ensureTowerEventTargets(bodyEl);
+
+        const headings = bodyEl ? Array.from(bodyEl.querySelectorAll("h1, h2, h3, h4, [id]")) : [];
+        const target =
+          (slug ? document.getElementById(`tower-player-scores-${slug}`) : null) ||
+          document.getElementById(`tower-player-scores-${playerName}`) ||
+          headings.find(el => el.textContent && el.textContent.trim().toUpperCase().startsWith(normalizedName)) ||
+          document.getElementById("view-text-section");
+
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
+
+      requestAnimationFrame(() => {
+        runScroll();
+        setTimeout(runScroll, 60);
+      });
     }
 
     function ensurePrevRoundTargets(bodyEl) {
@@ -1547,6 +1655,8 @@
 
         if (currentTab === "prev_round") {
           ensurePrevRoundTargets(bodyEl);
+        } else if (currentTab === "tower_events") {
+          ensureTowerEventTargets(bodyEl);
         }
       }
     }
@@ -1750,6 +1860,13 @@
       if (topBtn) {
         const topEl = document.getElementById(topBtn.getAttribute("data-scroll-top")) || document.getElementById("page-top");
         if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const towerBtn = event.target.closest("[data-tower-player-score]");
+      if (towerBtn) {
+        const playerName = towerBtn.getAttribute("data-tower-player-score");
+        scrollToTowerPlayerScores(playerName);
         return;
       }
 
