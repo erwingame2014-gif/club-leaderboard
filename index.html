@@ -231,6 +231,22 @@
     }
     .section-body th { text-align: left; color: var(--gold); }
     .section-body td.num, .section-body th.num { text-align: right; }
+    .player-link {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .player-link:hover {
+      color: var(--gold);
+    }
     .player-round-block {
       margin-top: 24px;
       padding-top: 16px;
@@ -1480,10 +1496,9 @@
         return `
           <tr>
             <td class="num">${idx + 1}</td>
-            <td><strong>${escapeHtml(entry.player)}</strong></td>
+            <td><button type="button" class="player-link" data-player-score="${escapeHtml(entry.player)}">${escapeHtml(entry.player)}</button></td>
             <td class="num">${total.toLocaleString()}</td>
             <td class="num">${avg}</td>
-            <td><button type="button" class="secondary" style="padding:4px 8px;font-size:12px;" data-player-score="${escapeHtml(entry.player)}">View Scores</button></td>
           </tr>
         `;
       }).join("");
@@ -1527,16 +1542,15 @@
       }).join("");
 
       return `
-        <h2>Previous Round Scores — Last 15 Rounds (Rounds 70–84)</h2>
-        <p>Summary of scores across Rounds 70–84 (15 rounds). Click <strong>View Scores</strong> on any player to jump to their round-by-round breakdown.</p>
+        <h2>Previous Round Scores — Last 15 Rounds (Rounds 70–84) — Click a Player Name for Round-by-Round Scores</h2>
+        <p>Summary of scores across Rounds 70–84 (15 rounds). <strong>Click any player's name</strong> below to jump directly to their round-by-round breakdown.</p>
         <table>
           <thead>
             <tr>
               <th class="num">Rank</th>
-              <th>Player</th>
+              <th>Player (Click Name for Breakdown)</th>
               <th class="num">Last 15 Rounds Total (R70–R84)</th>
               <th class="num">Avg / Round</th>
-              <th>Action</th>
             </tr>
           </thead>
           <tbody>${summaryRows}</tbody>
@@ -1717,11 +1731,10 @@
         const avg = (total / roundsCount).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
         return `
           <tr>
-            <td>${idx + 1}</td>
-            <td><strong>${escapeHtml(player)}</strong></td>
-            <td>${total.toLocaleString()}</td>
-            <td>${avg}</td>
-            <td><button type="button" data-tower-player-score="${escapeHtml(player)}">View Scores</button></td>
+            <td class="num">${idx + 1}</td>
+            <td><button type="button" class="player-link" data-tower-player-score="${escapeHtml(player)}">${escapeHtml(player)}</button></td>
+            <td class="num">${total.toLocaleString()}</td>
+            <td class="num">${avg}</td>
           </tr>
         `;
       }).join("");
@@ -1758,16 +1771,15 @@
       }).join("");
 
       return `
-        <h2>Tower Event Scores — Round 1</h2>
-        <p>Summary of scores across Round 1 (1 round). Click <strong>View Scores</strong> on any player to jump to their round-by-round breakdown.</p>
+        <h2>Tower Event Scores — Round 1 — Click a Player Name for Breakdown</h2>
+        <p>Summary of scores across Round 1 (1 round). <strong>Click any player's name</strong> below to jump directly to their round-by-round breakdown.</p>
         <table>
           <thead>
             <tr>
-              <th>Rank</th>
-              <th>Player</th>
-              <th>Tower Event Total (R1)</th>
-              <th>Avg / Round</th>
-              <th>Action</th>
+              <th class="num">Rank</th>
+              <th>Player (Click Name for Breakdown)</th>
+              <th class="num">Tower Event Total (R1)</th>
+              <th class="num">Avg / Round</th>
             </tr>
           </thead>
           <tbody>${summaryRows}</tbody>
@@ -1831,6 +1843,23 @@
       await loadLeaderboard();
     }
 
+    function upgradeLegacyScoreTables(rawHtml) {
+      if (!rawHtml || typeof rawHtml !== "string") return rawHtml;
+      let out = rawHtml;
+      out = out.replace(/Click <strong>View Scores<\/strong> on any player to jump to their round-by-round breakdown\./gi,
+        "<strong>Click any player's name</strong> below to jump directly to their round-by-round breakdown.");
+      out = out.replace(/<th[^>]*>\s*Action\s*<\/th>/gi, "");
+      out = out.replace(
+        /<td>\s*<strong>([^<]+)<\/strong>\s*<\/td>([\s\S]*?)<td>\s*<button[^>]*data-player-score="([^"]+)"[^>]*>\s*View Scores\s*<\/button>\s*<\/td>/gi,
+        '<td><button type="button" class="player-link" data-player-score="$3">$1</button></td>$2'
+      );
+      out = out.replace(
+        /<td>\s*<strong>([^<]+)<\/strong>\s*<\/td>([\s\S]*?)<td>\s*<button[^>]*data-tower-player-score="([^"]+)"[^>]*>\s*View Scores\s*<\/button>\s*<\/td>/gi,
+        '<td><button type="button" class="player-link" data-tower-player-score="$3">$1</button></td>$2'
+      );
+      return out;
+    }
+
     function renderSectionContent(rawContent, tabKey = currentTab) {
       if (!rawContent && tabKey === "our_rivals") {
         return renderRivalsTable(DEFAULT_RIVALS_DATA);
@@ -1851,7 +1880,7 @@
         }
       }
 
-      return rawContent;
+      return upgradeLegacyScoreTables(rawContent);
     }
 
     function ensureTowerEventTargets(bodyEl) {
