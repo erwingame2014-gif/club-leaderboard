@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RELAX TOP 3 CLUB — Our Rivals (Embeddable)</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js via CDN (with clean fallback handled in JS if blocked or offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+    // Configure Tailwind theme tokens for RELAX TOP 3 CLUB dark slate & amber aesthetic
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            slatebg: '#0b1120',
+            slatecard: '#111827',
+            slatesurface: '#1e293b',
+            slateborder: '#273549',
+            amberaccent: '#f59e0b',
+            amberbright: '#fbbf24',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Clean embed-friendly typography & scrollbar styling */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0b1120;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums-strict {
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #273549;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+  </style>
+</head>
+<body id="embed-top" class="bg-slatebg text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Embeddable Root Container (zero outer page chrome so it fits cleanly inside an iframe or host div) -->
+  <div id="relax-rivals-embed" class="w-full px-2.5 py-3 sm:px-4 sm:py-4">
+
+    <!-- Compact Club Header -->
+    <header class="mb-4 rounded-xl border border-slateborder bg-slatecard/95 px-3.5 py-3 shadow-md shadow-black/30 sm:px-5 sm:py-4">
+      <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <h1 class="text-base font-extrabold tracking-tight text-white sm:text-xl">
+            RELAX TOP 3 CLUB
+          </h1>
+          <span class="inline-flex items-center rounded-md border border-amber-400/50 bg-amber-500 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
+            OUR RIVALS
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded-lg border border-slateborder bg-slatesurface/80 px-2.5 py-1 font-medium text-slate-300">
+            Updated <strong class="text-amber-400">15/12/2026</strong>
+          </span>
+          <span id="embedVisibleCount" class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-300 tabular-nums-strict">
+            247 clubs
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Four Summary KPI Cards -->
+    <section aria-label="Rivals Summary Metrics" class="mb-4 grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
+      <!-- KPI 1: Total Rivals -->
+      <article class="rounded-xl border border-slateborder bg-slatecard p-3.5 shadow-sm sm:p-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Rivals</span>
+          <span class="rounded-md bg-amber-500/15 p-1.5 text-amber-400">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiTotalRivals" class="mt-2 text-2xl font-extrabold text-white tabular-nums-strict sm:text-3xl">247</div>
+        <p class="mt-0.5 text-[11px] text-slate-400">Unique clubs recorded</p>
+      </article>
+
+      <!-- KPI 2: Total Matchups -->
+      <article class="rounded-xl border border-slateborder bg-slatecard p-3.5 shadow-sm sm:p-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Matchups</span>
+          <span class="rounded-md bg-amber-500/15 p-1.5 text-amber-400">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiTotalMatchups" class="mt-2 text-2xl font-extrabold text-white tabular-nums-strict sm:text-3xl">0</div>
+        <p class="mt-0.5 text-[11px] text-slate-400">Combined rival matchups</p>
+      </article>
+
+      <!-- KPI 3: Repeat Rivals (2+) -->
+      <article class="rounded-xl border border-slateborder bg-slatecard p-3.5 shadow-sm sm:p-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Repeat Rivals (2+)</span>
+          <span class="rounded-md bg-amber-500/15 p-1.5 text-amber-400">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiRepeatRivals" class="mt-2 text-2xl font-extrabold text-amber-400 tabular-nums-strict sm:text-3xl">90</div>
+        <p class="mt-0.5 text-[11px] text-slate-400">Clubs with 2+ matchups</p>
+      </article>
+
+      <!-- KPI 4: Top Cumulative Points -->
+      <article class="rounded-xl border border-slateborder bg-slatecard p-3.5 shadow-sm sm:p-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Top Cumulative Points</span>
+          <span class="rounded-md bg-amber-500/15 p-1.5 text-amber-400">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-5h2a2 2 0 010 4h-2M7 7H5a2 2 0 000 4h2" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiTopPointsVal" class="mt-2 text-lg font-extrabold text-white tabular-nums-strict sm:text-2xl">7,799,369,496</div>
+        <p id="kpiTopPointsClub" class="mt-0.5 truncate text-[11px] font-semibold text-amber-300">EAGLES GERMANY</p>
+      </article>
+    </section>
+
+    <!-- Search, Matchup Filter Buttons, and Sort Controls -->
+    <section aria-label="Search, Filter, and Sort Controls" class="mb-4 rounded-xl border border-slateborder bg-slatecard p-3.5 shadow-sm sm:p-4">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+
+        <!-- Live Club Search Box -->
+        <div class="relative w-full lg:max-w-xs">
+          <label for="clubSearch" class="sr-only">Search club name</label>
+          <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </span>
+          <input
+            id="clubSearch"
+            type="text"
+            placeholder="Search club name..."
+            autocomplete="off"
+            class="w-full rounded-lg border border-slateborder bg-slatesurface/90 py-2 pl-9 pr-8 text-xs text-white placeholder-slate-400 transition focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25 sm:text-sm"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute inset-y-0 right-2 flex items-center px-1 text-slate-400 hover:text-amber-300"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Matchup Filter Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="group" aria-label="Matchup count filters">
+          <button type="button" data-min-matchups="1" class="matchup-btn rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-amber-400">
+            All Clubs
+          </button>
+          <button type="button" data-min-matchups="2" class="matchup-btn rounded-lg border border-slateborder bg-slatesurface/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:text-amber-300">
+            2+ Matchups
+          </button>
+          <button type="button" data-min-matchups="3" class="matchup-btn rounded-lg border border-slateborder bg-slatesurface/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:text-amber-300">
+            3+ Matchups
+          </button>
+          <button type="button" data-min-matchups="4" class="matchup-btn rounded-lg border border-slateborder bg-slatesurface/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:text-amber-300">
+            4+ Matchups
+          </button>
+        </div>
+
+        <!-- Sort Selector -->
+        <div class="flex items-center gap-2 sm:min-w-[220px]">
+          <label for="sortSelector" class="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Sort:
+          </label>
+          <select
+            id="sortSelector"
+            class="w-full rounded-lg border border-slateborder bg-slatesurface/90 px-3 py-2 text-xs font-semibold text-white transition focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25 sm:text-sm"
+          >
+            <option value="points">Total Points</option>
+            <option value="avg">Average Score</option>
+            <option value="played">Matchups</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top 10 Interactive Bar Chart Section -->
+    <section aria-label="Top 10 Rivals Bar Chart" class="mb-4 rounded-xl border border-slateborder bg-slatecard p-3.5 shadow-sm sm:p-5">
+      <div class="mb-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="top10ChartTitle" class="text-sm font-bold text-white sm:text-base">
+            Top 10 Clubs by Total Points
+          </h2>
+          <p id="top10ChartSubtitle" class="text-xs text-slate-400">
+            Reflects active search, matchup filter, and sort metric
+          </p>
+        </div>
+        <span id="top10MetricBadge" class="inline-flex w-fit items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-300">
+          <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+          <span>Total Points</span>
+        </span>
+      </div>
+
+      <!-- Chart Canvas Container -->
+      <div class="relative h-[300px] w-full sm:h-[340px]">
+        <canvas id="top10ChartCanvas"></canvas>
+        <!-- Clean Fallback Rendered Only If Chart.js Fails to Load -->
+        <div id="chartFallbackBox" class="hidden h-full w-full overflow-y-auto rounded-lg border border-slateborder bg-slatesurface/50 p-3">
+          <p class="mb-2 text-xs font-semibold text-amber-300">Chart library unavailable — Top 10 breakdown:</p>
+          <div id="chartFallbackBars" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Sortable Standings Table -->
+    <section aria-label="Full Rivals Standings Table" class="mb-6 rounded-xl border border-slateborder bg-slatecard shadow-sm overflow-hidden">
+      <div class="flex flex-col gap-2 border-b border-slateborder px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div>
+          <h2 class="text-sm font-bold text-white sm:text-base">Rivals Standings</h2>
+          <p class="text-xs text-slate-400">Click column headers to toggle ascending or descending order</p>
+        </div>
+        <button
+          id="resetAllBtn"
+          type="button"
+          class="w-fit rounded-lg border border-slateborder bg-slatesurface px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:border-amber-400/60 hover:bg-amber-500/10"
+        >
+          Reset View
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full border-collapse text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slateborder bg-slatesurface/95 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              <th scope="col" class="w-12 px-3 py-3 text-center sm:w-14">#</th>
+              <th scope="col" class="px-3 py-3">
+                <button type="button" data-col="name" class="col-sort-btn group inline-flex items-center gap-1 font-bold uppercase tracking-wider text-amber-400 hover:text-amber-300">
+                  <span>Club Name</span>
+                  <span class="col-arrow text-slate-400 group-hover:text-amber-300">↕</span>
+                </button>
+              </th>
+              <th scope="col" class="px-3 py-3 text-right">
+                <button type="button" data-col="played" class="col-sort-btn group ml-auto inline-flex items-center gap-1 font-bold uppercase tracking-wider text-amber-400 hover:text-amber-300">
+                  <span>Matchups</span>
+                  <span class="col-arrow text-slate-400 group-hover:text-amber-300">↕</span>
+                </button>
+              </th>
+              <th scope="col" class="px-3 py-3 text-right">
+                <button type="button" data-col="avg" class="col-sort-btn group ml-auto inline-flex items-center gap-1 font-bold uppercase tracking-wider text-amber-400 hover:text-amber-300">
+                  <span>Average Score</span>
+                  <span class="col-arrow text-slate-400 group-hover:text-amber-300">↕</span>
+                </button>
+              </th>
+              <th scope="col" class="px-3 py-3 text-right">
+                <button type="button" data-col="points" class="col-sort-btn group ml-auto inline-flex items-center gap-1 font-bold uppercase tracking-wider text-amber-400 hover:text-amber-300">
+                  <span>Cumulative Points</span>
+                  <span class="col-arrow text-amber-300">↓</span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="standingsTableBody" class="divide-y divide-slateborder/60 tabular-nums-strict">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <div id="noResultsBox" class="hidden px-4 py-10 text-center">
+        <p class="text-sm font-semibold text-slate-200">No clubs match the current filter</p>
+        <p class="mt-1 text-xs text-slate-400">Adjust your search term or matchup filter.</p>
+      </div>
+    </section>
+
+    <!-- Back to Top Button -->
+    <div class="flex justify-end pb-2">
+      <button
+        id="backToTopBtn"
+        type="button"
+        aria-label="Back to top"
+        class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/60 bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-md shadow-amber-500/20 transition hover:bg-amber-400 active:scale-[0.99]"
+      >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+        <span>Back to Top</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Exact 247-club dataset from the SQL update for RELAX TOP 3 CLUB (Updated 15/12/2026)
+    const RIVALS_DATA = [{"club_name":"DIRTY GORILLA GLU","played_against":1,"total_average":5541746155,"total_points":5541746155},{"club_name":"WHAT IF WE DEM BOYZ","played_against":1,"total_average":5076420456,"total_points":5076420456},{"club_name":"DIRTY SHADES OF GREY","played_against":1,"total_average":2827289477,"total_points":2827289477},{"club_name":"DIRTY 50 (PRIME)","played_against":1,"total_average":2343363916,"total_points":2343363916},{"club_name":"GAME OF THROWS","played_against":1,"total_average":2333268880,"total_points":2333268880},{"club_name":"5MOKE","played_against":1,"total_average":2283009376,"total_points":2283009376},{"club_name":"CHITOWNBALLA'S","played_against":3,"total_average":2166946386,"total_points":6500839158},{"club_name":"SMOK4","played_against":3,"total_average":2091573620,"total_points":6274720860},{"club_name":"WARNING TRACK EDGERS","played_against":3,"total_average":1938332338,"total_points":5814997014},{"club_name":"FIELD OF LEGENDS","played_against":2,"total_average":1745926199,"total_points":3491852398},{"club_name":"GOOD-FELLAS","played_against":4,"total_average":1742173877,"total_points":6968695509},{"club_name":"LEGEND DAIRY","played_against":2,"total_average":1738992727,"total_points":3477985454},{"club_name":"CHITOWNBALLA'S2","played_against":2,"total_average":1695240666,"total_points":3390481332},{"club_name":"BAD COMPANY","played_against":2,"total_average":1688531428,"total_points":3377062856},{"club_name":"JETSON SQUAD 2","played_against":2,"total_average":1684143587,"total_points":3368287174},{"club_name":"DINGERZ OUTLAWZ","played_against":4,"total_average":1602133657,"total_points":6408534628},{"club_name":"BULLHUNZY-49ERS","played_against":2,"total_average":1560977951,"total_points":3121955902},{"club_name":"DIRTY 50","played_against":3,"total_average":1552414890,"total_points":4657244670},{"club_name":"49ERSCLUB","played_against":3,"total_average":1493382810,"total_points":4480148430},{"club_name":"ACES.","played_against":2,"total_average":1484361513,"total_points":2968723026},{"club_name":"BROTHERHOOD","played_against":1,"total_average":1480735104,"total_points":1480735104},{"club_name":"BEASTMODE","played_against":1,"total_average":1466325006,"total_points":1466325006},{"club_name":"IRON HORSES","played_against":5,"total_average":1428768564,"total_points":7143842820},{"club_name":"DIAMOND DOGS INC.","played_against":1,"total_average":1426382855,"total_points":1426382855},{"club_name":"VIBIN' ASYLUM","played_against":1,"total_average":1423247875,"total_points":1423247875},{"club_name":"WALKOFF HEROES","played_against":1,"total_average":1411696535,"total_points":1411696535},{"club_name":"SAVANNA BANANAS","played_against":1,"total_average":1388994860,"total_points":1388994860},{"club_name":"ANNOYING BROS","played_against":2,"total_average":1359067466,"total_points":2718134932},{"club_name":"GREENMONSTER CUBS","played_against":2,"total_average":1357565491,"total_points":2715130982},{"club_name":"EAGLES GERMANY","played_against":6,"total_average":1299894916,"total_points":7799369496},{"club_name":"NINETY DAY MEN","played_against":2,"total_average":1295622381,"total_points":2591244762},{"club_name":"MVFIA SLUGGERS","played_against":2,"total_average":1288309109,"total_points":2576618218},{"club_name":"MVFIA LOCOS","played_against":2,"total_average":1266591184,"total_points":2533182368},{"club_name":"BAND OF BROTHERS","played_against":4,"total_average":1219531505,"total_points":4878126020},{"club_name":"FUZZY NOODLES","played_against":1,"total_average":1160722497,"total_points":1160722497},{"club_name":"TRUE NORTH","played_against":1,"total_average":1133650606,"total_points":1133650606},{"club_name":"LATE NIGHT ALUMNI","played_against":4,"total_average":1130891105,"total_points":4523564420},{"club_name":"DIRTY 52","played_against":3,"total_average":1124463486,"total_points":3373390458},{"club_name":"BLACK DIAMOND","played_against":1,"total_average":1120406745,"total_points":1120406745},{"club_name":"JUST PLAIN FERAL","played_against":1,"total_average":1104804856,"total_points":1104804856},{"club_name":"GRUMPY GRANDPA","played_against":2,"total_average":1095809679,"total_points":2191619358},{"club_name":"DIAMOND CUTTERS","played_against":1,"total_average":1092829555,"total_points":1092829555},{"club_name":"THE OUTSIDERS","played_against":2,"total_average":1081115477,"total_points":2162230954},{"club_name":"ROUNDING 3RD AA","played_against":2,"total_average":1054175052,"total_points":2108350104},{"club_name":"TH3 BLU3 WARRIORS","played_against":1,"total_average":1019045495,"total_points":1019045495},{"club_name":"THE SITH ACADEMY","played_against":3,"total_average":993151319,"total_points":2979453957},{"club_name":"FIRST DAY MVFIA","played_against":2,"total_average":960694836,"total_points":1921389672},{"club_name":"WHISKEY FRIENDS","played_against":2,"total_average":948801410,"total_points":1897602820},{"club_name":"WE RIDE AT DUSK","played_against":1,"total_average":910258464,"total_points":910258464},{"club_name":"THE JETSON SQUAD","played_against":2,"total_average":904741547,"total_points":1809483094},{"club_name":"WET NOODLES","played_against":4,"total_average":845202788,"total_points":3380811152},{"club_name":"BRONXBOMBERS71","played_against":1,"total_average":830302814,"total_points":830302814},{"club_name":"KINGS LEGENDS","played_against":1,"total_average":803429986,"total_points":803429986},{"club_name":"SANDLOT MISFITS","played_against":3,"total_average":741807915,"total_points":2225423745},{"club_name":"PUMPWARRIORS","played_against":1,"total_average":715380485,"total_points":715380485},{"club_name":"SONS OF PITCHES","played_against":1,"total_average":680337204,"total_points":680337204},{"club_name":"ARMED N HAMMERED","played_against":6,"total_average":656356625,"total_points":3938139750},{"club_name":"LENNY JS BLUEJAYS","played_against":1,"total_average":645964085,"total_points":645964085},{"club_name":"APEX EMPIRE","played_against":1,"total_average":633779024,"total_points":633779024},{"club_name":"- NO GLOVE NO LOVE -","played_against":2,"total_average":588243795,"total_points":1176487590},{"club_name":"BENCHWARMERZ","played_against":1,"total_average":533040662,"total_points":533040662},{"club_name":"BAT BREAKERS","played_against":1,"total_average":509949183,"total_points":509949183},{"club_name":"EAT EM UP","played_against":1,"total_average":506937603,"total_points":506937603},{"club_name":"SEATTLEMARINERS","played_against":1,"total_average":504092883,"total_points":504092883},{"club_name":"DIAMOND DOGS","played_against":2,"total_average":500348910,"total_points":1000697820},{"club_name":"SMOKE","played_against":1,"total_average":446712544,"total_points":446712544},{"club_name":"GOLD GLOVE","played_against":2,"total_average":434036118,"total_points":868072236},{"club_name":"-CTRL-ALT-ELITE-","played_against":1,"total_average":427115073,"total_points":427115073},{"club_name":"MAJORLEAGUERZ","played_against":1,"total_average":423245943,"total_points":423245943},{"club_name":"BEST OF LUCK","played_against":2,"total_average":413094738,"total_points":826189476},{"club_name":"ACE HITTERS","played_against":1,"total_average":412087113,"total_points":412087113},{"club_name":"BILLYGOATS29","played_against":1,"total_average":411713812,"total_points":411713812},{"club_name":"SLIM'S SKI RESORT","played_against":1,"total_average":401246824,"total_points":401246824},{"club_name":"GREATLAKELUMBERJACKS","played_against":1,"total_average":393785292,"total_points":393785292},{"club_name":"SEATTLEGOATS","played_against":1,"total_average":389133112,"total_points":389133112},{"club_name":"ROUND TRIPPERS","played_against":3,"total_average":385827373,"total_points":1157482119},{"club_name":"WHYSOSERIOUS???","played_against":1,"total_average":385776402,"total_points":385776402},{"club_name":"ALL OR NOTHING","played_against":1,"total_average":380431040,"total_points":380431040},{"club_name":"DREAM TEAM","played_against":3,"total_average":376606119,"total_points":1129818357},{"club_name":"SHADOW TITANS","played_against":1,"total_average":371797833,"total_points":371797833},{"club_name":"DEADPOOL68","played_against":2,"total_average":359209821,"total_points":718419642},{"club_name":"USE THE FORCE","played_against":3,"total_average":356656709,"total_points":1069970127},{"club_name":"KICKINCHICKENS","played_against":1,"total_average":346219112,"total_points":346219112},{"club_name":"815 PLAYAS","played_against":1,"total_average":336703332,"total_points":336703332},{"club_name":"WINNERS TAKE ALL","played_against":2,"total_average":334258773,"total_points":668517546},{"club_name":"MVFIA BRVWLERS","played_against":1,"total_average":328943073,"total_points":328943073},{"club_name":"MOIST NOODLES","played_against":3,"total_average":302342827,"total_points":907028480},{"club_name":"CANADA EH!","played_against":1,"total_average":300802012,"total_points":300802012},{"club_name":"CUBS 2.0","played_against":1,"total_average":298618622,"total_points":298618622},{"club_name":"ZERODARKTHIRTY","played_against":1,"total_average":286205324,"total_points":286205324},{"club_name":"SPARKLE BEEF","played_against":1,"total_average":274166443,"total_points":274166443},{"club_name":"HITTINGDINGERS","played_against":1,"total_average":272439503,"total_points":272439503},{"club_name":"THE BIG RED MACHINE","played_against":2,"total_average":262043692,"total_points":524087384},{"club_name":"BELONGS IN OAKLAND","played_against":1,"total_average":257397631,"total_points":257397631},{"club_name":"DIRTBAGS2026","played_against":1,"total_average":253850961,"total_points":253850961},{"club_name":"CLUTCH 67 DINGERS","played_against":1,"total_average":248597192,"total_points":248597192},{"club_name":"BALLERS","played_against":2,"total_average":246532107,"total_points":493064214},{"club_name":"BLUE CHORIZO STICKS","played_against":1,"total_average":245930292,"total_points":245930292},{"club_name":"FREEBALLERS LLC","played_against":1,"total_average":244425982,"total_points":244425982},{"club_name":"MVFIA MERCENARIES","played_against":1,"total_average":236451093,"total_points":236451093},{"club_name":"DETROIT TIGERS","played_against":1,"total_average":233497942,"total_points":233497942},{"club_name":"GHOST DIVISION","played_against":3,"total_average":233025172,"total_points":699075516},{"club_name":"THIRD BASE COACH","played_against":1,"total_average":230048222,"total_points":230048222},{"club_name":"LONGBALL1","played_against":1,"total_average":223509931,"total_points":223509931},{"club_name":"INSIDIOUS SQUAD","played_against":1,"total_average":221137822,"total_points":221137822},{"club_name":"COUNTRY BOYS","played_against":1,"total_average":221027211,"total_points":221027211},{"club_name":"- BASH BROTHERS -","played_against":2,"total_average":215343114,"total_points":430686228},{"club_name":"HEAVYHITTERS","played_against":1,"total_average":211863612,"total_points":211863612},{"club_name":"SICK BAY","played_against":1,"total_average":210730581,"total_points":210730581},{"club_name":"THE TOMAHAWK","played_against":1,"total_average":208980172,"total_points":208980172},{"club_name":"6IX SQUAD","played_against":1,"total_average":205986391,"total_points":205986391},{"club_name":"CORKED","played_against":3,"total_average":204175288,"total_points":612525864},{"club_name":"ON DECK EDGERS","played_against":1,"total_average":201876982,"total_points":201876982},{"club_name":"AROUNDTHEHORN","played_against":1,"total_average":200463781,"total_points":200463781},{"club_name":"HOT TROUBLE","played_against":1,"total_average":195740721,"total_points":195740721},{"club_name":"FELLOWSHIPOFTHEBEAN","played_against":1,"total_average":193601981,"total_points":193601981},{"club_name":"SILVER SLUGGERS 2.0","played_against":3,"total_average":191685008,"total_points":575055024},{"club_name":"LEGEND DAIRY 2","played_against":1,"total_average":187254591,"total_points":187254591},{"club_name":"WINAS1","played_against":1,"total_average":183799472,"total_points":183799472},{"club_name":"THREE 1 THREE","played_against":1,"total_average":174574471,"total_points":174574471},{"club_name":"POP30","played_against":1,"total_average":174150061,"total_points":174150061},{"club_name":"GRANDSLAMMERS","played_against":1,"total_average":165834261,"total_points":165834261},{"club_name":"HITZ26","played_against":1,"total_average":160281601,"total_points":160281601},{"club_name":"BAT FLIP MAFIA","played_against":1,"total_average":159769602,"total_points":159769602},{"club_name":"PAPPA'S GOONEYS","played_against":5,"total_average":159712147,"total_points":798560735},{"club_name":"NY YANKEES 1","played_against":1,"total_average":152252021,"total_points":152252021},{"club_name":"HOME RUN HUNTERS","played_against":3,"total_average":147124715,"total_points":441374145},{"club_name":"THE OTHER GUYS","played_against":2,"total_average":144076644,"total_points":288153288},{"club_name":"SOUTHERN BOYS","played_against":1,"total_average":142062791,"total_points":142062791},{"club_name":"WEWANNAWINCLUB","played_against":1,"total_average":141897071,"total_points":141897071},{"club_name":"ATLANTA BRAVES","played_against":1,"total_average":135616291,"total_points":135616291},{"club_name":"NIGHTWOLVES","played_against":2,"total_average":131379546,"total_points":262759092},{"club_name":"DA YANKEES LOSE!","played_against":1,"total_average":131316821,"total_points":131316821},{"club_name":"WORSETHENGLU","played_against":1,"total_average":125181731,"total_points":125181731},{"club_name":"LITTLE JERRY","played_against":1,"total_average":124320531,"total_points":124320531},{"club_name":"DAILY DOGZ","played_against":2,"total_average":122445271,"total_points":244890542},{"club_name":"GARBAGE CAN CLAN","played_against":1,"total_average":121751121,"total_points":121751121},{"club_name":"FIRE FLIES","played_against":2,"total_average":121324173,"total_points":242648346},{"club_name":"GREENMONSTER CUBS (SINGLE)","played_against":1,"total_average":120618031,"total_points":120618031},{"club_name":"DOWHATUCAN","played_against":1,"total_average":120549451,"total_points":120549451},{"club_name":"JAMBOYS","played_against":5,"total_average":116989056,"total_points":584945278},{"club_name":"OMAHOGS","played_against":3,"total_average":114232157,"total_points":342696471},{"club_name":"RUNDOWN","played_against":3,"total_average":111853078,"total_points":335559234},{"club_name":"DUGOUT DINGBATS","played_against":2,"total_average":111598827,"total_points":223197654},{"club_name":"BRING BACK WAHOO","played_against":1,"total_average":110264811,"total_points":110264811},{"club_name":"AMERICAN DADS","played_against":2,"total_average":109304736,"total_points":218609472},{"club_name":"KICKEDAFTER8","played_against":1,"total_average":108863541,"total_points":108863541},{"club_name":"PHILLY 17 76","played_against":1,"total_average":107456051,"total_points":107456051},{"club_name":"DEAD RED","played_against":4,"total_average":107251238,"total_points":429004952},{"club_name":"WE WIN AND STUFF","played_against":1,"total_average":106682921,"total_points":106682921},{"club_name":"ONLYDADS","played_against":1,"total_average":106652521,"total_points":106652521},{"club_name":"HITS HAPPENS","played_against":1,"total_average":105890861,"total_points":105890861},{"club_name":"MVFIA LOCOS (PREV)","played_against":1,"total_average":95901458,"total_points":95901458},{"club_name":"EYE OF THE TIGER","played_against":2,"total_average":90148581,"total_points":180297162},{"club_name":"MDSTRONG","played_against":1,"total_average":89598131,"total_points":89598131},{"club_name":"OG TAPPERS","played_against":4,"total_average":88873489,"total_points":355493956},{"club_name":"USUAL SUSPECTS","played_against":1,"total_average":86693711,"total_points":86693711},{"club_name":"GOONK4LIFE","played_against":2,"total_average":85684483,"total_points":171368966},{"club_name":"NAPTOWN BRAVES","played_against":1,"total_average":85533131,"total_points":85533131},{"club_name":"4EAST2COAST","played_against":1,"total_average":85301611,"total_points":85301611},{"club_name":"DODGER SQUAD","played_against":3,"total_average":84776874,"total_points":254330622},{"club_name":"ATL4LIFE!","played_against":1,"total_average":83675471,"total_points":83675471},{"club_name":"WEGOTHEAT","played_against":1,"total_average":83213291,"total_points":83213291},{"club_name":"DOWN_BUT_NOT_OUT","played_against":1,"total_average":82170661,"total_points":82170661},{"club_name":"MOOSEKNUCKS","played_against":1,"total_average":80795630,"total_points":80795630},{"club_name":"BLUE BATS ARE HOT","played_against":3,"total_average":79878288,"total_points":239634863},{"club_name":"BREWERS AND BRATS","played_against":2,"total_average":79864916,"total_points":159729832},{"club_name":"DIABLOS","played_against":1,"total_average":79306471,"total_points":79306471},{"club_name":"NOVA SCOTIA SHARKS","played_against":1,"total_average":79136871,"total_points":79136871},{"club_name":"NENGLANDA LOBSTABACK","played_against":1,"total_average":77104091,"total_points":77104091},{"club_name":"NEPHILIMS","played_against":1,"total_average":76346250,"total_points":76346250},{"club_name":"4THECYCLE2","played_against":2,"total_average":75458381,"total_points":150916762},{"club_name":"STEPP'N'OUT","played_against":1,"total_average":73995741,"total_points":73995741},{"club_name":"TRIPLE DIAMOND","played_against":1,"total_average":72828881,"total_points":72828881},{"club_name":"BOOTEA TIME","played_against":1,"total_average":71861060,"total_points":71861060},{"club_name":"SHOHAI O MOMMY","played_against":2,"total_average":71024106,"total_points":142048212},{"club_name":"DEEBALLERS","played_against":1,"total_average":71001990,"total_points":71001990},{"club_name":"THE UNDERDOGS","played_against":1,"total_average":70781271,"total_points":70781271},{"club_name":"ROLLIES FINGERS","played_against":1,"total_average":69849430,"total_points":69849430},{"club_name":"BIG FLY","played_against":3,"total_average":66960281,"total_points":200880843},{"club_name":"SOUTHERN THUNDER","played_against":1,"total_average":64971940,"total_points":64971940},{"club_name":"SEMPER FI SLUGGERS","played_against":1,"total_average":61303280,"total_points":61303280},{"club_name":"TWO RUFF ONE","played_against":1,"total_average":61187810,"total_points":61187810},{"club_name":"RED SOX B","played_against":1,"total_average":61122370,"total_points":61122370},{"club_name":"HOUSTONPLAYAS","played_against":1,"total_average":60593220,"total_points":60593220},{"club_name":"BLACKDOG1","played_against":1,"total_average":60258201,"total_points":60258201},{"club_name":"SLUGGERS 2.0","played_against":1,"total_average":60003620,"total_points":60003620},{"club_name":"NO BOOTING","played_against":1,"total_average":58352991,"total_points":58352991},{"club_name":"SUPERCALIFRAGILISTIC","played_against":1,"total_average":56012421,"total_points":56012421},{"club_name":"BALLERSBK","played_against":1,"total_average":55718831,"total_points":55718831},{"club_name":"HITTIN' DINGERS","played_against":1,"total_average":54947530,"total_points":54947530},{"club_name":"THE CONTRIBUTORS","played_against":1,"total_average":52682251,"total_points":52682251},{"club_name":"I GOT YOUR 6","played_against":1,"total_average":52619811,"total_points":52619811},{"club_name":"D1RTBA9S4LIFE","played_against":1,"total_average":51218768,"total_points":51218768},{"club_name":"DUSK TILL DAWN","played_against":1,"total_average":51020070,"total_points":51020070},{"club_name":"TRUE YANKEE FANS","played_against":2,"total_average":46964586,"total_points":93929172},{"club_name":"EXPENDABLES","played_against":3,"total_average":46896247,"total_points":140688741},{"club_name":"OLE GA FOLKS","played_against":2,"total_average":45906216,"total_points":91812432},{"club_name":"IRON SHARPENS IRON","played_against":1,"total_average":45750161,"total_points":45750161},{"club_name":"ALBANY KRANKS","played_against":3,"total_average":45326979,"total_points":135980937},{"club_name":"EAT THE BOX","played_against":1,"total_average":44383251,"total_points":44383251},{"club_name":"TRAILER PARK BOYS","played_against":1,"total_average":43479980,"total_points":43479980},{"club_name":"DIRT LEGENDS","played_against":1,"total_average":40504350,"total_points":40504350},{"club_name":"FOOS GONE WILD","played_against":1,"total_average":40206740,"total_points":40206740},{"club_name":"CHI CITY BLUES","played_against":2,"total_average":39604571,"total_points":79209142},{"club_name":"DIAMONDKINGZ","played_against":3,"total_average":39469589,"total_points":118408767},{"club_name":"1SOLO","played_against":1,"total_average":37375950,"total_points":37375950},{"club_name":"GET ACTIVE","played_against":1,"total_average":36733900,"total_points":36733900},{"club_name":"OOGO POGO","played_against":1,"total_average":35655390,"total_points":35655390},{"club_name":"TURNING TWO","played_against":2,"total_average":32022575,"total_points":64045150},{"club_name":"CYNICAL SOCIETY","played_against":1,"total_average":31988110,"total_points":31988110},{"club_name":"TAKE ME OUT","played_against":2,"total_average":31619310,"total_points":63238620},{"club_name":"TEXAS BUSCH LEAGUE","played_against":1,"total_average":31617920,"total_points":31617920},{"club_name":"BARRELED UP","played_against":1,"total_average":30993660,"total_points":30993660},{"club_name":"SPAINTRAIN336","played_against":1,"total_average":30219740,"total_points":30219740},{"club_name":"DRINK MORE COFFEE","played_against":1,"total_average":29833170,"total_points":29833170},{"club_name":"THE SANDLOT","played_against":1,"total_average":29556321,"total_points":29556321},{"club_name":"OUTTA THE PARK","played_against":2,"total_average":28734220,"total_points":57468440},{"club_name":"INCOGNITO MODE","played_against":3,"total_average":28207687,"total_points":84623061},{"club_name":"AUSTRALIA 2.0","played_against":3,"total_average":28157624,"total_points":84472872},{"club_name":"CROWNED ROYALS","played_against":1,"total_average":26659820,"total_points":26659820},{"club_name":"SAVAGE WOLFPACK","played_against":2,"total_average":25349625,"total_points":50699250},{"club_name":"JUSTPLAY BALL!","played_against":1,"total_average":21658030,"total_points":21658030},{"club_name":"PCA MVP","played_against":1,"total_average":21213950,"total_points":21213950},{"club_name":"CAN YOU DIG IT","played_against":1,"total_average":21165570,"total_points":21165570},{"club_name":"YARD BOYS","played_against":1,"total_average":20480460,"total_points":20480460},{"club_name":"HEAVY HIDDAS","played_against":1,"total_average":18507350,"total_points":18507350},{"club_name":"MONTREAL EXPOS","played_against":1,"total_average":16920210,"total_points":16920210},{"club_name":"DOUBLE PLAY DEPTH","played_against":1,"total_average":16306910,"total_points":16306910},{"club_name":"ANYTHING GOES","played_against":2,"total_average":16150165,"total_points":32300330},{"club_name":"PLAY HARD AND WIN","played_against":1,"total_average":11934980,"total_points":11934980},{"club_name":"GREAT ENERGY!","played_against":3,"total_average":11809447,"total_points":35428340},{"club_name":"KC STRONG","played_against":1,"total_average":11328570,"total_points":11328570},{"club_name":"BRONXDODGERS","played_against":1,"total_average":10670690,"total_points":10670690},{"club_name":"PHIGHTINS","played_against":3,"total_average":9945094,"total_points":29835282},{"club_name":"VERMONT CATS","played_against":1,"total_average":7003981,"total_points":7003981},{"club_name":"WALLABY SLUGGERS","played_against":2,"total_average":6631664,"total_points":13263328},{"club_name":"BAG CHAIRS","played_against":2,"total_average":3371640,"total_points":6743280},{"club_name":"QUEBECBASEBALL","played_against":1,"total_average":1916430,"total_points":1916430},{"club_name":"AVEBOYZ","played_against":2,"total_average":1835530,"total_points":3671060},{"club_name":"GOATHEADS ELITE","played_against":1,"total_average":1647405,"total_points":1647405},{"club_name":"ACLUBTHATPLAYS824","played_against":1,"total_average":704700,"total_points":704700},{"club_name":"TAPTAP","played_against":1,"total_average":451440,"total_points":451440},{"club_name":"MEATMASHERS","played_against":1,"total_average":347625,"total_points":347625},{"club_name":"LUCKY DINGERS","played_against":2,"total_average":296200,"total_points":592400},{"club_name":"ULTRADRAGONS368","played_against":1,"total_average":270000,"total_points":270000},{"club_name":"HIT FACTORY","played_against":1,"total_average":256150,"total_points":256150}];
+
+    // Active filter & sort state
+    const viewState = {
+      search: '',
+      minMatchups: 1,
+      sortKey: 'points',       // 'points' | 'avg' | 'played' | 'name'
+      sortDirection: 'desc', // 'asc' | 'desc'
+    };
+
+    let top10Chart = null;
+
+    function fmtNum(val) {
+      return Number(val || 0).toLocaleString('en-US');
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Populate the 4 KPI cards from the 247-club dataset
+    function updateKPIs(dataset) {
+      try {
+        const totalRivals = dataset.length;
+        const totalMatchups = dataset.reduce((acc, row) => acc + Number(row.played_against || 0), 0);
+        const repeatRivals = dataset.filter((row) => Number(row.played_against || 0) >= 2).length;
+
+        let leader = dataset[0];
+        for (const row of dataset) {
+          if (Number(row.total_points || 0) > Number(leader.total_points || 0)) {
+            leader = row;
+          }
+        }
+
+        document.getElementById('kpiTotalRivals').textContent = fmtNum(totalRivals);
+        document.getElementById('kpiTotalMatchups').textContent = fmtNum(totalMatchups);
+        document.getElementById('kpiRepeatRivals').textContent = fmtNum(repeatRivals);
+
+        if (leader) {
+          document.getElementById('kpiTopPointsVal').textContent = fmtNum(leader.total_points);
+          document.getElementById('kpiTopPointsClub').textContent = leader.club_name;
+        }
+      } catch (err) {
+        console.error('KPI update error:', err);
+      }
+    }
+
+    // Apply search, matchup filter, and sort order
+    function getFilteredSortedRivals() {
+      const needle = viewState.search.trim().toLowerCase();
+
+      const filtered = RIVALS_DATA.filter((club) => {
+        const meetsMatchups = Number(club.played_against || 0) >= viewState.minMatchups;
+        const meetsName = !needle || String(club.club_name).toLowerCase().includes(needle);
+        return meetsMatchups && meetsName;
+      });
+
+      const sign = viewState.sortDirection === 'asc' ? 1 : -1;
+
+      filtered.sort((a, b) => {
+        switch (viewState.sortKey) {
+          case 'name':
+            return String(a.club_name).localeCompare(String(b.club_name)) * sign;
+          case 'played': {
+            const d = (Number(a.played_against || 0) - Number(b.played_against || 0)) * sign;
+            return d !== 0 ? d : (Number(b.total_points || 0) - Number(a.total_points || 0));
+          }
+          case 'avg': {
+            const d = (Number(a.total_average || 0) - Number(b.total_average || 0)) * sign;
+            return d !== 0 ? d : String(a.club_name).localeCompare(String(b.club_name));
+          }
+          case 'points':
+          default: {
+            const d = (Number(a.total_points || 0) - Number(b.total_points || 0)) * sign;
+            return d !== 0 ? d : String(a.club_name).localeCompare(String(b.club_name));
+          }
+        }
+      });
+
+      return filtered;
+    }
+
+    // Render clean HTML fallback bars if Chart.js is unavailable
+    function renderFallbackTop10(top10, metricKey, metricLabel) {
+      const fallbackBox = document.getElementById('chartFallbackBox');
+      const fallbackBars = document.getElementById('chartFallbackBars');
+      const canvas = document.getElementById('top10ChartCanvas');
+
+      canvas.classList.add('hidden');
+      fallbackBox.classList.remove('hidden');
+
+      const maxVal = Math.max(...top10.map((d) => Number(d[metricKey] || 0)), 1);
+      fallbackBars.innerHTML = top10
+        .map((club, i) => {
+          const val = Number(club[metricKey] || 0);
+          const pct = Math.max(4, Math.round((val / maxVal) * 100));
+          return `
+            <div>
+              <div class="mb-1 flex justify-between gap-2 text-slate-200">
+                <span class="truncate font-semibold">${i + 1}. ${escapeHtml(club.club_name)}</span>
+                <span class="shrink-0 font-bold text-amber-300 tabular-nums-strict">${fmtNum(val)}</span>
+              </div>
+              <div class="h-2.5 w-full overflow-hidden rounded-full bg-slatebg">
+                <div class="h-full rounded-full bg-amber-400" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Render Top 10 Chart.js bar chart for active metric/filter
+    function renderTop10Chart(sortedList) {
+      try {
+        const top10 = sortedList.slice(0, 10);
+
+        let metricKey = 'total_points';
+        let metricLabel = 'Total Points';
+        let chartTitle = `Top ${top10.length} Clubs by Total Points`;
+
+        if (viewState.sortKey === 'avg') {
+          metricKey = 'total_average';
+          metricLabel = 'Average Score';
+          chartTitle = `Top ${top10.length} Clubs by Average Score`;
+        } else if (viewState.sortKey === 'played') {
+          metricKey = 'played_against';
+          metricLabel = 'Matchups';
+          chartTitle = `Top ${top10.length} Clubs by Matchups`;
+        } else if (viewState.sortKey === 'name') {
+          metricKey = 'total_points';
+          metricLabel = 'Total Points';
+          chartTitle = `Top ${top10.length} (A–Z) by Total Points`;
+        }
+
+        const filterTag = viewState.minMatchups > 1 ? ` · ${viewState.minMatchups}+ Matchups` : ' · All Matchups';
+        const searchTag = viewState.search.trim() ? ` · "${viewState.search.trim()}"` : '';
+
+        document.getElementById('top10ChartTitle').textContent = top10.length ? chartTitle : 'Top 10 Chart (No Matching Clubs)';
+        document.getElementById('top10MetricBadge').lastElementChild.textContent = metricLabel;
+        document.getElementById('top10ChartSubtitle').textContent =
+          `${sortedList.length} matching club${sortedList.length === 1 ? '' : 's'}${filterTag}${searchTag}`;
+
+        const canvas = document.getElementById('top10ChartCanvas');
+        const fallbackBox = document.getElementById('chartFallbackBox');
+
+        if (typeof Chart === 'undefined') {
+          renderFallbackTop10(top10, metricKey, metricLabel);
+          return;
+        }
+
+        canvas.classList.remove('hidden');
+        fallbackBox.classList.add('hidden');
+
+        const labels = top10.map((c) => c.club_name);
+        const values = top10.map((c) => Number(c[metricKey] || 0));
+        const bgColors = top10.map((_, idx) =>
+          idx === 0 ? '#fbbf24' : idx < 3 ? '#f59e0b' : 'rgba(245, 158, 11, 0.58)'
+        );
+
+        if (top10Chart) {
+          top10Chart.data.labels = labels;
+          top10Chart.data.datasets[0].label = metricLabel;
+          top10Chart.data.datasets[0].data = values;
+          top10Chart.data.datasets[0].backgroundColor = bgColors;
+          top10Chart.update();
+          return;
+        }
+
+        top10Chart = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: metricLabel,
+                data: values,
+                backgroundColor: bgColors,
+                borderColor: '#fde68a',
+                borderWidth: 1,
+                borderRadius: 6,
+                maxBarThickness: 44,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 240 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                titleColor: '#fbbf24',
+                bodyColor: '#f8fafc',
+                borderColor: '#334155',
+                borderWidth: 1,
+                padding: 10,
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtNum(ctx.raw)}`,
+                  afterLabel: (ctx) => {
+                    const row = top10[ctx.dataIndex];
+                    if (!row) return '';
+                    return [
+                      `Matchups: ${fmtNum(row.played_against)}`,
+                      `Average Score: ${fmtNum(row.total_average)}`,
+                      `Cumulative Points: ${fmtNum(row.total_points)}`,
+                    ];
+                  },
+                },
+              },
+            },
+            scales: {
+              x: {
+                ticks: {
+                  color: '#cbd5e1',
+                  maxRotation: 38,
+                  minRotation: 0,
+                  font: { size: 11, weight: '600' },
+                },
+                grid: { display: false },
+                border: { color: '#273549' },
+              },
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  color: '#94a3b8',
+                  font: { size: 11 },
+                  callback: (v) => {
+                    const n = Number(v);
+                    if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
+                    if (n >= 1e6) return `${(n / 1e6).toFixed(0)}M`;
+                    if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
+                    return fmtNum(n);
+                  },
+                },
+                grid: { color: 'rgba(51, 65, 85, 0.35)' },
+                border: { color: '#273549' },
+              },
+            },
+          },
+        });
+      } catch (err) {
+        console.error('Chart rendering error:', err);
+      }
+    }
+
+    // Render full sortable standings table
+    function renderStandingsTable(sortedList) {
+      const tbody = document.getElementById('standingsTableBody');
+      const noResults = document.getElementById('noResultsBox');
+      const countBadge = document.getElementById('embedVisibleCount');
+
+      countBadge.textContent = `${fmtNum(sortedList.length)} of ${fmtNum(RIVALS_DATA.length)} clubs`;
+
+      // Update header sort arrows
+      document.querySelectorAll('.col-sort-btn').forEach((btn) => {
+        const col = btn.getAttribute('data-col');
+        const arrow = btn.querySelector('.col-arrow');
+        if (!arrow) return;
+        if (col === viewState.sortKey) {
+          arrow.textContent = viewState.sortDirection === 'asc' ? '↑' : '↓';
+          arrow.classList.remove('text-slate-400');
+          arrow.classList.add('text-amber-300');
+        } else {
+          arrow.textContent = '↕';
+          arrow.classList.remove('text-amber-300');
+          arrow.classList.add('text-slate-400');
+        }
+      });
+
+      if (!sortedList.length) {
+        tbody.innerHTML = '';
+        noResults.classList.remove('hidden');
+        return;
+      }
+
+      noResults.classList.add('hidden');
+
+      tbody.innerHTML = sortedList
+        .map((club, idx) => {
+          const rank = idx + 1;
+          const rankCell =
+            rank === 1
+              ? `<span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-400 text-xs font-extrabold text-slate-950">${rank}</span>`
+              : rank === 2
+              ? `<span class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-amber-400/40 bg-amber-500/20 text-xs font-bold text-amber-300">${rank}</span>`
+              : rank === 3
+              ? `<span class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-amber-500/30 bg-amber-600/15 text-xs font-bold text-amber-400">${rank}</span>`
+              : `<span class="text-xs font-semibold text-slate-400">${rank}</span>`;
+
+          const played = Number(club.played_against || 0);
+          const playedDisplay =
+            played >= 2
+              ? `<span class="inline-flex items-center rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-bold text-amber-300">${fmtNum(played)}</span>`
+              : `<span class="text-slate-300">${fmtNum(played)}</span>`;
+
+          return `
+            <tr class="transition-colors hover:bg-slatesurface/60">
+              <td class="px-3 py-2.5 text-center">${rankCell}</td>
+              <td class="px-3 py-2.5 font-semibold text-white whitespace-nowrap">${escapeHtml(club.club_name)}</td>
+              <td class="px-3 py-2.5 text-right">${playedDisplay}</td>
+              <td class="px-3 py-2.5 text-right text-slate-200">${fmtNum(club.total_average)}</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-amber-200">${fmtNum(club.total_points)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function syncFilterUI() {
+      document.querySelectorAll('.matchup-btn').forEach((btn) => {
+        const minM = Number(btn.getAttribute('data-min-matchups'));
+        if (minM === viewState.minMatchups) {
+          btn.className =
+            'matchup-btn rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-amber-400';
+        } else {
+          btn.className =
+            'matchup-btn rounded-lg border border-slateborder bg-slatesurface/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:text-amber-300';
+        }
+      });
+
+      const select = document.getElementById('sortSelector');
+      if (viewState.sortKey === 'avg') {
+        select.value = 'avg';
+      } else if (viewState.sortKey === 'played') {
+        select.value = 'played';
+      } else {
+        select.value = 'points';
+      }
+    }
+
+    function refreshEmbedView() {
+      const list = getFilteredSortedRivals();
+      renderTop10Chart(list);
+      renderStandingsTable(list);
+      syncFilterUI();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateKPIs(RIVALS_DATA);
+      refreshEmbedView();
+
+      const searchInput = document.getElementById('clubSearch');
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      searchInput.addEventListener('input', (e) => {
+        viewState.search = e.target.value;
+        clearBtn.classList.toggle('hidden', !viewState.search.trim());
+        refreshEmbedView();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        viewState.search = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        searchInput.focus();
+        refreshEmbedView();
+      });
+
+      document.querySelectorAll('.matchup-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          viewState.minMatchups = Number(btn.getAttribute('data-min-matchups')) || 1;
+          refreshEmbedView();
+        });
+      });
+
+      document.getElementById('sortSelector').addEventListener('change', (e) => {
+        viewState.sortKey = e.target.value;
+        viewState.sortDirection = 'desc';
+        refreshEmbedView();
+      });
+
+      document.querySelectorAll('.col-sort-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const col = btn.getAttribute('data-col');
+          if (viewState.sortKey === col) {
+            viewState.sortDirection = viewState.sortDirection === 'desc' ? 'asc' : 'desc';
+          } else {
+            viewState.sortKey = col;
+            viewState.sortDirection = col === 'name' ? 'asc' : 'desc';
+          }
+          refreshEmbedView();
+        });
+      });
+
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        viewState.search = '';
+        viewState.minMatchups = 1;
+        viewState.sortKey = 'points';
+        viewState.sortDirection = 'desc';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        refreshEmbedView();
+      });
+
+      document.getElementById('backToTopBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
