@@ -231,6 +231,14 @@
     }
     .section-body th { text-align: left; color: var(--gold); }
     .section-body td.num, .section-body th.num { text-align: right; }
+    .rivals-embed-frame {
+      width: 100%;
+      min-height: 1180px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: #0b1120;
+      display: block;
+    }
     .player-link {
       background: none;
       border: none;
@@ -1281,53 +1289,53 @@
       return Number.isFinite(num) ? num : 0;
     }
 
-    const DEFAULT_RIVALS_DATA =       [
-        {
-          "club_name": "5MOKE",
-          "played_against": 1,
-          "total_average": 2283009376
-        },
-        {
-          "club_name": "DISBANDED CLUB",
-          "played_against": 1,
-          "total_average": 1089320164
-        },
-        {
-          "club_name": "SEATTLEMARINERS",
-          "played_against": 1,
-          "total_average": 504092883
-        },
-        {
-          "club_name": "JAMBOYS",
-          "played_against": 1,
-          "total_average": 196650502
-        },
-        {
-          "club_name": "DAILY DOGZ",
-          "played_against": 1,
-          "total_average": 130573151
-        },
-        {
-          "club_name": "DEEBALLERS",
-          "played_against": 1,
-          "total_average": 71001990
-        },
-        {
-          "club_name": "RED SOX B",
-          "played_against": 1,
-          "total_average": 61122370
-        },
-        {
-          "club_name": "IRON SHARPENS IRON",
-          "played_against": 1,
-          "total_average": 45750161
-        },
-        {
-          "club_name": "DIRT LEGENDS",
-          "played_against": 1,
-          "total_average": 40504350
-        }
-      ];
+    const DEFAULT_RIVALS_DATA = [
+      {
+        "club_name": "5MOKE",
+        "played_against": 1,
+        "total_average": 2283009376
+      },
+      {
+        "club_name": "DISBANDED CLUB",
+        "played_against": 1,
+        "total_average": 1089320164
+      },
+      {
+        "club_name": "SEATTLEMARINERS",
+        "played_against": 1,
+        "total_average": 504092883
+      },
+      {
+        "club_name": "JAMBOYS",
+        "played_against": 1,
+        "total_average": 196650502
+      },
+      {
+        "club_name": "DAILY DOGZ",
+        "played_against": 1,
+        "total_average": 130573151
+      },
+      {
+        "club_name": "DEEBALLERS",
+        "played_against": 1,
+        "total_average": 71001990
+      },
+      {
+        "club_name": "RED SOX B",
+        "played_against": 1,
+        "total_average": 61122370
+      },
+      {
+        "club_name": "IRON SHARPENS IRON",
+        "played_against": 1,
+        "total_average": 45750161
+      },
+      {
+        "club_name": "DIRT LEGENDS",
+        "played_against": 1,
+        "total_average": 40504350
+      }
+    ];
 
     function renderRivalsTable(rows) {
       if (!rows.length) {
@@ -1376,6 +1384,17 @@
           </thead>
           <tbody>${bodyHtml}</tbody>
         </table>
+      `;
+    }
+
+    function renderRivalsEmbedFrame() {
+      return `
+        <iframe
+          src="./rivals-dashboard.html"
+          title="RELAX TOP 3 CLUB — Our Rivals"
+          class="rivals-embed-frame"
+          loading="lazy"
+        ></iframe>
       `;
     }
 
@@ -1738,7 +1757,7 @@
       "darthmilo": 63884100.0,
       "chicag055": 61158490.0,
       "dodgersquillami": 31351800.0
-};
+    };
 
     function getPlayerAverage(username) {
       const key = String(username || "").trim().toLowerCase();
@@ -1794,7 +1813,7 @@
       "darthmilo": 63884100,
       "chicag055": 61158490,
       "dodgersquillami": 31351800
-};
+    };
 
     function getPlayerTotalPoints(p) {
       const key = String(p?.username || "").trim().toLowerCase();
@@ -1927,7 +1946,6 @@
       const msgEl = document.getElementById("admin-msg");
       const r84NamesLower = new Set(Object.keys(ROUND_84_SCORES).map(n => n.toLowerCase()));
 
-      // Remove players no longer in Round 84
       for (const p of currentPlayers) {
         if (!r84NamesLower.has(String(p.username || "").trim().toLowerCase())) {
           const { error } = await db.from(MEMBERS_TABLE).delete().eq("id", p.id);
@@ -1938,7 +1956,6 @@
         }
       }
 
-      // Add or update Round 84 players
       const existingByLower = new Map(
         currentPlayers.map(p => [String(p.username || "").trim().toLowerCase(), p])
       );
@@ -1993,17 +2010,13 @@
     }
 
     function renderSectionContent(rawContent, tabKey = currentTab) {
-      if (!rawContent && tabKey === "our_rivals") {
-        return renderRivalsTable(DEFAULT_RIVALS_DATA);
+      if (tabKey === "our_rivals") {
+        return renderRivalsEmbedFrame();
       }
       if (!rawContent) return "";
 
       const parsedArray = tryParseJsonArray(rawContent);
       if (parsedArray) {
-        if (tabKey === "our_rivals") {
-          return renderRivalsTable(parsedArray);
-        }
-
         const looksLikeRankings = parsedArray.some(
           row => row && typeof row === "object" && ("date" in row || "rank" in row || "total_score" in row)
         );
