@@ -2548,7 +2548,7 @@
       let synthId = -1;
       CSV_ROSTER_KEYS.forEach(k => {
         if (!existingKeys.has(k)) {
-          const origName = (last_15_round_data.find(d => d.player.toLowerCase() === k)?.player) || k.toUpperCase();
+          const origName = (LAST_15_ROUND_DATA.find(d => d.player.toLowerCase() === k)?.player) || k.toUpperCase();
           deduped.push({
             id: synthId--,
             username: origName,
@@ -2678,21 +2678,4 @@
       scrollToPlayerScores(playerName);
     });
 
-    window.addEventListener("message", (event) => {
-      if (!event || !event.data) return;
-      if (event.data.type === "scrollToPrevRoundBreakdown") {
-        const sec = document.getElementById("view-text-section");
-        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (event.data.type === "scrollToPrevRoundTop") {
-        const top = document.getElementById("prev-round-top") || document.getElementById("page-top");
-        if (top) top.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (event.data.type === "requestAdminRole") {
-        syncPrevEventIframePermissions();
-      }
-    });
-
-    db.auth.onAuthStateChange(() => checkSession());
-    checkSession();
-  </script>
-</body>
-</html>
+    window.addEventList
