@@ -307,20 +307,20 @@
     <div class="dash-header">
       <div>
         <div class="dash-title">RELAX TOP 3 CLUB — PREVIOUS EVENT DASHBOARD</div>
-        <div class="dash-subtitle">Event rankings, podium counts, and score trend overview</div>
+        <div class="dash-subtitle">55 logged events (2026-08-13 to 2026-12-15) • Rankings &amp; score trend</div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
-        <span class="event-pill">EVENT RANKINGS</span>
-        <button type="button" class="top-btn" onclick="toggleJsonEditor()">Load Event JSON</button>
+        <span class="event-pill">55 EVENTS</span>
+        <button type="button" class="top-btn" onclick="toggleJsonEditor()">Update JSON</button>
       </div>
     </div>
 
     <div id="json-editor" class="json-box hidden">
-      <div class="panel-note">Paste a JSON array of event objects (<code>[{"date":"...","rank":1,"total_score":0}]</code>) to preview immediately:</div>
-      <textarea id="json-input" placeholder='[{"date": "2026-12-01", "rank": 1, "total_score": 1250000000}]'></textarea>
+      <div class="panel-note">Paste a JSON array of event objects (<code>[{"date":"2026-12-15","rank":3,"total_score":830302814}]</code>) to update immediately:</div>
+      <textarea id="json-input" placeholder='[{"date": "2026-12-15", "rank": 3, "total_score": 830302814}]'></textarea>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="top-btn" onclick="applyJsonInput()">Apply JSON</button>
-        <button type="button" class="top-btn" onclick="resetDefaultEvents()">Reset Sample Data</button>
+        <button type="button" class="top-btn" onclick="resetDefaultEvents()">Reset All 55 Events</button>
       </div>
     </div>
 
@@ -328,12 +328,13 @@
 
     <div class="controls-bar">
       <div class="controls-left">
-        <input id="event-search" type="search" placeholder="Search event date..." oninput="renderAll()" />
+        <input id="event-search" type="search" placeholder="Search date (e.g. 2026-11 or 12-06)..." oninput="renderAll()" />
         <select id="rank-filter" aria-label="Filter by rank" onchange="renderAll()">
-          <option value="all" selected>All Ranks</option>
-          <option value="1">Rank 1 Only</option>
-          <option value="2">Rank 2 Only</option>
-          <option value="3">Rank 3 Only</option>
+          <option value="all" selected>All Ranks (55)</option>
+          <option value="1">Rank 1 (14)</option>
+          <option value="2">Rank 2 (24)</option>
+          <option value="3">Rank 3 (12)</option>
+          <option value="other">Outside Top 3 (5)</option>
         </select>
         <select id="event-sort" aria-label="Sort events" onchange="renderAll()">
           <option value="date_desc" selected>Sort: Newest First</option>
@@ -379,12 +380,62 @@
   </div>
 
   <script>
-    // Placeholder event records matching the { date, rank, total_score } format expected by Previous Event.
-    // Replace or post new JSON via window.postMessage({ type: "setPrevEventData", rows: [...] }).
     const DEFAULT_EVENTS = [
-      { date: "Event #1", rank: 1, total_score: 0 },
-      { date: "Event #2", rank: 2, total_score: 0 },
-      { date: "Event #3", rank: 3, total_score: 0 }
+      { "date": "2026-12-15", "rank": 3, "total_score": 830302814 },
+      { "date": "2026-12-07", "rank": 2, "total_score": 1721152746 },
+      { "date": "2026-12-06", "rank": 3, "total_score": 2314346448 },
+      { "date": "2026-12-04", "rank": 2, "total_score": 887686932 },
+      { "date": "2026-12-03", "rank": 2, "total_score": 1065846757 },
+      { "date": "2026-11-30", "rank": 71, "total_score": 1441581925 },
+      { "date": "2026-11-28", "rank": 1, "total_score": 1341762444 },
+      { "date": "2026-11-26", "rank": 1, "total_score": 254136125 },
+      { "date": "2026-11-25", "rank": 1, "total_score": 1165777255 },
+      { "date": "2026-11-23", "rank": 1, "total_score": 1521981835 },
+      { "date": "2026-11-21", "rank": 2, "total_score": 1999957975 },
+      { "date": "2026-11-19", "rank": 2, "total_score": 172966678 },
+      { "date": "2026-11-19", "rank": 2, "total_score": 1355791818 },
+      { "date": "2026-11-14", "rank": 1, "total_score": 1551218978 },
+      { "date": "2026-11-12", "rank": 1, "total_score": 696172771 },
+      { "date": "2026-11-11", "rank": 2, "total_score": 1446385679 },
+      { "date": "2026-11-10", "rank": 2, "total_score": 1446179036 },
+      { "date": "2026-11-07", "rank": 1, "total_score": 1540369971 },
+      { "date": "2026-11-06", "rank": 1, "total_score": 414544874 },
+      { "date": "2026-11-04", "rank": 2, "total_score": 1285335646 },
+      { "date": "2026-11-02", "rank": 1, "total_score": 56363348 },
+      { "date": "2026-11-02", "rank": 70, "total_score": 1695460695 },
+      { "date": "2026-11-02", "rank": 2, "total_score": 1724816140 },
+      { "date": "2026-11-02", "rank": 2, "total_score": 1845106259 },
+      { "date": "2026-11-02", "rank": 1, "total_score": 38808030 },
+      { "date": "2026-10-29", "rank": 3, "total_score": 346086383 },
+      { "date": "2026-10-26", "rank": 69, "total_score": 1846505485 },
+      { "date": "2026-10-24", "rank": 2, "total_score": 1924718877 },
+      { "date": "2026-10-23", "rank": 2, "total_score": 524356342 },
+      { "date": "2026-10-19", "rank": 3, "total_score": 117364541 },
+      { "date": "2026-10-18", "rank": 2, "total_score": 2176775159 },
+      { "date": "2026-10-15", "rank": 2, "total_score": 1223584706 },
+      { "date": "2026-10-10", "rank": 3, "total_score": 1831228430 },
+      { "date": "2026-10-08", "rank": 1, "total_score": 160135066 },
+      { "date": "2026-10-07", "rank": 1, "total_score": 1955953618 },
+      { "date": "2026-10-07", "rank": 3, "total_score": 1277572397 },
+      { "date": "2026-10-07", "rank": 2, "total_score": 1382217817 },
+      { "date": "2026-09-30", "rank": 3, "total_score": 1653818958 },
+      { "date": "2026-09-26", "rank": 3, "total_score": 978250476 },
+      { "date": "2026-09-24", "rank": 1, "total_score": 114931076 },
+      { "date": "2026-09-23", "rank": 2, "total_score": 1368722417 },
+      { "date": "2026-09-21", "rank": 2, "total_score": 1213616766 },
+      { "date": "2026-09-19", "rank": 4, "total_score": 1106332547 },
+      { "date": "2026-09-17", "rank": 2, "total_score": 1024383830 },
+      { "date": "2026-09-12", "rank": 1, "total_score": 963890531 },
+      { "date": "2026-09-10", "rank": 2, "total_score": 1102576420 },
+      { "date": "2026-09-08", "rank": 59, "total_score": 981994135 },
+      { "date": "2026-09-05", "rank": 3, "total_score": 845954835 },
+      { "date": "2026-09-02", "rank": 2, "total_score": 747839355 },
+      { "date": "2026-08-29", "rank": 2, "total_score": 771502436 },
+      { "date": "2026-08-27", "rank": 3, "total_score": 823277266 },
+      { "date": "2026-08-24", "rank": 3, "total_score": 812587346 },
+      { "date": "2026-08-24", "rank": 2, "total_score": 682863890 },
+      { "date": "2026-08-20", "rank": 2, "total_score": 620732456 },
+      { "date": "2026-08-13", "rank": 3, "total_score": 745545896 }
     ];
 
     let eventsData = DEFAULT_EVENTS.map((d, i) => ({ ...d, _id: i }));
@@ -419,8 +470,11 @@
       const sortMode = document.getElementById("event-sort").value;
 
       const list = eventsData.filter(ev => {
-        const matchesQuery = !q || String(ev.date ?? "").toLowerCase().includes(q);
-        const matchesRank = rankFilter === "all" || Number(ev.rank) === Number(rankFilter);
+        const rNum = Number(ev.rank);
+        const matchesQuery = !q || String(ev.date ?? "").toLowerCase().includes(q) || String(ev.rank ?? "").includes(q);
+        let matchesRank = true;
+        if (rankFilter === "other") matchesRank = ![1, 2, 3].includes(rNum);
+        else if (rankFilter !== "all") matchesRank = rNum === Number(rankFilter);
         return matchesQuery && matchesRank;
       });
 
@@ -430,7 +484,7 @@
         const tA = Date.parse(String(a.date ?? ""));
         const tB = Date.parse(String(b.date ?? ""));
         if (Number.isFinite(tA) && Number.isFinite(tB) && tB !== tA) return tB - tA;
-        return b._id - a._id;
+        return a._id - b._id;
       });
 
       return list;
@@ -439,17 +493,17 @@
     function renderKpis() {
       const counts = { 1: 0, 2: 0, 3: 0 };
       let totalScore = 0;
-      let bestScore = 0;
-      let bestDate = "—";
+      let bestScore = -1;
+      let bestEntry = null;
 
       eventsData.forEach(ev => {
         const r = Number(ev.rank);
         if (r === 1 || r === 2 || r === 3) counts[r] += 1;
         const sc = parseScore(ev.total_score);
         totalScore += sc;
-        if (sc >= bestScore && eventsData.length) {
+        if (sc > bestScore) {
           bestScore = sc;
-          bestDate = ev.date || "—";
+          bestEntry = ev;
         }
       });
 
@@ -459,17 +513,17 @@
         <div class="kpi-card">
           <div class="kpi-label">Podium Finishes (R1–R3)</div>
           <div class="kpi-value">${counts[1]} / ${counts[2]} / ${counts[3]}</div>
-          <div class="kpi-sub">Rank 1 • Rank 2 • Rank 3</div>
+          <div class="kpi-sub">Rank 1 • Rank 2 • Rank 3 (${counts[1] + counts[2] + counts[3]} top-3)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Events Logged</div>
           <div class="kpi-value">${eventsData.length}</div>
-          <div class="kpi-sub">Cumulative: ${formatCompact(totalScore)}</div>
+          <div class="kpi-sub">Total: ${formatCompact(totalScore)}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Best Event Score</div>
-          <div class="kpi-value">${formatCompact(bestScore)}</div>
-          <div class="kpi-sub">${escapeHtml(bestDate)} (${bestScore.toLocaleString()})</div>
+          <div class="kpi-value">${formatCompact(Math.max(0, bestScore))}</div>
+          <div class="kpi-sub">${bestEntry ? `${escapeHtml(bestEntry.date)} (Rank #${escapeHtml(bestEntry.rank)})` : "—"}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Average Event Score</div>
@@ -504,8 +558,8 @@
 
       const scores = ordered.map(d => parseScore(d.total_score));
       const maxVal = Math.max(...scores, 1);
-      const padL = 16;
-      const padR = 16;
+      const padL = 14;
+      const padR = 14;
       const padT = 18;
       const padB = 26;
       const plotW = Math.max(40, w - padL - padR);
@@ -534,18 +588,21 @@
       });
       ctx.stroke();
 
-      pts.forEach(pt => {
+      const labelEvery = Math.max(1, Math.ceil(pts.length / 8));
+      pts.forEach((pt, i) => {
         const isSel = pt.item._id === selectedId;
         const rNum = Number(pt.item.rank);
-        ctx.fillStyle = isSel ? "#38bdf8" : (rNum === 1 ? "#f5b942" : "#4ade80");
+        ctx.fillStyle = isSel ? "#38bdf8" : (rNum === 1 ? "#f5b942" : (rNum <= 3 ? "#4ade80" : "#93a4bc"));
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isSel ? 5 : 3.8, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, isSel ? 5 : 3.4, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "#93a4bc";
-        ctx.font = "10px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(String(pt.item.date ?? ""), pt.x, padT + plotH + 15);
+        if (i % labelEvery === 0 || i === pts.length - 1) {
+          ctx.fillStyle = "#93a4bc";
+          ctx.font = "10px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(String(pt.item.date ?? "").slice(5), pt.x, padT + plotH + 15);
+        }
       });
     }
 
@@ -578,7 +635,7 @@
           <strong style="color:var(--gold);">${sc.toLocaleString()}</strong>
         </div>
         <div class="stat-row">
-          <span style="color:var(--muted);">vs. Event Average</span>
+          <span style="color:var(--muted);">vs. 55-Event Average</span>
           <strong style="color:${delta >= 0 ? "var(--green)" : "var(--accent)"};">${deltaSign}${Math.round(delta).toLocaleString()}</strong>
         </div>
       `;
