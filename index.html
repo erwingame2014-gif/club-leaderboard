@@ -739,7 +739,7 @@
     }
 
     function toggleAdminPanel() {
-      if (!isAdmin) return;
+      if (!isAdmin || currentTab === "prev_event") return;
       if (currentTab === "members") {
         document.getElementById("admin-player-panel").classList.toggle("hidden");
       } else {
@@ -2002,7 +2002,8 @@
         return `<iframe src="./prev-round-dashboard.html" title="RELAX TOP 3 CLUB — Previous Round Dashboard" style="width: 100%; min-height: 1120px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
       }
       if (tabKey === "prev_event") {
-        return `<iframe src="./prev-event-dashboard.html" title="RELAX TOP 3 CLUB — Previous Event Dashboard" style="width: 100%; min-height: 1120px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
+        const iframeSrc = isAdmin ? "./prev-event-dashboard.html?admin=1" : "./prev-event-dashboard.html?admin=0";
+        return `<iframe id="prev-event-iframe" src="${iframeSrc}" data-admin="${isAdmin ? "1" : "0"}" title="RELAX TOP 3 CLUB — Previous Event Dashboard" style="width: 100%; min-height: 1120px; border: 0; border-radius: 12px;" loading="lazy" onload="syncPrevEventIframePermissions(this)"></iframe>`;
       }
       if (!rawContent) return "";
 
@@ -2156,6 +2157,10 @@
 
       document.getElementById("view-members").classList.toggle("hidden", !isMembersTab);
       document.getElementById("view-text-section").classList.toggle("hidden", isMembersTab);
+      const editBtn = document.getElementById("toggle-admin-btn");
+      if (editBtn) {
+        editBtn.classList.toggle("hidden", !(isAdmin && currentTab !== "prev_event"));
+      }
 
       if (!isMembersTab) {
         const item = sectionsData[currentTab] || { content: "", updated_at: null };
@@ -2571,6 +2576,32 @@
       });
     }
 
+    function syncPrevEventIframePermissions(iframeEl) {
+      const frame = iframeEl || document.getElementById("prev-event-iframe");
+      if (!frame) return;
+      try {
+        const doc = frame.contentDocument || frame.contentWindow?.document;
+        if (!doc) return;
+
+        if (!isAdmin) {
+          const targets = doc.querySelectorAll(
+            '#updateJsonBtn, #adminJsonEditor, [data-admin-only="true"]'
+          );
+          targets.forEach(el => el.remove());
+
+          doc.querySelectorAll("button").forEach(btn => {
+            const txt = (btn.textContent || "").trim().toLowerCase();
+            if (txt === "update json" || txt === "apply json" || txt.startsWith("reset all")) {
+              btn.remove();
+            }
+          });
+        }
+        frame.contentWindow?.postMessage({ type: "setAdminRole", isAdmin: Boolean(isAdmin) }, "*");
+      } catch (_err) {
+        // Ignore cross-origin frame access errors if hosted separately
+      }
+    }
+
     async function checkSession() {
       const { data: { session } } = await db.auth.getSession();
       const loggedIn = Boolean(session);
@@ -2579,7 +2610,8 @@
 
       document.getElementById("login-view").classList.toggle("hidden", loggedIn);
       document.getElementById("board-view").classList.toggle("hidden", !loggedIn);
-      document.getElementById("toggle-admin-btn").classList.toggle("hidden", !isAdmin);
+      const showTopEditBtn = isAdmin && currentTab !== "prev_event";
+      document.getElementById("toggle-admin-btn").classList.toggle("hidden", !showTopEditBtn);
 
       if (loggedIn) {
         await Promise.all([
@@ -2590,6 +2622,7 @@
           loadImportantMessages()
         ]);
         renderActiveTab();
+        syncPrevEventIframePermissions();
       }
     }
 
@@ -2653,6 +2686,8 @@
       } else if (event.data.type === "scrollToPrevRoundTop") {
         const top = document.getElementById("prev-round-top") || document.getElementById("page-top");
         if (top) top.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (event.data.type === "requestAdminRole") {
+        syncPrevEventIframePermissions();
       }
     });
 
