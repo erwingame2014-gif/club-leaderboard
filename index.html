@@ -1998,6 +1998,9 @@
       if (tabKey === "our_rivals") {
         return `<iframe src="./rivals-dashboard.html" title="RELAX TOP 3 CLUB — Our Rivals" style="width: 100%; min-height: 1180px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
       }
+      if (tabKey === "prev_round") {
+        return `<iframe src="./prev-round-dashboard.html" title="RELAX TOP 3 CLUB — Previous Round Dashboard" style="width: 100%; min-height: 1120px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
+      }
       if (!rawContent) return "";
 
       const parsedArray = tryParseJsonArray(rawContent);
@@ -2164,8 +2167,8 @@
 
         document.getElementById("section-display-title").textContent = SECTION_TITLES[currentTab];
         let renderedBody = renderSectionContent(item.content, currentTab);
-        if (!renderedBody && currentTab === "prev_round") {
-          renderedBody = buildRound84Html();
+        if (currentTab === "prev_round") {
+          renderedBody = renderSectionContent("", "prev_round");
         } else if (!renderedBody && currentTab === "tower_events") {
           renderedBody = buildTowerEventsHtml();
         }
