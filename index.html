@@ -2001,6 +2001,9 @@
       if (tabKey === "prev_round") {
         return `<iframe src="./prev-round-dashboard.html" title="RELAX TOP 3 CLUB — Previous Round Dashboard" style="width: 100%; min-height: 1120px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
       }
+      if (tabKey === "prev_event") {
+        return `<iframe src="./prev-event-dashboard.html" title="RELAX TOP 3 CLUB — Previous Event Dashboard" style="width: 100%; min-height: 1120px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
+      }
       if (!rawContent) return "";
 
       const parsedArray = tryParseJsonArray(rawContent);
@@ -2640,6 +2643,17 @@
       if (!btn) return;
       const playerName = btn.getAttribute("data-player-score");
       scrollToPlayerScores(playerName);
+    });
+
+    window.addEventListener("message", (event) => {
+      if (!event || !event.data) return;
+      if (event.data.type === "scrollToPrevRoundBreakdown") {
+        const sec = document.getElementById("view-text-section");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (event.data.type === "scrollToPrevRoundTop") {
+        const top = document.getElementById("prev-round-top") || document.getElementById("page-top");
+        if (top) top.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
 
     db.auth.onAuthStateChange(() => checkSession());
