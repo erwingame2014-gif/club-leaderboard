@@ -307,7 +307,7 @@
     <div class="dash-header">
       <div>
         <div class="dash-title">RELAX TOP 3 CLUB — PREVIOUS EVENT DASHBOARD</div>
-        <div class="dash-subtitle"><span id="event-range-sub">56 logged events (2026-08-13 to 2026-12-17) • Rankings, club standings &amp; score trend</span></div>
+        <div class="dash-subtitle"><span id="event-range-sub">56 logged events (2026-08-13 to 2026-12-17) • Rankings &amp; event details</span></div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="event-pill" id="event-pill-count">56 EVENTS</span>
@@ -323,6 +323,7 @@
         <button type="button" class="top-btn" onclick="resetDefaultEvents()">Reset All 55 Events</button>
       </div>
     </div>
+
 
 
     <div class="kpi-grid" id="event-kpis"></div>
@@ -359,6 +360,7 @@
   </div>
 
   <script>
+
     const DEFAULT_EVENTS = [
       {
             "date": "2026-12-17",
@@ -738,6 +740,7 @@
         </div>
       `;
     }
+
 
     function renderDetail() {
       const el = document.getElementById("event-detail-body");
