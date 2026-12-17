@@ -816,26 +816,6 @@
           ? `${eventsData.length} events`
           : `Showing ${items.length} of ${eventsData.length} events`;
 
-      const tbody = document.getElementById("event-tbody");
-      if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:16px;">No events match your filters.</td></tr>`;
-      } else {
-        tbody.innerHTML = items.map((ev, idx) => {
-          const rNum = Number(ev.rank);
-          const badgeClass = rNum === 1 ? "podium-1" : (rNum === 2 || rNum === 3 ? "podium-2" : "");
-          const sc = parseScore(ev.total_score);
-          const isSel = ev._id === selectedId;
-          return `
-            <tr class="${isSel ? "selected-row" : ""}" onclick="selectEvent(${ev._id}, true)">
-              <td class="num">${idx + 1}</td>
-              <td>${escapeHtml(ev.date ?? "")}</td>
-              <td class="num"><span class="rank-badge ${badgeClass}">#${escapeHtml(ev.rank ?? "")}</span></td>
-              <td class="num"><strong>${sc.toLocaleString()}</strong></td>
-            </tr>
-          `;
-        }).join("");
-      }
-
       renderDetail();
     }
 
