@@ -348,6 +348,27 @@
     </div>
 
     <div class="main-grid">
+      <div class="panel" id="event-list-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Logged Events</div>
+            <div class="panel-note">Click any event row to inspect details</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>Date</th>
+                <th class="num">Rank</th>
+                <th class="num">Total Score</th>
+              </tr>
+            </thead>
+            <tbody id="event-tbody"></tbody>
+          </table>
+        </div>
+      </div>
 
       <div class="panel" id="event-detail-panel">
         <div class="panel-header">
@@ -815,6 +836,28 @@
         items.length === eventsData.length
           ? `${eventsData.length} events`
           : `Showing ${items.length} of ${eventsData.length} events`;
+
+      const tbody = document.getElementById("event-tbody");
+      if (tbody) {
+        if (!items.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:16px;">No events match your filters.</td></tr>`;
+        } else {
+          tbody.innerHTML = items.map((ev, idx) => {
+            const rNum = Number(ev.rank);
+            const badgeClass = rNum === 1 ? "podium-1" : (rNum === 2 || rNum === 3 ? "podium-2" : "");
+            const sc = parseScore(ev.total_score);
+            const isSel = ev._id === selectedId;
+            return `
+              <tr class="${isSel ? "selected-row" : ""}" onclick="selectEvent(${ev._id}, true)">
+                <td class="num">${idx + 1}</td>
+                <td>${escapeHtml(ev.date ?? "")}</td>
+                <td class="num"><span class="rank-badge ${badgeClass}">#${escapeHtml(ev.rank ?? "")}</span></td>
+                <td class="num"><strong>${sc.toLocaleString()}</strong></td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
 
       renderDetail();
     }
