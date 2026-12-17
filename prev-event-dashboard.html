@@ -325,41 +325,6 @@
     </div>
 
 
-    <div class="panel" id="club-standings-panel" style="margin-bottom: 14px;">
-      <div class="panel-header">
-        <div>
-          <div class="panel-title">Club Standings &amp; Event Totals</div>
-          <div class="panel-note">Add scores to existing clubs or add new clubs — RELAX TOP 3 CLUB! is Rank #2</div>
-        </div>
-        <button type="button" class="top-btn" onclick="toggleAddClubForm()">+ Add Club</button>
-      </div>
-
-      <div id="add-club-form" class="json-box hidden" style="margin-top: 0; margin-bottom: 12px;">
-        <div class="panel-note" style="margin-bottom: 8px;">Add a new club or add points to an existing club:</div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <input id="new-club-name" type="text" placeholder="Club Name (e.g. NEW SLUGGERS)" style="flex: 2 1 180px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;" />
-          <input id="new-club-rank" type="number" min="1" placeholder="Rank (e.g. 2)" style="flex: 1 1 90px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;" />
-          <input id="new-club-score" type="number" min="0" placeholder="Score to Add (e.g. 50000000)" style="flex: 1 1 150px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;" />
-          <button type="button" class="top-btn" onclick="saveClubEntry()">Save Club</button>
-        </div>
-        <div id="club-form-status" class="panel-note" style="margin-top: 6px; color: var(--green);"></div>
-      </div>
-
-      <div class="table-wrap" style="max-height: 360px;">
-        <table>
-          <thead>
-            <tr>
-              <th class="num">Rank</th>
-              <th>Club Name</th>
-              <th class="num">Total Score</th>
-              <th class="num">Add Score</th>
-            </tr>
-          </thead>
-          <tbody id="club-standings-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-
     <div class="kpi-grid" id="event-kpis"></div>
 
     <div class="controls-bar">
@@ -382,28 +347,6 @@
     </div>
 
     <div class="main-grid">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Event Score Trend</div>
-          <div class="panel-note">Click any event row to inspect details</div>
-        </div>
-        <div class="chart-box">
-          <canvas id="event-chart"></canvas>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="num">#</th>
-                <th>Date</th>
-                <th class="num">Rank</th>
-                <th class="num">Total Score</th>
-              </tr>
-            </thead>
-            <tbody id="event-tbody"></tbody>
-          </table>
-        </div>
-      </div>
 
       <div class="panel" id="event-detail-panel">
         <div class="panel-header">
@@ -416,59 +359,6 @@
   </div>
 
   <script>
-    const DEFAULT_CLUB_STANDINGS = [
-      {
-            "rank": 1,
-            "club_name": "THE STANDARD",
-            "total_score": 3598030899
-      },
-      {
-            "rank": 2,
-            "club_name": "RELAX TOP 3 CLUB!",
-            "total_score": 3079299369
-      },
-      {
-            "rank": 3,
-            "club_name": "BREAKAWAY",
-            "total_score": 2775789169
-      },
-      {
-            "rank": 4,
-            "club_name": "THIRD BASE COACH",
-            "total_score": 209768461
-      },
-      {
-            "rank": 5,
-            "club_name": "89WORLDCHAMPS",
-            "total_score": 204485191
-      },
-      {
-            "rank": 6,
-            "club_name": "CUP OF COFFEE",
-            "total_score": 169407421
-      },
-      {
-            "rank": 7,
-            "club_name": "MILK DUDS",
-            "total_score": 76331401
-      },
-      {
-            "rank": 8,
-            "club_name": "BREWERS11",
-            "total_score": 29095810
-      },
-      {
-            "rank": 9,
-            "club_name": "HEAVY LUMBER",
-            "total_score": 24348430
-      },
-      {
-            "rank": 10,
-            "club_name": "DADS WITH JOBS",
-            "total_score": 19064420
-      }
-];
-
     const DEFAULT_EVENTS = [
       {
             "date": "2026-12-17",
@@ -755,107 +645,6 @@
 
     let eventsData = DEFAULT_EVENTS.map((d, i) => ({ ...d, _id: i }));
 
-    let clubStandings = DEFAULT_CLUB_STANDINGS.map((c, i) => ({
-      rank: Number(c.rank) || (i + 1),
-      club_name: String(c.club_name || "").trim(),
-      total_score: parseScore(c.total_score),
-      _id: i
-    }));
-
-    function toggleAddClubForm() {
-      const box = document.getElementById("add-club-form");
-      if (box) box.classList.toggle("hidden");
-      const st = document.getElementById("club-form-status");
-      if (st) st.textContent = "";
-    }
-
-    function saveClubEntry() {
-      const nameInput = document.getElementById("new-club-name");
-      const rankInput = document.getElementById("new-club-rank");
-      const scoreInput = document.getElementById("new-club-score");
-      const st = document.getElementById("club-form-status");
-
-      const rawName = (nameInput?.value || "").trim();
-      if (!rawName) {
-        if (st) { st.style.color = "#f87171"; st.textContent = "Please enter a club name."; }
-        return;
-      }
-
-      const addScore = parseScore(scoreInput?.value || 0);
-      const parsedRank = Number(rankInput?.value);
-      const key = rawName.toLowerCase();
-      const existing = clubStandings.find(c => c.club_name.toLowerCase() === key);
-
-      if (existing) {
-        existing.total_score = parseScore(existing.total_score) + addScore;
-        if (Number.isFinite(parsedRank) && parsedRank > 0) existing.rank = parsedRank;
-        if (st) {
-          st.style.color = "var(--green)";
-          st.textContent = `Added ${addScore.toLocaleString()} to ${existing.club_name} (New Total: ${existing.total_score.toLocaleString()}).`;
-        }
-      } else {
-        const nextRank = Number.isFinite(parsedRank) && parsedRank > 0
-          ? parsedRank
-          : (clubStandings.length + 1);
-        clubStandings.push({
-          rank: nextRank,
-          club_name: rawName,
-          total_score: addScore,
-          _id: clubStandings.length
-        });
-        if (st) {
-          st.style.color = "var(--green)";
-          st.textContent = `Added new club "${rawName}" with score ${addScore.toLocaleString()}.`;
-        }
-      }
-
-      if (nameInput) nameInput.value = "";
-      if (rankInput) rankInput.value = "";
-      if (scoreInput) scoreInput.value = "";
-      renderClubStandings();
-      renderAll();
-    }
-
-    function addScoreToClub(idx) {
-      const target = clubStandings.find(c => c._id === idx);
-      if (!target) return;
-      const inputEl = document.getElementById(`club-add-input-${idx}`);
-      const delta = parseScore(inputEl?.value || 0);
-      if (!delta) return;
-      target.total_score = parseScore(target.total_score) + delta;
-      if (inputEl) inputEl.value = "";
-      renderClubStandings();
-      renderAll();
-    }
-
-    function renderClubStandings() {
-      const tbody = document.getElementById("club-standings-tbody");
-      if (!tbody) return;
-      const sortedClubs = [...clubStandings].sort((a, b) => {
-        const rA = Number(a.rank) || 9999;
-        const rB = Number(b.rank) || 9999;
-        if (rA !== rB) return rA - rB;
-        return parseScore(b.total_score) - parseScore(a.total_score);
-      });
-
-      tbody.innerHTML = sortedClubs.map(c => {
-        const rNum = Number(c.rank) || 0;
-        const badgeClass = rNum === 1 ? "podium-1" : (rNum === 2 || rNum === 3 ? "podium-2" : "");
-        const isRelax = c.club_name.toUpperCase().includes("RELAX TOP 3 CLUB");
-        return `
-          <tr class="${isRelax ? "selected-row" : ""}">
-            <td class="num"><span class="rank-badge ${badgeClass}">#${escapeHtml(c.rank)}</span></td>
-            <td><strong>${escapeHtml(c.club_name)}</strong></td>
-            <td class="num"><strong>${parseScore(c.total_score).toLocaleString()}</strong></td>
-            <td class="num" onclick="event.stopPropagation();" style="white-space: nowrap;">
-              <input id="club-add-input-${c._id}" type="number" min="0" placeholder="+ score" style="width: 105px; padding: 4px 8px; font-size: 12px; margin-right: 4px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 6px;" />
-              <button type="button" class="top-btn" onclick="addScoreToClub(${c._id})">+ Add</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
     let selectedId = eventsData.length ? eventsData[0]._id : null;
 
     function formatCompact(n) {
@@ -950,79 +739,6 @@
       `;
     }
 
-    function drawChart(items) {
-      const canvas = document.getElementById("event-chart");
-      const ctx = canvas.getContext("2d");
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const w = rect.width;
-      const h = rect.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const ordered = [...items].reverse();
-      if (!ordered.length) {
-        ctx.fillStyle = "#93a4bc";
-        ctx.font = "13px system-ui, sans-serif";
-        ctx.fillText("No matching events to chart.", 16, 28);
-        return;
-      }
-
-      const scores = ordered.map(d => parseScore(d.total_score));
-      const maxVal = Math.max(...scores, 1);
-      const padL = 14;
-      const padR = 14;
-      const padT = 18;
-      const padB = 26;
-      const plotW = Math.max(40, w - padL - padR);
-      const plotH = Math.max(30, h - padT - padB);
-
-      ctx.strokeStyle = "#223047";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padL, padT + plotH);
-      ctx.lineTo(padL + plotW, padT + plotH);
-      ctx.stroke();
-
-      const stepX = ordered.length > 1 ? plotW / (ordered.length - 1) : plotW / 2;
-      const pts = ordered.map((d, i) => ({
-        x: ordered.length > 1 ? padL + i * stepX : padL + stepX,
-        y: padT + plotH - (parseScore(d.total_score) / maxVal) * plotH,
-        item: d
-      }));
-
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      pts.forEach((pt, i) => {
-        if (i === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
-      });
-      ctx.stroke();
-
-      const labelEvery = Math.max(1, Math.ceil(pts.length / 8));
-      pts.forEach((pt, i) => {
-        const isSel = pt.item._id === selectedId;
-        const rNum = Number(pt.item.rank);
-        ctx.fillStyle = isSel ? "#38bdf8" : (rNum === 1 ? "#f5b942" : (rNum <= 3 ? "#4ade80" : "#93a4bc"));
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isSel ? 5 : 3.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (i % labelEvery === 0 || i === pts.length - 1) {
-          ctx.fillStyle = "#93a4bc";
-          ctx.font = "10px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(String(pt.item.date ?? "").slice(5), pt.x, padT + plotH + 15);
-        }
-      });
-    }
-
     function renderDetail() {
       const el = document.getElementById("event-detail-body");
       const current = eventsData.find(d => d._id === selectedId) || eventsData[0];
@@ -1076,7 +792,7 @@
       if (rangeSubEl && totalEv) {
         const dates = eventsData.map(e => String(e.date || "")).filter(Boolean).sort();
         const spanText = dates.length > 1 ? ` (${dates[0]} to ${dates[dates.length - 1]})` : "";
-        rangeSubEl.textContent = `${totalEv} logged events${spanText} • Rankings, club standings & score trend`;
+        rangeSubEl.textContent = `${totalEv} logged events${spanText} • Rankings & event details`;
       }
       const c1 = eventsData.filter(e => Number(e.rank) === 1).length;
       const c2 = eventsData.filter(e => Number(e.rank) === 2).length;
@@ -1090,7 +806,6 @@
         rf.options[3].text = `Rank 3 (${c3})`;
         rf.options[4].text = `Outside Top 3 (${cOther})`;
       }
-      renderClubStandings();
       renderKpis();
       const items = getFilteredAndSorted();
       document.getElementById("event-count").textContent =
@@ -1118,7 +833,6 @@
         }).join("");
       }
 
-      drawChart(items);
       renderDetail();
     }
 
@@ -1152,12 +866,6 @@
     }
 
     function resetDefaultEvents() {
-      clubStandings = DEFAULT_CLUB_STANDINGS.map((c, i) => ({
-        rank: Number(c.rank) || (i + 1),
-        club_name: String(c.club_name || "").trim(),
-        total_score: parseScore(c.total_score),
-        _id: i
-      }));
       setEventsArray(DEFAULT_EVENTS);
     }
 
@@ -1167,7 +875,6 @@
       }
     });
 
-    window.addEventListener("resize", () => drawChart(getFilteredAndSorted()));
 
     renderAll();
   </script>
