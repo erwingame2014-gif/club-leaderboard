@@ -307,10 +307,10 @@
     <div class="dash-header">
       <div>
         <div class="dash-title">RELAX TOP 3 CLUB — PREVIOUS EVENT DASHBOARD</div>
-        <div class="dash-subtitle">55 logged events (2026-08-13 to 2026-12-15) • Rankings &amp; score trend</div>
+        <div class="dash-subtitle"><span id="event-range-sub">56 logged events (2026-08-13 to 2026-12-17) • Rankings, club standings &amp; score trend</span></div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
-        <span class="event-pill">55 EVENTS</span>
+        <span class="event-pill" id="event-pill-count">56 EVENTS</span>
         <button type="button" class="top-btn" onclick="toggleJsonEditor()">Update JSON</button>
       </div>
     </div>
@@ -324,15 +324,51 @@
       </div>
     </div>
 
+
+    <div class="panel" id="club-standings-panel" style="margin-bottom: 14px;">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Club Standings &amp; Event Totals</div>
+          <div class="panel-note">Add scores to existing clubs or add new clubs — RELAX TOP 3 CLUB! is Rank #2</div>
+        </div>
+        <button type="button" class="top-btn" onclick="toggleAddClubForm()">+ Add Club</button>
+      </div>
+
+      <div id="add-club-form" class="json-box hidden" style="margin-top: 0; margin-bottom: 12px;">
+        <div class="panel-note" style="margin-bottom: 8px;">Add a new club or add points to an existing club:</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input id="new-club-name" type="text" placeholder="Club Name (e.g. NEW SLUGGERS)" style="flex: 2 1 180px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;" />
+          <input id="new-club-rank" type="number" min="1" placeholder="Rank (e.g. 2)" style="flex: 1 1 90px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;" />
+          <input id="new-club-score" type="number" min="0" placeholder="Score to Add (e.g. 50000000)" style="flex: 1 1 150px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;" />
+          <button type="button" class="top-btn" onclick="saveClubEntry()">Save Club</button>
+        </div>
+        <div id="club-form-status" class="panel-note" style="margin-top: 6px; color: var(--green);"></div>
+      </div>
+
+      <div class="table-wrap" style="max-height: 360px;">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">Rank</th>
+              <th>Club Name</th>
+              <th class="num">Total Score</th>
+              <th class="num">Add Score</th>
+            </tr>
+          </thead>
+          <tbody id="club-standings-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="kpi-grid" id="event-kpis"></div>
 
     <div class="controls-bar">
       <div class="controls-left">
         <input id="event-search" type="search" placeholder="Search date (e.g. 2026-11 or 12-06)..." oninput="renderAll()" />
         <select id="rank-filter" aria-label="Filter by rank" onchange="renderAll()">
-          <option value="all" selected>All Ranks (55)</option>
+          <option value="all" selected>All Ranks (56)</option>
           <option value="1">Rank 1 (14)</option>
-          <option value="2">Rank 2 (24)</option>
+          <option value="2">Rank 2 (25)</option>
           <option value="3">Rank 3 (12)</option>
           <option value="other">Outside Top 3 (5)</option>
         </select>
@@ -380,65 +416,446 @@
   </div>
 
   <script>
+    const DEFAULT_CLUB_STANDINGS = [
+      {
+            "rank": 1,
+            "club_name": "THE STANDARD",
+            "total_score": 3598030899
+      },
+      {
+            "rank": 2,
+            "club_name": "RELAX TOP 3 CLUB!",
+            "total_score": 3079299369
+      },
+      {
+            "rank": 3,
+            "club_name": "BREAKAWAY",
+            "total_score": 2775789169
+      },
+      {
+            "rank": 4,
+            "club_name": "THIRD BASE COACH",
+            "total_score": 209768461
+      },
+      {
+            "rank": 5,
+            "club_name": "89WORLDCHAMPS",
+            "total_score": 204485191
+      },
+      {
+            "rank": 6,
+            "club_name": "CUP OF COFFEE",
+            "total_score": 169407421
+      },
+      {
+            "rank": 7,
+            "club_name": "MILK DUDS",
+            "total_score": 76331401
+      },
+      {
+            "rank": 8,
+            "club_name": "BREWERS11",
+            "total_score": 29095810
+      },
+      {
+            "rank": 9,
+            "club_name": "HEAVY LUMBER",
+            "total_score": 24348430
+      },
+      {
+            "rank": 10,
+            "club_name": "DADS WITH JOBS",
+            "total_score": 19064420
+      }
+];
+
     const DEFAULT_EVENTS = [
-      { "date": "2026-12-15", "rank": 3, "total_score": 830302814 },
-      { "date": "2026-12-07", "rank": 2, "total_score": 1721152746 },
-      { "date": "2026-12-06", "rank": 3, "total_score": 2314346448 },
-      { "date": "2026-12-04", "rank": 2, "total_score": 887686932 },
-      { "date": "2026-12-03", "rank": 2, "total_score": 1065846757 },
-      { "date": "2026-11-30", "rank": 71, "total_score": 1441581925 },
-      { "date": "2026-11-28", "rank": 1, "total_score": 1341762444 },
-      { "date": "2026-11-26", "rank": 1, "total_score": 254136125 },
-      { "date": "2026-11-25", "rank": 1, "total_score": 1165777255 },
-      { "date": "2026-11-23", "rank": 1, "total_score": 1521981835 },
-      { "date": "2026-11-21", "rank": 2, "total_score": 1999957975 },
-      { "date": "2026-11-19", "rank": 2, "total_score": 172966678 },
-      { "date": "2026-11-19", "rank": 2, "total_score": 1355791818 },
-      { "date": "2026-11-14", "rank": 1, "total_score": 1551218978 },
-      { "date": "2026-11-12", "rank": 1, "total_score": 696172771 },
-      { "date": "2026-11-11", "rank": 2, "total_score": 1446385679 },
-      { "date": "2026-11-10", "rank": 2, "total_score": 1446179036 },
-      { "date": "2026-11-07", "rank": 1, "total_score": 1540369971 },
-      { "date": "2026-11-06", "rank": 1, "total_score": 414544874 },
-      { "date": "2026-11-04", "rank": 2, "total_score": 1285335646 },
-      { "date": "2026-11-02", "rank": 1, "total_score": 56363348 },
-      { "date": "2026-11-02", "rank": 70, "total_score": 1695460695 },
-      { "date": "2026-11-02", "rank": 2, "total_score": 1724816140 },
-      { "date": "2026-11-02", "rank": 2, "total_score": 1845106259 },
-      { "date": "2026-11-02", "rank": 1, "total_score": 38808030 },
-      { "date": "2026-10-29", "rank": 3, "total_score": 346086383 },
-      { "date": "2026-10-26", "rank": 69, "total_score": 1846505485 },
-      { "date": "2026-10-24", "rank": 2, "total_score": 1924718877 },
-      { "date": "2026-10-23", "rank": 2, "total_score": 524356342 },
-      { "date": "2026-10-19", "rank": 3, "total_score": 117364541 },
-      { "date": "2026-10-18", "rank": 2, "total_score": 2176775159 },
-      { "date": "2026-10-15", "rank": 2, "total_score": 1223584706 },
-      { "date": "2026-10-10", "rank": 3, "total_score": 1831228430 },
-      { "date": "2026-10-08", "rank": 1, "total_score": 160135066 },
-      { "date": "2026-10-07", "rank": 1, "total_score": 1955953618 },
-      { "date": "2026-10-07", "rank": 3, "total_score": 1277572397 },
-      { "date": "2026-10-07", "rank": 2, "total_score": 1382217817 },
-      { "date": "2026-09-30", "rank": 3, "total_score": 1653818958 },
-      { "date": "2026-09-26", "rank": 3, "total_score": 978250476 },
-      { "date": "2026-09-24", "rank": 1, "total_score": 114931076 },
-      { "date": "2026-09-23", "rank": 2, "total_score": 1368722417 },
-      { "date": "2026-09-21", "rank": 2, "total_score": 1213616766 },
-      { "date": "2026-09-19", "rank": 4, "total_score": 1106332547 },
-      { "date": "2026-09-17", "rank": 2, "total_score": 1024383830 },
-      { "date": "2026-09-12", "rank": 1, "total_score": 963890531 },
-      { "date": "2026-09-10", "rank": 2, "total_score": 1102576420 },
-      { "date": "2026-09-08", "rank": 59, "total_score": 981994135 },
-      { "date": "2026-09-05", "rank": 3, "total_score": 845954835 },
-      { "date": "2026-09-02", "rank": 2, "total_score": 747839355 },
-      { "date": "2026-08-29", "rank": 2, "total_score": 771502436 },
-      { "date": "2026-08-27", "rank": 3, "total_score": 823277266 },
-      { "date": "2026-08-24", "rank": 3, "total_score": 812587346 },
-      { "date": "2026-08-24", "rank": 2, "total_score": 682863890 },
-      { "date": "2026-08-20", "rank": 2, "total_score": 620732456 },
-      { "date": "2026-08-13", "rank": 3, "total_score": 745545896 }
-    ];
+      {
+            "date": "2026-12-17",
+            "rank": 2,
+            "total_score": 3079299369,
+            "club_name": "RELAX TOP 3 CLUB!"
+      },
+      {
+            "date": "2026-12-15",
+            "rank": 3,
+            "total_score": 830302814
+      },
+      {
+            "date": "2026-12-07",
+            "rank": 2,
+            "total_score": 1721152746
+      },
+      {
+            "date": "2026-12-06",
+            "rank": 3,
+            "total_score": 2314346448
+      },
+      {
+            "date": "2026-12-04",
+            "rank": 2,
+            "total_score": 887686932
+      },
+      {
+            "date": "2026-12-03",
+            "rank": 2,
+            "total_score": 1065846757
+      },
+      {
+            "date": "2026-11-30",
+            "rank": 71,
+            "total_score": 1441581925
+      },
+      {
+            "date": "2026-11-28",
+            "rank": 1,
+            "total_score": 1341762444
+      },
+      {
+            "date": "2026-11-26",
+            "rank": 1,
+            "total_score": 254136125
+      },
+      {
+            "date": "2026-11-25",
+            "rank": 1,
+            "total_score": 1165777255
+      },
+      {
+            "date": "2026-11-23",
+            "rank": 1,
+            "total_score": 1521981835
+      },
+      {
+            "date": "2026-11-21",
+            "rank": 2,
+            "total_score": 1999957975
+      },
+      {
+            "date": "2026-11-19",
+            "rank": 2,
+            "total_score": 172966678
+      },
+      {
+            "date": "2026-11-19",
+            "rank": 2,
+            "total_score": 1355791818
+      },
+      {
+            "date": "2026-11-14",
+            "rank": 1,
+            "total_score": 1551218978
+      },
+      {
+            "date": "2026-11-12",
+            "rank": 1,
+            "total_score": 696172771
+      },
+      {
+            "date": "2026-11-11",
+            "rank": 2,
+            "total_score": 1446385679
+      },
+      {
+            "date": "2026-11-10",
+            "rank": 2,
+            "total_score": 1446179036
+      },
+      {
+            "date": "2026-11-07",
+            "rank": 1,
+            "total_score": 1540369971
+      },
+      {
+            "date": "2026-11-06",
+            "rank": 1,
+            "total_score": 414544874
+      },
+      {
+            "date": "2026-11-04",
+            "rank": 2,
+            "total_score": 1285335646
+      },
+      {
+            "date": "2026-11-02",
+            "rank": 1,
+            "total_score": 56363348
+      },
+      {
+            "date": "2026-11-02",
+            "rank": 70,
+            "total_score": 1695460695
+      },
+      {
+            "date": "2026-11-02",
+            "rank": 2,
+            "total_score": 1724816140
+      },
+      {
+            "date": "2026-11-02",
+            "rank": 2,
+            "total_score": 1845106259
+      },
+      {
+            "date": "2026-11-02",
+            "rank": 1,
+            "total_score": 38808030
+      },
+      {
+            "date": "2026-10-29",
+            "rank": 3,
+            "total_score": 346086383
+      },
+      {
+            "date": "2026-10-26",
+            "rank": 69,
+            "total_score": 1846505485
+      },
+      {
+            "date": "2026-10-24",
+            "rank": 2,
+            "total_score": 1924718877
+      },
+      {
+            "date": "2026-10-23",
+            "rank": 2,
+            "total_score": 524356342
+      },
+      {
+            "date": "2026-10-19",
+            "rank": 3,
+            "total_score": 117364541
+      },
+      {
+            "date": "2026-10-18",
+            "rank": 2,
+            "total_score": 2176775159
+      },
+      {
+            "date": "2026-10-15",
+            "rank": 2,
+            "total_score": 1223584706
+      },
+      {
+            "date": "2026-10-10",
+            "rank": 3,
+            "total_score": 1831228430
+      },
+      {
+            "date": "2026-10-08",
+            "rank": 1,
+            "total_score": 160135066
+      },
+      {
+            "date": "2026-10-07",
+            "rank": 1,
+            "total_score": 1955953618
+      },
+      {
+            "date": "2026-10-07",
+            "rank": 3,
+            "total_score": 1277572397
+      },
+      {
+            "date": "2026-10-07",
+            "rank": 2,
+            "total_score": 1382217817
+      },
+      {
+            "date": "2026-09-30",
+            "rank": 3,
+            "total_score": 1653818958
+      },
+      {
+            "date": "2026-09-26",
+            "rank": 3,
+            "total_score": 978250476
+      },
+      {
+            "date": "2026-09-24",
+            "rank": 1,
+            "total_score": 114931076
+      },
+      {
+            "date": "2026-09-23",
+            "rank": 2,
+            "total_score": 1368722417
+      },
+      {
+            "date": "2026-09-21",
+            "rank": 2,
+            "total_score": 1213616766
+      },
+      {
+            "date": "2026-09-19",
+            "rank": 4,
+            "total_score": 1106332547
+      },
+      {
+            "date": "2026-09-17",
+            "rank": 2,
+            "total_score": 1024383830
+      },
+      {
+            "date": "2026-09-12",
+            "rank": 1,
+            "total_score": 963890531
+      },
+      {
+            "date": "2026-09-10",
+            "rank": 2,
+            "total_score": 1102576420
+      },
+      {
+            "date": "2026-09-08",
+            "rank": 59,
+            "total_score": 981994135
+      },
+      {
+            "date": "2026-09-05",
+            "rank": 3,
+            "total_score": 845954835
+      },
+      {
+            "date": "2026-09-02",
+            "rank": 2,
+            "total_score": 747839355
+      },
+      {
+            "date": "2026-08-29",
+            "rank": 2,
+            "total_score": 771502436
+      },
+      {
+            "date": "2026-08-27",
+            "rank": 3,
+            "total_score": 823277266
+      },
+      {
+            "date": "2026-08-24",
+            "rank": 3,
+            "total_score": 812587346
+      },
+      {
+            "date": "2026-08-24",
+            "rank": 2,
+            "total_score": 682863890
+      },
+      {
+            "date": "2026-08-20",
+            "rank": 2,
+            "total_score": 620732456
+      },
+      {
+            "date": "2026-08-13",
+            "rank": 3,
+            "total_score": 745545896
+      }
+];
 
     let eventsData = DEFAULT_EVENTS.map((d, i) => ({ ...d, _id: i }));
+
+    let clubStandings = DEFAULT_CLUB_STANDINGS.map((c, i) => ({
+      rank: Number(c.rank) || (i + 1),
+      club_name: String(c.club_name || "").trim(),
+      total_score: parseScore(c.total_score),
+      _id: i
+    }));
+
+    function toggleAddClubForm() {
+      const box = document.getElementById("add-club-form");
+      if (box) box.classList.toggle("hidden");
+      const st = document.getElementById("club-form-status");
+      if (st) st.textContent = "";
+    }
+
+    function saveClubEntry() {
+      const nameInput = document.getElementById("new-club-name");
+      const rankInput = document.getElementById("new-club-rank");
+      const scoreInput = document.getElementById("new-club-score");
+      const st = document.getElementById("club-form-status");
+
+      const rawName = (nameInput?.value || "").trim();
+      if (!rawName) {
+        if (st) { st.style.color = "#f87171"; st.textContent = "Please enter a club name."; }
+        return;
+      }
+
+      const addScore = parseScore(scoreInput?.value || 0);
+      const parsedRank = Number(rankInput?.value);
+      const key = rawName.toLowerCase();
+      const existing = clubStandings.find(c => c.club_name.toLowerCase() === key);
+
+      if (existing) {
+        existing.total_score = parseScore(existing.total_score) + addScore;
+        if (Number.isFinite(parsedRank) && parsedRank > 0) existing.rank = parsedRank;
+        if (st) {
+          st.style.color = "var(--green)";
+          st.textContent = `Added ${addScore.toLocaleString()} to ${existing.club_name} (New Total: ${existing.total_score.toLocaleString()}).`;
+        }
+      } else {
+        const nextRank = Number.isFinite(parsedRank) && parsedRank > 0
+          ? parsedRank
+          : (clubStandings.length + 1);
+        clubStandings.push({
+          rank: nextRank,
+          club_name: rawName,
+          total_score: addScore,
+          _id: clubStandings.length
+        });
+        if (st) {
+          st.style.color = "var(--green)";
+          st.textContent = `Added new club "${rawName}" with score ${addScore.toLocaleString()}.`;
+        }
+      }
+
+      if (nameInput) nameInput.value = "";
+      if (rankInput) rankInput.value = "";
+      if (scoreInput) scoreInput.value = "";
+      renderClubStandings();
+      renderAll();
+    }
+
+    function addScoreToClub(idx) {
+      const target = clubStandings.find(c => c._id === idx);
+      if (!target) return;
+      const inputEl = document.getElementById(`club-add-input-${idx}`);
+      const delta = parseScore(inputEl?.value || 0);
+      if (!delta) return;
+      target.total_score = parseScore(target.total_score) + delta;
+      if (inputEl) inputEl.value = "";
+      renderClubStandings();
+      renderAll();
+    }
+
+    function renderClubStandings() {
+      const tbody = document.getElementById("club-standings-tbody");
+      if (!tbody) return;
+      const sortedClubs = [...clubStandings].sort((a, b) => {
+        const rA = Number(a.rank) || 9999;
+        const rB = Number(b.rank) || 9999;
+        if (rA !== rB) return rA - rB;
+        return parseScore(b.total_score) - parseScore(a.total_score);
+      });
+
+      tbody.innerHTML = sortedClubs.map(c => {
+        const rNum = Number(c.rank) || 0;
+        const badgeClass = rNum === 1 ? "podium-1" : (rNum === 2 || rNum === 3 ? "podium-2" : "");
+        const isRelax = c.club_name.toUpperCase().includes("RELAX TOP 3 CLUB");
+        return `
+          <tr class="${isRelax ? "selected-row" : ""}">
+            <td class="num"><span class="rank-badge ${badgeClass}">#${escapeHtml(c.rank)}</span></td>
+            <td><strong>${escapeHtml(c.club_name)}</strong></td>
+            <td class="num"><strong>${parseScore(c.total_score).toLocaleString()}</strong></td>
+            <td class="num" onclick="event.stopPropagation();" style="white-space: nowrap;">
+              <input id="club-add-input-${c._id}" type="number" min="0" placeholder="+ score" style="width: 105px; padding: 4px 8px; font-size: 12px; margin-right: 4px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 6px;" />
+              <button type="button" class="top-btn" onclick="addScoreToClub(${c._id})">+ Add</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     let selectedId = eventsData.length ? eventsData[0]._id : null;
 
     function formatCompact(n) {
@@ -651,6 +1068,29 @@
     }
 
     function renderAll() {
+
+      const totalEv = eventsData.length;
+      const pillEl = document.getElementById("event-pill-count");
+      if (pillEl) pillEl.textContent = `${totalEv} EVENTS`;
+      const rangeSubEl = document.getElementById("event-range-sub");
+      if (rangeSubEl && totalEv) {
+        const dates = eventsData.map(e => String(e.date || "")).filter(Boolean).sort();
+        const spanText = dates.length > 1 ? ` (${dates[0]} to ${dates[dates.length - 1]})` : "";
+        rangeSubEl.textContent = `${totalEv} logged events${spanText} • Rankings, club standings & score trend`;
+      }
+      const c1 = eventsData.filter(e => Number(e.rank) === 1).length;
+      const c2 = eventsData.filter(e => Number(e.rank) === 2).length;
+      const c3 = eventsData.filter(e => Number(e.rank) === 3).length;
+      const cOther = eventsData.filter(e => ![1, 2, 3].includes(Number(e.rank))).length;
+      const rf = document.getElementById("rank-filter");
+      if (rf && rf.options.length >= 5) {
+        rf.options[0].text = `All Ranks (${totalEv})`;
+        rf.options[1].text = `Rank 1 (${c1})`;
+        rf.options[2].text = `Rank 2 (${c2})`;
+        rf.options[3].text = `Rank 3 (${c3})`;
+        rf.options[4].text = `Outside Top 3 (${cOther})`;
+      }
+      renderClubStandings();
       renderKpis();
       const items = getFilteredAndSorted();
       document.getElementById("event-count").textContent =
@@ -712,6 +1152,12 @@
     }
 
     function resetDefaultEvents() {
+      clubStandings = DEFAULT_CLUB_STANDINGS.map((c, i) => ({
+        rank: Number(c.rank) || (i + 1),
+        club_name: String(c.club_name || "").trim(),
+        total_score: parseScore(c.total_score),
+        _id: i
+      }));
       setEventsArray(DEFAULT_EVENTS);
     }
 
