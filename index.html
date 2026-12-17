@@ -2647,6 +2647,14 @@
 
       const slug = slugifyPlayer(playerName);
       const normalizedName = playerName.trim().toUpperCase();
+    function scrollToPlayerScores(playerName) {
+      if (!playerName) return;
+      if (currentTab !== "prev_round") {
+        switchTab("prev_round");
+      }
+
+      const slug = slugifyPlayer(playerName);
+      const normalizedName = playerName.trim().toUpperCase();
 
       const runScroll = () => {
         const bodyEl = document.getElementById("section-display-body");
@@ -2655,7 +2663,6 @@
         const headings = bodyEl ? Array.from(bodyEl.querySelectorAll("h1, h2, h3, h4, [id]")) : [];
         const target =
           (slug ? document.getElementById(`player-scores-${slug}`) : null) ||
-                 (slug ? document.getElementById(`player-scores-${slug}`) : null) ||
           document.getElementById(`player-scores-${playerName}`) ||
           headings.find(el => el.textContent && el.textContent.trim().toUpperCase() === normalizedName) ||
           document.getElementById("view-text-section");
@@ -2670,6 +2677,7 @@
         setTimeout(runScroll, 60);
       });
     }
+
 
     document.addEventListener("click", (event) => {
       const topBtn = event.target.closest("[data-scroll-top]");
