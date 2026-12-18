@@ -440,7 +440,7 @@
         <textarea id="section-textarea" placeholder="Type or paste updates here (each line will be preserved)..."></textarea>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button onclick="saveSection()">Save Update</button>
-          <button type="button" class="secondary" onclick="loadLatestSectionTemplate()">Load Latest R70–R84</button>
+          <button type="button" class="secondary" onclick="loadLatestSectionTemplate()">Load Latest R72–R86</button>
           <button class="secondary" onclick="toggleAdminPanel()">Close</button>
         </div>
         <p id="section-msg" style="margin-top: 8px; font-size: 13px;"></p>
@@ -526,7 +526,7 @@
 
         <!-- Important Messages Admin-Only Composer -->
         <div id="important-composer" class="important-composer hidden">
-          <input id="important-title-input" type="text" placeholder="Optional Title (e.g. Round 84 Reminder)" />
+          <input id="important-title-input" type="text" placeholder="Optional Title (e.g. Round 86 Reminder)" />
           <textarea id="important-message-input" placeholder="Write an important announcement for all members..."></textarea>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" onclick="postImportantMessage()">Publish Message</button>
@@ -732,7 +732,7 @@
       if (currentTab === "prev_round") {
         document.getElementById("section-textarea").value = buildRound84Html().trim();
         document.getElementById("section-msg").style.color = "#4ade80";
-        document.getElementById("section-msg").textContent = "Loaded Rounds 70–84 template. Click Save Update to publish.";
+        document.getElementById("section-msg").textContent = "Loaded Rounds 72–86 template. Click Save Update to publish.";
       } else if (currentTab === "tower_events") {
         document.getElementById("section-textarea").value = buildTowerEventsHtml().trim();
       }
@@ -1279,104 +1279,6 @@
       const cleaned = String(val ?? "").replace(/,/g, "").trim();
       const num = Number(cleaned);
       return Number.isFinite(num) ? num : 0;
-    }
-
-    const DEFAULT_RIVALS_DATA = [
-      {
-        "club_name": "5MOKE",
-        "played_against": 1,
-        "total_average": 2283009376
-      },
-      {
-        "club_name": "DISBANDED CLUB",
-        "played_against": 1,
-        "total_average": 1089320164
-      },
-      {
-        "club_name": "SEATTLEMARINERS",
-        "played_against": 1,
-        "total_average": 504092883
-      },
-      {
-        "club_name": "JAMBOYS",
-        "played_against": 1,
-        "total_average": 196650502
-      },
-      {
-        "club_name": "DAILY DOGZ",
-        "played_against": 1,
-        "total_average": 130573151
-      },
-      {
-        "club_name": "DEEBALLERS",
-        "played_against": 1,
-        "total_average": 71001990
-      },
-      {
-        "club_name": "RED SOX B",
-        "played_against": 1,
-        "total_average": 61122370
-      },
-      {
-        "club_name": "IRON SHARPENS IRON",
-        "played_against": 1,
-        "total_average": 45750161
-      },
-      {
-        "club_name": "DIRT LEGENDS",
-        "played_against": 1,
-        "total_average": 40504350
-      }
-    ];
-
-    function renderRivalsTable(rows) {
-      if (!rows.length) {
-        return `<p style="color: var(--muted);">No rival clubs listed yet.</p>`;
-      }
-
-      const sortedRows = [...rows].sort((a, b) => {
-        const avgA = parseNumericValue(a?.total_average ?? a?.total_averages ?? a?.average ?? 0);
-        const avgB = parseNumericValue(b?.total_average ?? b?.total_averages ?? b?.average ?? 0);
-        if (avgB !== avgA) return avgB - avgA;
-        const playedA = parseNumericValue(a?.played_against ?? a?.played ?? 0);
-        const playedB = parseNumericValue(b?.played_against ?? b?.played ?? 0);
-        return playedB - playedA;
-      });
-
-      const bodyHtml = sortedRows
-        .map((item, idx) => {
-          const clubName = item?.club_name ?? item?.club ?? item?.name ?? "";
-          const playedAgainst = item?.played_against ?? item?.played ?? "";
-          const rawAvg = item?.total_average ?? item?.total_averages ?? item?.average ?? "";
-          const avgNum = Number(String(rawAvg).replace(/,/g, ""));
-          const formattedAvg = rawAvg !== "" && Number.isFinite(avgNum)
-            ? avgNum.toLocaleString()
-            : escapeHtml(rawAvg);
-
-          return `
-            <tr>
-              <td class="num">${idx + 1}</td>
-              <td>${escapeHtml(clubName)}</td>
-              <td class="num">${escapeHtml(playedAgainst)}</td>
-              <td class="num">${formattedAvg}</td>
-            </tr>
-          `;
-        })
-        .join("");
-
-      return `
-        <table>
-          <thead>
-            <tr>
-              <th class="num">#</th>
-              <th>Club Name</th>
-              <th class="num">Played Against</th>
-              <th class="num">Total Averages</th>
-            </tr>
-          </thead>
-          <tbody>${bodyHtml}</tbody>
-        </table>
-      `;
     }
 
     const LAST_15_ROUNDS = [72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86];
@@ -1939,7 +1841,7 @@
 
     async function syncRound84ToLeaderboard() {
       if (!isAdmin) return;
-      if (!confirm("Sync Round 84 scores to the Members leaderboard (adds new Round 84 players and removes players not in Round 84)?")) return;
+      if (!confirm("Sync Round 84 roster to the Members leaderboard (removes players not in Round 84 and upserts missing ones without double-adding points)?")) return;
 
       const msgEl = document.getElementById("admin-msg");
       const r84NamesLower = new Set(Object.keys(ROUND_84_SCORES).map(n => n.toLowerCase()));
@@ -1962,7 +1864,7 @@
         const key = player.toLowerCase();
         const existing = existingByLower.get(key);
         if (existing) {
-          const updatedPoints = (Number(existing.points) || 0) + Number(r84Score || 0);
+          const updatedPoints = getPlayerTotalPoints(existing) || (Number(existing.points) || 0);
           const { error } = await db.from(MEMBERS_TABLE).update({ points: updatedPoints }).eq("id", existing.id);
           if (error) {
             if (msgEl) { msgEl.style.color = "#f87171"; msgEl.textContent = error.message; }
@@ -2022,10 +1924,6 @@
 
       const parsedArray = tryParseJsonArray(rawContent);
       if (parsedArray) {
-        if (tabKey === "our_rivals") {
-          return renderRivalsTable(parsedArray);
-        }
-
         const looksLikeRankings = parsedArray.some(
           row => row && typeof row === "object" && ("date" in row || "rank" in row || "total_score" in row)
         );
@@ -2593,22 +2491,6 @@
       const frame = iframeEl || document.getElementById("prev-event-iframe");
       if (!frame) return;
       try {
-        const doc = frame.contentDocument || frame.contentWindow?.document;
-        if (!doc) return;
-
-        if (!isAdmin) {
-          const targets = doc.querySelectorAll(
-            '#updateJsonBtn, #adminJsonEditor, [data-admin-only="true"]'
-          );
-          targets.forEach(el => el.remove());
-
-          doc.querySelectorAll("button").forEach(btn => {
-            const txt = (btn.textContent || "").trim().toLowerCase();
-            if (txt === "update json" || txt === "apply json" || txt.startsWith("reset all")) {
-              btn.remove();
-            }
-          });
-        }
         frame.contentWindow?.postMessage({ type: "setAdminRole", isAdmin: Boolean(isAdmin) }, "*");
       } catch (_err) {
         // Ignore cross-origin frame access errors if hosted separately
@@ -2616,27 +2498,31 @@
     }
 
     async function checkSession() {
-      const { data: { session } } = await db.auth.getSession();
-      const loggedIn = Boolean(session);
-      currentUser = session?.user || null;
-      isAdmin = loggedIn && String(session.user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      if (sessionCheckInFlight) return sessionCheckInFlight;
+      sessionCheckInFlight = (async () => {
+        try {
+          const { data: { session } } = await db.auth.getSession();
+          const loggedIn = syncAuthUiState(session);
 
-      document.getElementById("login-view").classList.toggle("hidden", loggedIn);
-      document.getElementById("board-view").classList.toggle("hidden", !loggedIn);
-      const showTopEditBtn = isAdmin && currentTab !== "prev_event";
-      document.getElementById("toggle-admin-btn").classList.toggle("hidden", !showTopEditBtn);
-
-      if (loggedIn) {
-        await Promise.all([
-          loadLeaderboard(),
-          loadSections(),
-          loadInjuryMessages(),
-          loadBoardMessages(),
-          loadImportantMessages()
-        ]);
-        renderActiveTab();
-        syncPrevEventIframePermissions();
-      }
+          if (loggedIn) {
+            lastLoadedUserId = session.user.id || session.user.email || "";
+            await Promise.all([
+              loadLeaderboard(),
+              loadSections(),
+              loadInjuryMessages(),
+              loadBoardMessages(),
+              loadImportantMessages()
+            ]);
+            renderActiveTab();
+            syncPrevEventIframePermissions();
+          } else {
+            lastLoadedUserId = null;
+          }
+        } finally {
+          sessionCheckInFlight = null;
+        }
+      })();
+      return sessionCheckInFlight;
     }
 
     function scrollToPlayerScores(playerName) {
@@ -2691,17 +2577,30 @@
       scrollToPlayerScores(playerName);
     });
 
+    let sessionCheckInFlight = null;
+    let lastLoadedUserId = null;
+
+    function syncAuthUiState(session) {
+      const loggedIn = Boolean(session);
+      currentUser = session?.user || null;
+      isAdmin = loggedIn && String(session.user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      document.getElementById("login-view").classList.toggle("hidden", loggedIn);
+      document.getElementById("board-view").classList.toggle("hidden", !loggedIn);
+      const showTopEditBtn = isAdmin && currentTab !== "prev_event";
+      document.getElementById("toggle-admin-btn").classList.toggle("hidden", !showTopEditBtn);
+      return loggedIn;
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       checkSession();
-      db.auth.onAuthStateChange((_event, session) => {
-        const loggedIn = Boolean(session);
-        currentUser = session?.user || null;
-        isAdmin = loggedIn && String(session.user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
-        document.getElementById("login-view").classList.toggle("hidden", loggedIn);
-        document.getElementById("board-view").classList.toggle("hidden", !loggedIn);
-        const showTopEditBtn = isAdmin && currentTab !== "prev_event";
-        document.getElementById("toggle-admin-btn").classList.toggle("hidden", !showTopEditBtn);
-        if (loggedIn) {
+      db.auth.onAuthStateChange((event, session) => {
+        const loggedIn = syncAuthUiState(session);
+        if (!loggedIn) {
+          lastLoadedUserId = null;
+          return;
+        }
+        const nextUserId = session.user.id || session.user.email || "";
+        if (event === "SIGNED_IN" && nextUserId !== lastLoadedUserId) {
           checkSession();
         }
       });
