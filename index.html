@@ -264,6 +264,23 @@
       padding: 5px 10px;
       font-size: 11px;
     }
+
+    .floating-top-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      background: var(--gold);
+      color: #1b1404;
+      border: 1px solid rgba(245, 185, 66, 0.6);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .floating-top-btn:hover { filter: brightness(1.06); }
+
     .hidden { display: none; }
 
     /* Members Search, Filter & Sort Controls */
@@ -558,6 +575,8 @@
       </div>
     </div>
   </div>
+
+<button id="floating-back-to-top" type="button" class="floating-top-btn" onclick="scrollPageTop()" aria-label="Back to top">↑ Top</button>
 
   <script>
     const SUPABASE_URL = "https://sxdevezjnusznpnorgjj.supabase.co";
@@ -2485,6 +2504,18 @@
       (data || []).forEach(row => {
         sectionsData[row.key] = row;
       });
+    }
+
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "scrollDashboardTop") {
+        scrollPageTop();
+      }
+    });
+    function scrollPageTop() {
+      const topEl = document.getElementById("page-top");
+      if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      else window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function syncPrevEventIframePermissions(iframeEl) {
