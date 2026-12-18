@@ -269,50 +269,21 @@
     color: #1b1404;
     border-color: var(--gold);
   }
-
-  .back-to-top-wrap {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 16px;
-  }
   .hidden { display: none; }
 
-  .sticky-top-bar {
-    position: sticky;
-    top: 8px;
-    z-index: 40;
-    display: flex;
-    justify-content: flex-end;
-    pointer-events: none;
-    margin-bottom: -42px;
-  }
-  .sticky-top-btn {
-    pointer-events: auto;
-    background: var(--gold);
-    color: #1b1404;
-    border: 1px solid rgba(245, 185, 66, 0.7);
-    border-radius: 999px;
-    padding: 8px 13px;
-    font-size: 12px;
-    font-weight: 800;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    cursor: pointer;
-  }
-  .sticky-top-btn:hover { filter: brightness(1.06); }
 
 </style>
 </head>
 <body>
 <div class="container" id="rivals-top">
-  <div class="sticky-top-bar"><button type="button" class="sticky-top-btn" onclick="scrollToRivalsTop()">↑ Top</button></div>
-  <div class="hero-banner">
+    <div class="hero-banner">
     <div>
       <h1 class="hero-title">Relax Top 3 Club — Rivals Dashboard</h1>
       <div class="hero-sub">60 logged matchups · Click any rival club name to view scores per round</div>
     </div>
     <div class="hero-pills">
       <span class="pill-gold">60 MATCHUPS</span>
-      <button id="backToTopHeaderBtn" type="button" class="action-btn" onclick="scrollToRivalsTop()">↑ Back to Top</button>
+      
     </div>
   </div>
 
@@ -411,9 +382,7 @@
 
   <div id="cards"></div>
 
-  <div class="back-to-top-wrap">
-    <button type="button" class="action-btn primary" onclick="scrollToRivalsTop()">↑ Back to Top</button>
-  </div>
+
 </div>
 
 <script>
