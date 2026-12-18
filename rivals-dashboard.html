@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Rivals Club Scores — Consolidated Dashboard (61 Club Shots)</title>
+<title>Rivals Club Scores</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -88,20 +88,77 @@
   th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   tr.user-club { background: rgba(34, 197, 94, 0.13); font-weight: 600; color: #86efac; }
+  .sort-btn {
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+  .sort-btn:hover { color: var(--text); }
+  .rank-pill {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(245, 185, 66, 0.16);
+    color: #f5b942;
+    border: 1px solid rgba(245, 185, 66, 0.4);
+  }
+  .matchup-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: rgba(245, 185, 66, 0.14);
+    color: #f5b942;
+    border: 1px solid rgba(245, 185, 66, 0.35);
+  }
+  .cum-val { color: #f5b942; font-weight: 700; }
+
   .note { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>Rivals Club Scores — Consolidated Dashboard</h1>
-  <p class="subtitle">All 61 club ranking screenshots (excluding 2 Pitching Ace individual leaderboards; 63 total uploads). Graphs omitted.</p>
+  <h1>Rivals Club Scores</h1>
 
   <div class="kpi-grid">
-    <div class="kpi"><div class="label">Club Screenshots</div><div class="value">60</div></div>
     <div class="kpi"><div class="label">Club Wins (#1)</div><div class="value">14</div></div>
     <div class="kpi"><div class="label">Top-3 Finishes</div><div class="value">53</div></div>
     <div class="kpi"><div class="label">Avg Club Score</div><div class="value">1.17B</div></div>
     <div class="kpi"><div class="label">Peak Club Score</div><div class="value">3.08B</div></div>
+  </div>
+
+  <div class="shot-card" id="rivalsStandingsCard" style="margin-bottom: 18px;">
+    <div class="shot-header">
+      <div>
+        <strong>Rivals Standings</strong>
+        <div style="color: var(--muted); font-size: 0.82rem; margin-top: 2px;">Click column headers to toggle ascending or descending order</div>
+      </div>
+      <button id="resetRivalsSortBtn" type="button" style="background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; cursor: pointer; font-weight: 600;">Reset View</button>
+    </div>
+    <div style="overflow-x: auto;">
+      <table id="rivalsTable">
+        <thead>
+          <tr>
+            <th style="width: 56px;">#</th>
+            <th><button type="button" class="sort-btn" data-sort="club">CLUB NAME ↕</button></th>
+            <th class="num"><button type="button" class="sort-btn" data-sort="matchups">MATCHUPS ↕</button></th>
+            <th class="num"><button type="button" class="sort-btn" data-sort="avg">AVERAGE SCORE ↕</button></th>
+            <th class="num"><button type="button" class="sort-btn" data-sort="cum">CUMULATIVE POINTS ↕</button></th>
+          </tr>
+        </thead>
+        <tbody id="rivalsBody"></tbody>
+      </table>
+    </div>
   </div>
 
   <div class="controls">
@@ -155,7 +212,7 @@ function render() {
     card.className = "shot-card";
     card.innerHTML = `
       <div class="shot-header">
-        <div><strong>#${shot.entry_num} · ${shot.screenshot}</strong><span class="badge">${shot.event_type}</span></div>
+        <div><strong>#${shot.entry_num}</strong><span class="badge">${shot.event_type}</span></div>
         <div style="color:#94a3b8;font-size:0.88rem;">${summary}</div>
       </div>
       <table>
@@ -179,6 +236,71 @@ document.getElementById("searchInput").addEventListener("input", render);
 document.getElementById("eventFilter").addEventListener("change", render);
 document.getElementById("rankFilter").addEventListener("change", render);
 render();
+
+const rivalsBodyEl = document.getElementById("rivalsBody");
+const rivalsMap = new Map();
+shots.forEach(shot => {
+  (shot.standings || []).forEach(s => {
+    if (s.is_user_club) return;
+    const key = s.club;
+    const cur = rivalsMap.get(key) || { club: key, matchups: 0, cum: 0 };
+    cur.matchups += 1;
+    cur.cum += Number(s.score) || 0;
+    rivalsMap.set(key, cur);
+  });
+});
+const rivalsList = Array.from(rivalsMap.values()).map(r => ({
+  ...r,
+  avg: r.matchups ? Math.round(r.cum / r.matchups) : 0
+}));
+let rivalsSort = { key: "cum", dir: "desc" };
+
+function renderRivals() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const filtered = rivalsList.filter(r => !q || r.club.toLowerCase().includes(q));
+  const sorted = [...filtered].sort((a, b) => {
+    let cmp = 0;
+    if (rivalsSort.key === "club") cmp = a.club.localeCompare(b.club);
+    else if (rivalsSort.key === "matchups") cmp = a.matchups - b.matchups;
+    else if (rivalsSort.key === "avg") cmp = a.avg - b.avg;
+    else cmp = a.cum - b.cum;
+    return rivalsSort.dir === "asc" ? cmp : -cmp;
+  });
+
+  rivalsBodyEl.innerHTML = sorted.map((r, i) => {
+    const rankCell = i < 3 ? `<span class="rank-pill">${i + 1}</span>` : `${i + 1}`;
+    const matchupsCell = r.matchups >= 3 ? `<span class="matchup-pill">${r.matchups}</span>` : `${r.matchups}`;
+    return `
+      <tr>
+        <td>${rankCell}</td>
+        <td><strong>${r.club}</strong></td>
+        <td class="num">${matchupsCell}</td>
+        <td class="num">${fmt(r.avg)}</td>
+        <td class="num cum-val">${fmt(r.cum)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+document.querySelectorAll("#rivalsTable .sort-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.sort;
+    if (rivalsSort.key === key) {
+      rivalsSort.dir = rivalsSort.dir === "desc" ? "asc" : "desc";
+    } else {
+      rivalsSort = { key, dir: key === "club" ? "asc" : "desc" };
+    }
+    renderRivals();
+  });
+});
+
+document.getElementById("resetRivalsSortBtn").addEventListener("click", () => {
+  rivalsSort = { key: "cum", dir: "desc" };
+  renderRivals();
+});
+
+document.getElementById("searchInput").addEventListener("input", renderRivals);
+renderRivals();
 </script>
 </body>
 </html>
