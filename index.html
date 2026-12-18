@@ -2510,6 +2510,7 @@
     window.addEventListener("message", (event) => {
       if (event.data && event.data.type === "scrollDashboardTop") {
         scrollPageTop();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     });
     function scrollPageTop() {
