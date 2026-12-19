@@ -1743,61 +1743,69 @@
     }
 
     const TOWER_EVENTS_SCORES = {
-      "WJ6262": 34411900,
-      "CHICAG055": 26433400,
-      "PHILLY 70": 8162264,
-      "XMOH74X": 7593070,
-      "BRADB19": 5514140,
-      "SATURATEDDROUGHT3": 1442770,
-      "EXPOS1994": 1316410,
-      "VLADDYPLAKATA": 1250450,
-      "TEAMMISSOURI": 1200420,
-      "THE REAL 606": 978080,
-      "LOCALBOY808": 907200,
-      "MADPLANTER15": 907200,
-      "SLAYER197200": 866700,
-      "GRAYBEARD": 789750,
-      "JESTER70": 786996,
-      "CHUMBLERCAT9": 749250,
-      "DARTHMILO": 745200,
-      "DODGERSQUILLAMI": 708750,
-      "MAKINBETTS26": 688510,
-      "SKEV01": 669870,
-      "HARTY": 668250,
-      "MISSDODGEBALL927": 668250,
-      "UMFAN1909": 668250,
-      "TWRIGHT": 648000,
-      "STEELCITYCRUSH": 640580,
-      "DONTWORRYBEHAPPY": 637880,
-      "CASSINO-D": 635850,
-      "BIGPAPAPUMP76": 627750,
-      "ANGRYMANTIS": 623700,
-      "DUTCH": 405000,
-      "QUAN422": 384750,
-      "FUNGOBOMBZ": 267300,
-      "CRAINE88 88": 263250,
-      "RAZNCANE 70": 243000,
-      "SHAWN1974": 221400,
-      "YANKEES73": 209250,
-      "RICKEYGONE24": 190350,
-      "HARWOODOOO": 133650,
-      "FLACOTRXPZ": 128250,
-      "FVDES": 101250,
-      "JEFF496497": 101250,
-      "LAPEΡADA": 101250,
-      "PROJECTPAT": 60750,
-      "SWEETDJ23": 28350,
-      "JONOCOP53": 10800,
-      "ALTERNATIWAX6181": 4050,
-      "F1REMAN1717": 810,
-      "DARTHVADERXP9": 0
+      "WJ6262": [34411900, 34330900],
+      "CHICAG055": [26433400, 35221900],
+      "REMISCOTT": [0, 57488800],
+      "BRADB19": [5514140, 42268900],
+      "QUAN422": [384750, 18211900],
+      "PHILLY 70": [8162264, 316580],
+      "XMOH74X": [7593070, 749250],
+      "LOCALBOY808": [907200, 3246390],
+      "MADPLANTER15": [907200, 3205890],
+      "SATURATEDDROUGHT3": [1442770, 2089750],
+      "EXPOS1994": [1316410, 2130250],
+      "VLADDYPLAKATA": [1250450, 1364350],
+      "TEAMMISSOURI": [1200420, 1119420],
+      "THE REAL 606": [978080, 757350],
+      "SLAYER197200": [866700, 826200],
+      "MISSDODGEBALL927": [668250, 949320],
+      "DODGERSQUILLAMI": [708750, 866700],
+      "JESTER70": [786996, 763020],
+      "DONTWORRYBEHAPPY": [637880, 904500],
+      "CHUMBLERCAT9": [749250, 708750],
+      "DARTHMILO": [745200, 668250],
+      "SKEV01": [669870, 676350],
+      "CASSINO-D": [635850, 708750],
+      "UMFAN1909": [668250, 669060],
+      "TWRIGHT": [648000, 631800],
+      "BIGPAPAPUMP76": [627750, 627750],
+      "ANGRYMANTIS": [623700, 583200],
+      "DUTCH": [405000, 785700],
+      "STEELCITYCRUSH": [640580, 384750],
+      "GRAYBEARD": [789750, 190350],
+      "MAKINBETTS26": [688510, 251370],
+      "HARWOODOOO": [133650, 795420],
+      "FVDES": [101250, 749250],
+      "HARTY": [668250, 182250],
+      "RAZNCANE 70": [243000, 583200],
+      "LAPEΡADA": [101250, 587250],
+      "CRAINE88 88": [263250, 263250],
+      "SHAWN1974": [221400, 221400],
+      "SPARTENLA5ER": [0, 384750],
+      "RICKEYGONE24": [190350, 182250],
+      "RELAXITSGEORGEF10YD": [0, 346280],
+      "FUNGOBOMBZ": [267300, 60750],
+      "FLACOTRXPZ": [128250, 195750],
+      "JONOCOP53": [10800, 249750],
+      "JEFF496497": [101250, 101250],
+      "SWEETDJ23": [28350, 83025],
+      "PROJECTPAT": [60750, 13500],
+      "PAPAPIEROGI": [0, 56930],
+      "F1REMAN1717": [810, 12960],
+      "DARTHVADERXP9": [0, 0]
     };
 
     function buildTowerEventsHtml() {
-      const sorted = Object.entries(TOWER_EVENTS_SCORES).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-      const roundsCount = 1;
-      const summaryRows = sorted.map(([player, score], idx) => {
-        const total = Number(score) || 0;
+      const roundsCount = 2;
+      const getScores = (val) => Array.isArray(val) ? [Number(val[0]) || 0, Number(val[1]) || 0] : [Number(val) || 0, 0];
+      const sorted = Object.entries(TOWER_EVENTS_SCORES)
+        .map(([player, val]) => {
+          const [r1, r2] = getScores(val);
+          return [player, r1, r2, r1 + r2];
+        })
+        .sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0]));
+
+      const summaryRows = sorted.map(([player, r1, r2, total], idx) => {
         const avg = (total / roundsCount).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
         return `
           <tr>
@@ -1809,9 +1817,8 @@
         `;
       }).join("");
 
-      const breakdownBlocks = sorted.map(([player, score], idx) => {
+      const breakdownBlocks = sorted.map(([player, r1, r2, total], idx) => {
         const slug = slugifyPlayer(player);
-        const total = Number(score) || 0;
         return `
           <div id="tower-player-scores-${slug}" class="player-round-block">
             <div class="player-round-header">
@@ -1822,17 +1829,21 @@
               <thead>
                 <tr>
                   <th>Round</th>
-                  <th>Score</th>
+                  <th class="num">Score</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>Round 1</td>
-                  <td>${total.toLocaleString()}</td>
+                  <td class="num">${r1.toLocaleString()}</td>
                 </tr>
                 <tr>
-                  <td><strong>Total (1 Round)</strong></td>
-                  <td><strong>${total.toLocaleString()}</strong></td>
+                  <td>Round 2</td>
+                  <td class="num">${r2.toLocaleString()}</td>
+                </tr>
+                <tr>
+                  <td><strong>Total (2 Rounds)</strong></td>
+                  <td class="num"><strong>${total.toLocaleString()}</strong></td>
                 </tr>
               </tbody>
             </table>
@@ -1841,14 +1852,14 @@
       }).join("");
 
       return `
-        <h2>Tower Event Scores — Round 1 — Click a Player Name for Breakdown</h2>
-        <p>Summary of scores across Round 1 (1 round). <strong>Click any player's name</strong> below to jump directly to their round-by-round breakdown.</p>
+        <h2>Tower Event Scores — Rounds 1–2 — Click a Player Name for Breakdown</h2>
+        <p>Summary of scores across Rounds 1–2 (2 rounds). <strong>Click any player's name</strong> below to jump directly to their round-by-round breakdown.</p>
         <table>
           <thead>
             <tr>
               <th class="num">Rank</th>
               <th>Player (Click Name for Breakdown)</th>
-              <th class="num">Tower Event Total (R1)</th>
+              <th class="num">Tower Event Total (R1–R2)</th>
               <th class="num">Avg / Round</th>
             </tr>
           </thead>
@@ -1963,7 +1974,11 @@
         const targetId = `tower-player-scores-${slug}`;
 
         if (!document.getElementById(targetId)) {
-          const scoreVal = Number(TOWER_EVENTS_SCORES[playerName] ?? 0);
+          const rawTowerVal = TOWER_EVENTS_SCORES[playerName];
+          const [r1Val, r2Val] = Array.isArray(rawTowerVal)
+            ? [Number(rawTowerVal[0]) || 0, Number(rawTowerVal[1]) || 0]
+            : [Number(rawTowerVal) || 0, 0];
+          const totalVal = r1Val + r2Val;
           const fallbackBlock = document.createElement("div");
           fallbackBlock.id = targetId;
           fallbackBlock.className = "player-round-block";
@@ -1976,13 +1991,21 @@
               <thead>
                 <tr>
                   <th>Round</th>
-                  <th>Score</th>
+                  <th class="num">Score</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>Round 1</td>
-                  <td>${scoreVal.toLocaleString()}</td>
+                  <td class="num">${r1Val.toLocaleString()}</td>
+                </tr>
+                <tr>
+                  <td>Round 2</td>
+                  <td class="num">${r2Val.toLocaleString()}</td>
+                </tr>
+                <tr>
+                  <td><strong>Total (2 Rounds)</strong></td>
+                  <td class="num"><strong>${totalVal.toLocaleString()}</strong></td>
                 </tr>
               </tbody>
             </table>
