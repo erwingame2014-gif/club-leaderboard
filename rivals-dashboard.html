@@ -329,7 +329,6 @@
           <tr>
             <th style="width: 84px;">Round</th>
             <th>Event Type</th>
-            <th>Screenshot</th>
             <th class="num">Rank</th>
             <th class="num">Score</th>
           </tr>
@@ -462,12 +461,11 @@ function openRivalBreakdown(clubName) {
         <tr>
           <td><strong>Round ${r.round}</strong></td>
           <td><span class="badge" style="margin-left:0;">${escapeHtml(r.eventType)}</span></td>
-          <td style="color: var(--muted);">${escapeHtml(r.screenshot)}</td>
           <td class="num">#${r.rank}</td>
           <td class="num cum-val">${fmt(r.score)}</td>
         </tr>
       `).join("")
-    : `<tr><td colspan="5" style="color: var(--muted);">No round scores found for this club.</td></tr>`;
+    : `<tr><td colspan="4" style="color: var(--muted);">No round scores found for this club.</td></tr>`;
 
   card.classList.remove("hidden");
   card.scrollIntoView({ behavior: "smooth", block: "start" });
