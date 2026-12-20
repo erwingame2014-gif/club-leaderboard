@@ -24,6 +24,8 @@
       --accent: #38bdf8;
       --danger: #ef4444;
       --badge-bg: #1e2d44;
+      --up: #4ade80;
+      --down: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     html { scroll-behavior: smooth; }
@@ -108,6 +110,21 @@
     }
     .tag-role { color: var(--gold); }
     .tag-avg { color: var(--accent); }
+    .tag-trend-up {
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--up);
+      border: 1px solid rgba(74, 222, 128, 0.28);
+    }
+    .tag-trend-down {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--down);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+    }
+    .tag-trend-flat {
+      background: rgba(147, 164, 188, 0.14);
+      color: var(--muted);
+      border: 1px solid rgba(147, 164, 188, 0.25);
+    }
     .right { text-align: right; }
     .points { font-weight: 800; font-size: 16px; color: var(--gold); }
     .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
@@ -231,6 +248,9 @@
     }
     .section-body th { text-align: left; color: var(--gold); }
     .section-body td.num, .section-body th.num { text-align: right; }
+    .trend-up { color: var(--up); font-weight: 700; }
+    .trend-down { color: var(--down); font-weight: 700; }
+    .trend-flat { color: var(--muted); font-weight: 700; }
     .player-link {
       background: none;
       border: none;
@@ -1545,17 +1565,44 @@
       }
     ];
 
+    const ROUND_TREND_BY_PLAYER = new Map(
+      LAST_15_ROUND_DATA.map(entry => {
+        const key = String(entry.player || "").trim().toLowerCase();
+        const scores = Array.isArray(entry.scores) ? entry.scores : [];
+        const latest = Number(scores[scores.length - 1] ?? 0);
+        const prior = scores.length >= 2 ? Number(scores[scores.length - 2] ?? 0) : null;
+        if (prior === null || !Number.isFinite(prior) || prior <= 0 || !Number.isFinite(latest)) {
+          return [key, null];
+        }
+        const pct = ((latest - prior) / prior) * 100;
+        const direction = pct > 0.05 ? "up" : pct < -0.05 ? "down" : "flat";
+        const symbol = direction === "up" ? "▲" : direction === "down" ? "▼" : "—";
+        const sign = pct > 0 ? "+" : "";
+        return [key, { pct, direction, symbol, label: `${symbol} ${sign}${pct.toFixed(1)}%` }];
+      })
+    );
+
+    function getRoundOverRoundTrend(username) {
+      const key = String(username || "").trim().toLowerCase();
+      return ROUND_TREND_BY_PLAYER.get(key) || null;
+    }
+
     function buildRound84Html() {
       const roundsCount = LAST_15_ROUNDS.length;
       const summaryRows = LAST_15_ROUND_DATA.map((entry, idx) => {
         const total = (entry.scores || []).reduce((acc, v) => acc + (Number(v) || 0), 0);
         const avg = (total / roundsCount).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const trend = getRoundOverRoundTrend(entry.player);
+        const trendHtml = trend
+          ? `<span class="trend-${trend.direction}" title="Round 86 vs Round 85">${escapeHtml(trend.label)}</span>`
+          : `<span class="trend-flat">—</span>`;
         return `
           <tr>
             <td class="num">${idx + 1}</td>
             <td><button type="button" class="player-link" data-player-score="${escapeHtml(entry.player)}">${escapeHtml(entry.player)}</button></td>
             <td class="num">${total.toLocaleString()}</td>
             <td class="num">${avg}</td>
+            <td class="num">${trendHtml}</td>
           </tr>
         `;
       }).join("");
@@ -1600,7 +1647,7 @@
 
       return `
         <h2>Previous Round Scores — Last 15 Rounds (Rounds 72–86) — Click a Player Name for Round-by-Round Scores</h2>
-        <p>Summary of scores across Rounds 72–86 (15 rounds). <strong>Click any player's name</strong> below to jump directly to their round-by-round breakdown.</p>
+        <p>Summary of scores across Rounds 72–86 (15 rounds), with <strong>vs. R85</strong> trend indicators. <strong>Click any player's name</strong> below to jump directly to their round-by-round breakdown.</p>
         <table>
           <thead>
             <tr>
@@ -1608,6 +1655,7 @@
               <th>Player (Click Name for Breakdown)</th>
               <th class="num">Last 15 Rounds Total (R72–R86)</th>
               <th class="num">Avg / Round</th>
+              <th class="num">vs. R85</th>
             </tr>
           </thead>
           <tbody>${summaryRows}</tbody>
@@ -2382,7 +2430,8 @@
       const enriched = currentPlayers.map((p, idx) => ({
         ...p,
         _overallRank: idx + 1,
-        _avgScore: getPlayerAverage(p.username)
+        _avgScore: getPlayerAverage(p.username),
+        _trend: getRoundOverRoundTrend(p.username)
       }));
 
       const filtered = enriched.filter(p => {
@@ -2432,12 +2481,17 @@
       container.innerHTML = sorted.map((p, idx) => {
         const displayRank = sortBy === "points" ? p._overallRank : idx + 1;
         const avgScore = p._avgScore;
+        const trend = p._trend;
         const badges = (p.badges || "")
           .split(",")
           .map(b => b.trim())
           .filter(Boolean)
           .map(b => `<span class="tag">${escapeHtml(b)}</span>`)
           .join("");
+
+        const trendTag = trend
+          ? `<span class="tag tag-trend-${trend.direction}" title="Round 86 vs Round 85">${escapeHtml(trend.label)}</span>`
+          : "";
 
         const primaryMetric =
           sortBy === "avg"
@@ -2471,6 +2525,7 @@
                 </div>
                 <div class="meta">
                   ${p.roles ? `<span class="tag tag-role">${escapeHtml(p.roles)}</span>` : ""}
+                  ${trendTag}
                   ${p.team_power ? `<span class="tag">⚡ ${formatPoints(p.team_power)}</span>` : ""}
                   ${avgScore !== null ? `<span class="tag tag-avg">Avg: ${formatPoints(avgScore)}</span>` : ""}
                   ${sortBy !== "points" ? `<span class="tag">Pts: ${formatPoints(p.points)}</span>` : ""}
@@ -2681,4 +2736,3 @@
   </script>
 </body>
 </html>
-
