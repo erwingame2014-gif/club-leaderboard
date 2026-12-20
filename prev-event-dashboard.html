@@ -15,6 +15,7 @@
       --gold: #f5b942;
       --accent: #38bdf8;
       --green: #4ade80;
+      --red: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
@@ -184,21 +185,6 @@
       font-size: 12px;
       color: var(--muted);
     }
-    .chart-box {
-      position: relative;
-      width: 100%;
-      height: 290px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 14px;
-    }
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
     .table-wrap {
       max-height: 430px;
       overflow-y: auto;
@@ -223,9 +209,11 @@
       text-align: left;
       font-size: 12px;
       z-index: 1;
+      white-space: nowrap;
     }
     th.num, td.num {
       text-align: right;
+      white-space: nowrap;
     }
     tbody tr {
       cursor: pointer;
@@ -254,6 +242,33 @@
     .rank-badge.podium-3 {
       background: rgba(74, 222, 128, 0.16);
       color: var(--green);
+    }
+    .trend-up { color: var(--green); font-weight: 700; }
+    .trend-down { color: var(--red); font-weight: 700; }
+    .trend-flat { color: var(--muted); font-weight: 700; }
+    .trend-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .trend-pill.up {
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(74, 222, 128, 0.28);
+    }
+    .trend-pill.down {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+    }
+    .trend-pill.flat {
+      background: rgba(147, 164, 188, 0.14);
+      color: var(--muted);
+      border: 1px solid rgba(147, 164, 188, 0.25);
     }
     .detail-card {
       background: var(--bg);
@@ -307,7 +322,7 @@
     <div class="dash-header">
       <div>
         <div class="dash-title">RELAX TOP 3 CLUB — PREVIOUS EVENT DASHBOARD</div>
-        <div class="dash-subtitle"><span id="event-range-sub">56 logged events (2026-08-13 to 2026-12-17) • Rankings &amp; event details</span></div>
+        <div class="dash-subtitle"><span id="event-range-sub">56 logged events (2026-08-13 to 2026-12-17) • Rankings, trends &amp; event details</span></div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="event-pill" id="event-pill-count">56 EVENTS</span>
@@ -340,6 +355,7 @@
           <option value="date_desc" selected>Sort: Newest First</option>
           <option value="score_desc">Sort: Highest Score</option>
           <option value="rank_asc">Sort: Best Rank (1 → N)</option>
+          <option value="trend_desc">Sort: Trend vs. Prev (%)</option>
         </select>
       </div>
       <div class="count-text" id="event-count"></div>
@@ -361,6 +377,7 @@
                 <th>Date</th>
                 <th class="num">Rank</th>
                 <th class="num">Total Score</th>
+                <th class="num">vs. Prev</th>
               </tr>
             </thead>
             <tbody id="event-tbody"></tbody>
@@ -484,7 +501,36 @@
       return Number.isFinite(num) ? num : 0;
     }
 
-    function getFilteredAndSorted() {
+    function computeDelta(currentVal, prevVal) {
+      const cur = Number(currentVal);
+      const prev = Number(prevVal);
+      if (!Number.isFinite(cur) || !Number.isFinite(prev) || prev <= 0) return null;
+      const diff = cur - prev;
+      const pct = (diff / prev) * 100;
+      const direction = pct > 0.05 ? "up" : pct < -0.05 ? "down" : "flat";
+      const symbol = direction === "up" ? "▲" : direction === "down" ? "▼" : "—";
+      const sign = pct > 0 ? "+" : "";
+      return { diff, pct, direction, symbol, label: `${symbol} ${sign}${pct.toFixed(1)}%` };
+    }
+
+    function buildChronologicalTrendMap() {
+      const chrono = [...eventsData].sort((a, b) => {
+        const tA = Date.parse(String(a.date ?? ""));
+        const tB = Date.parse(String(b.date ?? ""));
+        if (Number.isFinite(tA) && Number.isFinite(tB) && tA !== tB) return tA - tB;
+        return b._id - a._id;
+      });
+      const map = new Map();
+      for (let i = 0; i < chrono.length; i += 1) {
+        const cur = chrono[i];
+        const prev = i > 0 ? chrono[i - 1] : null;
+        const delta = prev ? computeDelta(parseScore(cur.total_score), parseScore(prev.total_score)) : null;
+        map.set(cur._id, { delta, prevEvent: prev });
+      }
+      return map;
+    }
+
+    function getFilteredAndSorted(trendMap) {
       const q = (document.getElementById("event-search").value || "").trim().toLowerCase();
       const rankFilter = document.getElementById("rank-filter").value;
       const sortMode = document.getElementById("event-sort").value;
@@ -501,6 +547,13 @@
       list.sort((a, b) => {
         if (sortMode === "score_desc") return parseScore(b.total_score) - parseScore(a.total_score);
         if (sortMode === "rank_asc") return (Number(a.rank) || 9999) - (Number(b.rank) || 9999);
+        if (sortMode === "trend_desc") {
+          const dA = trendMap.get(a._id)?.delta;
+          const dB = trendMap.get(b._id)?.delta;
+          const vA = dA ? dA.pct : -Infinity;
+          const vB = dB ? dB.pct : -Infinity;
+          if (vB !== vA) return vB - vA;
+        }
         const tA = Date.parse(String(a.date ?? ""));
         const tB = Date.parse(String(b.date ?? ""));
         if (Number.isFinite(tA) && Number.isFinite(tB) && tB !== tA) return tB - tA;
@@ -510,7 +563,7 @@
       return list;
     }
 
-    function renderKpis() {
+    function renderKpis(trendMap) {
       const counts = { 1: 0, 2: 0, 3: 0 };
       let totalScore = 0;
       let bestScore = -1;
@@ -528,6 +581,8 @@
       });
 
       const avgScore = eventsData.length ? totalScore / eventsData.length : 0;
+      const latestEv = eventsData[0] || null;
+      const latestTrend = latestEv ? trendMap.get(latestEv._id)?.delta : null;
 
       document.getElementById("event-kpis").innerHTML = `
         <div class="kpi-card">
@@ -546,14 +601,14 @@
           <div class="kpi-sub">${bestEntry ? `${escapeHtml(bestEntry.date)} (Rank #${escapeHtml(bestEntry.rank)})` : "—"}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Average Event Score</div>
-          <div class="kpi-value">${formatCompact(avgScore)}</div>
-          <div class="kpi-sub">${Math.round(avgScore).toLocaleString()} per event</div>
+          <div class="kpi-label">Latest vs. Prev Event</div>
+          <div class="kpi-value ${latestTrend ? `trend-${latestTrend.direction}` : ""}">${latestTrend ? escapeHtml(latestTrend.label) : "—"}</div>
+          <div class="kpi-sub">${latestEv ? `${escapeHtml(latestEv.date)} (${formatCompact(latestEv.total_score)})` : "—"}</div>
         </div>
       `;
     }
 
-    function renderDetail() {
+    function renderDetail(trendMap) {
       const el = document.getElementById("event-detail-body");
       const current = eventsData.find(d => d._id === selectedId) || eventsData[0];
       if (!current) {
@@ -567,10 +622,14 @@
         : 0;
       const delta = sc - avg;
       const deltaSign = delta >= 0 ? "+" : "";
+      const trendInfo = trendMap.get(current._id) || { delta: null, prevEvent: null };
+      const trendPillHtml = trendInfo.delta
+        ? `<span class="trend-pill ${trendInfo.delta.direction}" title="vs previous logged event">${escapeHtml(trendInfo.delta.label)} vs prev</span>`
+        : "";
 
       el.innerHTML = `
         <div class="detail-card">
-          <div class="detail-title">${escapeHtml(current.date || "Event")}</div>
+          <div class="detail-title">${escapeHtml(current.date || "Event")}${trendPillHtml}</div>
           <div class="detail-meta">Rank #${escapeHtml(current.rank ?? "—")} • Total Score: ${sc.toLocaleString()}</div>
         </div>
         <div class="stat-row">
@@ -580,6 +639,10 @@
         <div class="stat-row">
           <span style="color:var(--muted);">Total Score</span>
           <strong style="color:var(--gold);">${sc.toLocaleString()}</strong>
+        </div>
+        <div class="stat-row">
+          <span style="color:var(--muted);">vs. Previous Event</span>
+          <strong class="${trendInfo.delta ? `trend-${trendInfo.delta.direction}` : "trend-flat"}">${trendInfo.delta ? `${escapeHtml(trendInfo.delta.label)} (${trendInfo.delta.diff >= 0 ? "+" : ""}${Math.round(trendInfo.delta.diff).toLocaleString()})` : "—"}</strong>
         </div>
         <div class="stat-row">
           <span style="color:var(--muted);">vs. ${eventsData.length}-Event Average</span>
@@ -605,7 +668,7 @@
       if (rangeSubEl && totalEv) {
         const dates = eventsData.map(e => String(e.date || "")).filter(Boolean).sort();
         const spanText = dates.length > 1 ? ` (${dates[0]} to ${dates[dates.length - 1]})` : "";
-        rangeSubEl.textContent = `${totalEv} logged events${spanText} • Rankings & event details`;
+        rangeSubEl.textContent = `${totalEv} logged events${spanText} • Rankings, trends & event details`;
       }
       const c1 = eventsData.filter(e => Number(e.rank) === 1).length;
       const c2 = eventsData.filter(e => Number(e.rank) === 2).length;
@@ -619,8 +682,9 @@
         rf.options[3].text = `Rank 3 (${c3})`;
         rf.options[4].text = `Outside Top 3 (${cOther})`;
       }
-      renderKpis();
-      const items = getFilteredAndSorted();
+      const trendMap = buildChronologicalTrendMap();
+      renderKpis(trendMap);
+      const items = getFilteredAndSorted(trendMap);
       document.getElementById("event-count").textContent =
         items.length === eventsData.length
           ? `${eventsData.length} events`
@@ -629,26 +693,31 @@
       const tbody = document.getElementById("event-tbody");
       if (tbody) {
         if (!items.length) {
-          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:16px;">No events match your filters.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">No events match your filters.</td></tr>`;
         } else {
           tbody.innerHTML = items.map((ev, idx) => {
             const rNum = Number(ev.rank);
             const badgeClass = rNum === 1 ? "podium-1" : (rNum === 2 || rNum === 3 ? "podium-2" : "");
             const sc = parseScore(ev.total_score);
             const isSel = ev._id === selectedId;
+            const delta = trendMap.get(ev._id)?.delta;
+            const trendHtml = delta
+              ? `<span class="trend-${delta.direction}" title="vs previous logged event">${escapeHtml(delta.label)}</span>`
+              : `<span class="trend-flat">—</span>`;
             return `
               <tr class="${isSel ? "selected-row" : ""}" onclick="selectEvent(${ev._id}, true)">
                 <td class="num">${idx + 1}</td>
                 <td>${escapeHtml(ev.date ?? "")}</td>
                 <td class="num"><span class="rank-badge ${badgeClass}">#${escapeHtml(ev.rank ?? "")}</span></td>
                 <td class="num"><strong>${sc.toLocaleString()}</strong></td>
+                <td class="num">${trendHtml}</td>
               </tr>
             `;
           }).join("");
         }
       }
 
-      renderDetail();
+      renderDetail(trendMap);
       requestAnimationFrame(postFrameHeight);
     }
 
@@ -718,4 +787,3 @@
   </script>
 </body>
 </html>
-
