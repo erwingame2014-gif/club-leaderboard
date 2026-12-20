@@ -311,7 +311,7 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="event-pill" id="event-pill-count">56 EVENTS</span>
-        <button type="button" class="top-btn" onclick="toggleJsonEditor()">Update JSON</button>
+        <button id="update-json-btn" type="button" class="top-btn hidden" onclick="toggleJsonEditor()">Update JSON</button>
       </div>
     </div>
 
@@ -320,11 +320,9 @@
       <textarea id="json-input" placeholder='[{"date": "2026-12-15", "rank": 3, "total_score": 830302814}]'></textarea>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="top-btn" onclick="applyJsonInput()">Apply JSON</button>
-        <button type="button" class="top-btn" onclick="resetDefaultEvents()">Reset All 55 Events</button>
+        <button type="button" class="top-btn" onclick="resetDefaultEvents()">Reset Default Events</button>
       </div>
     </div>
-
-
 
     <div class="kpi-grid" id="event-kpis"></div>
 
@@ -381,294 +379,87 @@
   </div>
 
   <script>
-
     const DEFAULT_EVENTS = [
-      {
-            "date": "2026-12-17",
-            "rank": 2,
-            "total_score": 3079299369,
-            "club_name": "RELAX TOP 3 CLUB!"
-      },
-      {
-            "date": "2026-12-15",
-            "rank": 3,
-            "total_score": 830302814
-      },
-      {
-            "date": "2026-12-07",
-            "rank": 2,
-            "total_score": 1721152746
-      },
-      {
-            "date": "2026-12-06",
-            "rank": 3,
-            "total_score": 2314346448
-      },
-      {
-            "date": "2026-12-04",
-            "rank": 2,
-            "total_score": 887686932
-      },
-      {
-            "date": "2026-12-03",
-            "rank": 2,
-            "total_score": 1065846757
-      },
-      {
-            "date": "2026-11-30",
-            "rank": 71,
-            "total_score": 1441581925
-      },
-      {
-            "date": "2026-11-28",
-            "rank": 1,
-            "total_score": 1341762444
-      },
-      {
-            "date": "2026-11-26",
-            "rank": 1,
-            "total_score": 254136125
-      },
-      {
-            "date": "2026-11-25",
-            "rank": 1,
-            "total_score": 1165777255
-      },
-      {
-            "date": "2026-11-23",
-            "rank": 1,
-            "total_score": 1521981835
-      },
-      {
-            "date": "2026-11-21",
-            "rank": 2,
-            "total_score": 1999957975
-      },
-      {
-            "date": "2026-11-19",
-            "rank": 2,
-            "total_score": 172966678
-      },
-      {
-            "date": "2026-11-19",
-            "rank": 2,
-            "total_score": 1355791818
-      },
-      {
-            "date": "2026-11-14",
-            "rank": 1,
-            "total_score": 1551218978
-      },
-      {
-            "date": "2026-11-12",
-            "rank": 1,
-            "total_score": 696172771
-      },
-      {
-            "date": "2026-11-11",
-            "rank": 2,
-            "total_score": 1446385679
-      },
-      {
-            "date": "2026-11-10",
-            "rank": 2,
-            "total_score": 1446179036
-      },
-      {
-            "date": "2026-11-07",
-            "rank": 1,
-            "total_score": 1540369971
-      },
-      {
-            "date": "2026-11-06",
-            "rank": 1,
-            "total_score": 414544874
-      },
-      {
-            "date": "2026-11-04",
-            "rank": 2,
-            "total_score": 1285335646
-      },
-      {
-            "date": "2026-11-02",
-            "rank": 1,
-            "total_score": 56363348
-      },
-      {
-            "date": "2026-11-02",
-            "rank": 70,
-            "total_score": 1695460695
-      },
-      {
-            "date": "2026-11-02",
-            "rank": 2,
-            "total_score": 1724816140
-      },
-      {
-            "date": "2026-11-02",
-            "rank": 2,
-            "total_score": 1845106259
-      },
-      {
-            "date": "2026-11-02",
-            "rank": 1,
-            "total_score": 38808030
-      },
-      {
-            "date": "2026-10-29",
-            "rank": 3,
-            "total_score": 346086383
-      },
-      {
-            "date": "2026-10-26",
-            "rank": 69,
-            "total_score": 1846505485
-      },
-      {
-            "date": "2026-10-24",
-            "rank": 2,
-            "total_score": 1924718877
-      },
-      {
-            "date": "2026-10-23",
-            "rank": 2,
-            "total_score": 524356342
-      },
-      {
-            "date": "2026-10-19",
-            "rank": 3,
-            "total_score": 117364541
-      },
-      {
-            "date": "2026-10-18",
-            "rank": 2,
-            "total_score": 2176775159
-      },
-      {
-            "date": "2026-10-15",
-            "rank": 2,
-            "total_score": 1223584706
-      },
-      {
-            "date": "2026-10-10",
-            "rank": 3,
-            "total_score": 1831228430
-      },
-      {
-            "date": "2026-10-08",
-            "rank": 1,
-            "total_score": 160135066
-      },
-      {
-            "date": "2026-10-07",
-            "rank": 1,
-            "total_score": 1955953618
-      },
-      {
-            "date": "2026-10-07",
-            "rank": 3,
-            "total_score": 1277572397
-      },
-      {
-            "date": "2026-10-07",
-            "rank": 2,
-            "total_score": 1382217817
-      },
-      {
-            "date": "2026-09-30",
-            "rank": 3,
-            "total_score": 1653818958
-      },
-      {
-            "date": "2026-09-26",
-            "rank": 3,
-            "total_score": 978250476
-      },
-      {
-            "date": "2026-09-24",
-            "rank": 1,
-            "total_score": 114931076
-      },
-      {
-            "date": "2026-09-23",
-            "rank": 2,
-            "total_score": 1368722417
-      },
-      {
-            "date": "2026-09-21",
-            "rank": 2,
-            "total_score": 1213616766
-      },
-      {
-            "date": "2026-09-19",
-            "rank": 4,
-            "total_score": 1106332547
-      },
-      {
-            "date": "2026-09-17",
-            "rank": 2,
-            "total_score": 1024383830
-      },
-      {
-            "date": "2026-09-12",
-            "rank": 1,
-            "total_score": 963890531
-      },
-      {
-            "date": "2026-09-10",
-            "rank": 2,
-            "total_score": 1102576420
-      },
-      {
-            "date": "2026-09-08",
-            "rank": 59,
-            "total_score": 981994135
-      },
-      {
-            "date": "2026-09-05",
-            "rank": 3,
-            "total_score": 845954835
-      },
-      {
-            "date": "2026-09-02",
-            "rank": 2,
-            "total_score": 747839355
-      },
-      {
-            "date": "2026-08-29",
-            "rank": 2,
-            "total_score": 771502436
-      },
-      {
-            "date": "2026-08-27",
-            "rank": 3,
-            "total_score": 823277266
-      },
-      {
-            "date": "2026-08-24",
-            "rank": 3,
-            "total_score": 812587346
-      },
-      {
-            "date": "2026-08-24",
-            "rank": 2,
-            "total_score": 682863890
-      },
-      {
-            "date": "2026-08-20",
-            "rank": 2,
-            "total_score": 620732456
-      },
-      {
-            "date": "2026-08-13",
-            "rank": 3,
-            "total_score": 745545896
-      }
-];
+      { "date": "2026-12-17", "rank": 2, "total_score": 3079299369, "club_name": "RELAX TOP 3 CLUB!" },
+      { "date": "2026-12-15", "rank": 3, "total_score": 830302814 },
+      { "date": "2026-12-07", "rank": 2, "total_score": 1721152746 },
+      { "date": "2026-12-06", "rank": 3, "total_score": 2314346448 },
+      { "date": "2026-12-04", "rank": 2, "total_score": 887686932 },
+      { "date": "2026-12-03", "rank": 2, "total_score": 1065846757 },
+      { "date": "2026-11-30", "rank": 71, "total_score": 1441581925 },
+      { "date": "2026-11-28", "rank": 1, "total_score": 1341762444 },
+      { "date": "2026-11-26", "rank": 1, "total_score": 254136125 },
+      { "date": "2026-11-25", "rank": 1, "total_score": 1165777255 },
+      { "date": "2026-11-23", "rank": 1, "total_score": 1521981835 },
+      { "date": "2026-11-21", "rank": 2, "total_score": 1999957975 },
+      { "date": "2026-11-19", "rank": 2, "total_score": 172966678 },
+      { "date": "2026-11-19", "rank": 2, "total_score": 1355791818 },
+      { "date": "2026-11-14", "rank": 1, "total_score": 1551218978 },
+      { "date": "2026-11-12", "rank": 1, "total_score": 696172771 },
+      { "date": "2026-11-11", "rank": 2, "total_score": 1446385679 },
+      { "date": "2026-11-10", "rank": 2, "total_score": 1446179036 },
+      { "date": "2026-11-07", "rank": 1, "total_score": 1540369971 },
+      { "date": "2026-11-06", "rank": 1, "total_score": 414544874 },
+      { "date": "2026-11-04", "rank": 2, "total_score": 1285335646 },
+      { "date": "2026-11-02", "rank": 1, "total_score": 56363348 },
+      { "date": "2026-11-02", "rank": 70, "total_score": 1695460695 },
+      { "date": "2026-11-02", "rank": 2, "total_score": 1724816140 },
+      { "date": "2026-11-02", "rank": 2, "total_score": 1845106259 },
+      { "date": "2026-11-02", "rank": 1, "total_score": 38808030 },
+      { "date": "2026-10-29", "rank": 3, "total_score": 346086383 },
+      { "date": "2026-10-26", "rank": 69, "total_score": 1846505485 },
+      { "date": "2026-10-24", "rank": 2, "total_score": 1924718877 },
+      { "date": "2026-10-23", "rank": 2, "total_score": 524356342 },
+      { "date": "2026-10-19", "rank": 3, "total_score": 117364541 },
+      { "date": "2026-10-18", "rank": 2, "total_score": 2176775159 },
+      { "date": "2026-10-15", "rank": 2, "total_score": 1223584706 },
+      { "date": "2026-10-10", "rank": 3, "total_score": 1831228430 },
+      { "date": "2026-10-08", "rank": 1, "total_score": 160135066 },
+      { "date": "2026-10-07", "rank": 1, "total_score": 1955953618 },
+      { "date": "2026-10-07", "rank": 3, "total_score": 1277572397 },
+      { "date": "2026-10-07", "rank": 2, "total_score": 1382217817 },
+      { "date": "2026-09-30", "rank": 3, "total_score": 1653818958 },
+      { "date": "2026-09-26", "rank": 3, "total_score": 978250476 },
+      { "date": "2026-09-24", "rank": 1, "total_score": 114931076 },
+      { "date": "2026-09-23", "rank": 2, "total_score": 1368722417 },
+      { "date": "2026-09-21", "rank": 2, "total_score": 1213616766 },
+      { "date": "2026-09-19", "rank": 4, "total_score": 1106332547 },
+      { "date": "2026-09-17", "rank": 2, "total_score": 1024383830 },
+      { "date": "2026-09-12", "rank": 1, "total_score": 963890531 },
+      { "date": "2026-09-10", "rank": 2, "total_score": 1102576420 },
+      { "date": "2026-09-08", "rank": 59, "total_score": 981994135 },
+      { "date": "2026-09-05", "rank": 3, "total_score": 845954835 },
+      { "date": "2026-09-02", "rank": 2, "total_score": 747839355 },
+      { "date": "2026-08-29", "rank": 2, "total_score": 771502436 },
+      { "date": "2026-08-27", "rank": 3, "total_score": 823277266 },
+      { "date": "2026-08-24", "rank": 3, "total_score": 812587346 },
+      { "date": "2026-08-24", "rank": 2, "total_score": 682863890 },
+      { "date": "2026-08-20", "rank": 2, "total_score": 620732456 },
+      { "date": "2026-08-13", "rank": 3, "total_score": 745545896 }
+    ];
 
     let eventsData = DEFAULT_EVENTS.map((d, i) => ({ ...d, _id: i }));
-
     let selectedId = eventsData.length ? eventsData[0]._id : null;
+    let isFrameAdmin = false;
+
+    function applyFrameAdminUi() {
+      const btn = document.getElementById("update-json-btn");
+      const editor = document.getElementById("json-editor");
+      if (btn) btn.classList.toggle("hidden", !isFrameAdmin);
+      if (!isFrameAdmin && editor) editor.classList.add("hidden");
+    }
+
+    function postFrameHeight() {
+      try {
+        if (window.parent && window.parent !== window) {
+          const height = Math.max(
+            document.documentElement.scrollHeight,
+            document.body.scrollHeight
+          );
+          window.parent.postMessage({ type: "frameHeight", frame: "prev_event", height }, "*");
+        }
+      } catch (_e) {}
+    }
 
     function formatCompact(n) {
       const num = Number(n) || 0;
@@ -762,7 +553,6 @@
       `;
     }
 
-
     function renderDetail() {
       const el = document.getElementById("event-detail-body");
       const current = eventsData.find(d => d._id === selectedId) || eventsData[0];
@@ -792,7 +582,7 @@
           <strong style="color:var(--gold);">${sc.toLocaleString()}</strong>
         </div>
         <div class="stat-row">
-          <span style="color:var(--muted);">vs. 55-Event Average</span>
+          <span style="color:var(--muted);">vs. ${eventsData.length}-Event Average</span>
           <strong style="color:${delta >= 0 ? "var(--green)" : "var(--accent)"};">${deltaSign}${Math.round(delta).toLocaleString()}</strong>
         </div>
       `;
@@ -808,7 +598,6 @@
     }
 
     function renderAll() {
-
       const totalEv = eventsData.length;
       const pillEl = document.getElementById("event-pill-count");
       if (pillEl) pillEl.textContent = `${totalEv} EVENTS`;
@@ -860,15 +649,23 @@
       }
 
       renderDetail();
+      requestAnimationFrame(postFrameHeight);
     }
 
     function scrollToTop() {
       const topEl = document.getElementById("event-dash-top");
       if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "scrollDashboardTop" }, "*");
+        }
+      } catch (_e) {}
     }
 
     function toggleJsonEditor() {
+      if (!isFrameAdmin) return;
       document.getElementById("json-editor").classList.toggle("hidden");
+      requestAnimationFrame(postFrameHeight);
     }
 
     function setEventsArray(arr) {
@@ -884,6 +681,7 @@
     }
 
     function applyJsonInput() {
+      if (!isFrameAdmin) return;
       try {
         const parsed = JSON.parse(document.getElementById("json-input").value);
         if (!Array.isArray(parsed)) return;
@@ -892,17 +690,32 @@
     }
 
     function resetDefaultEvents() {
+      if (!isFrameAdmin) return;
       setEventsArray(DEFAULT_EVENTS);
     }
 
     window.addEventListener("message", event => {
+      if (event?.data?.type === "setAdminRole") {
+        isFrameAdmin = Boolean(event.data.isAdmin);
+        applyFrameAdminUi();
+      }
       if (event?.data?.type === "setPrevEventData" && Array.isArray(event.data.rows)) {
         setEventsArray(event.data.rows);
       }
     });
 
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(postFrameHeight).observe(document.documentElement);
+    }
 
+    const urlAdminParam = new URLSearchParams(window.location.search).get("admin");
+    if (urlAdminParam === "1") {
+      isFrameAdmin = true;
+    }
+
+    applyFrameAdminUi();
     renderAll();
   </script>
 </body>
 </html>
+
