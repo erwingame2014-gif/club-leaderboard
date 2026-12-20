@@ -13,7 +13,8 @@
     --muted: #93a4bc;
     --gold: #f5b942;
     --accent: #38bdf8;
-    --green: #22c55e;
+    --green: #4ade80;
+    --red: #f87171;
     --border: #223047;
     --badge-bg: #1e2d44;
   }
@@ -69,15 +70,6 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-  }
-  .pill-muted {
-    background: var(--card-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.78rem;
-    font-weight: 700;
   }
 
   /* Previous Event Dashboard-aligned KPI Grid */
@@ -170,8 +162,9 @@
     font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    white-space: nowrap;
   }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   tr.user-club { background: rgba(34, 197, 94, 0.13); font-weight: 600; color: #86efac; }
 
   .sort-btn {
@@ -228,6 +221,34 @@
   }
   .cum-val { color: var(--gold); font-weight: 800; }
 
+  .trend-up { color: var(--green); font-weight: 700; }
+  .trend-down { color: var(--red); font-weight: 700; }
+  .trend-flat { color: var(--muted); font-weight: 700; }
+  .trend-pill {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .trend-pill.up {
+    background: rgba(74, 222, 128, 0.14);
+    color: var(--green);
+    border: 1px solid rgba(74, 222, 128, 0.28);
+  }
+  .trend-pill.down {
+    background: rgba(248, 113, 113, 0.14);
+    color: var(--red);
+    border: 1px solid rgba(248, 113, 113, 0.28);
+  }
+  .trend-pill.flat {
+    background: rgba(147, 164, 188, 0.14);
+    color: var(--muted);
+    border: 1px solid rgba(147, 164, 188, 0.25);
+  }
+
   /* Rival Round-by-Round Breakdown Drawer / Card */
   .breakdown-card {
     background: var(--card);
@@ -270,20 +291,17 @@
     border-color: var(--gold);
   }
   .hidden { display: none; }
-
-
 </style>
 </head>
 <body>
 <div class="container" id="rivals-top">
-    <div class="hero-banner">
+  <div class="hero-banner">
     <div>
       <h1 class="hero-title">Relax Top 3 Club — Rivals Dashboard</h1>
-      <div class="hero-sub">60 logged matchups · Click any rival club name to view scores per round</div>
+      <div class="hero-sub">60 logged matchups · Click any rival club name to view scores per round &amp; trends</div>
     </div>
     <div class="hero-pills">
       <span class="pill-gold">60 MATCHUPS</span>
-      
     </div>
   </div>
 
@@ -331,6 +349,7 @@
             <th>Event Type</th>
             <th class="num">Rank</th>
             <th class="num">Score</th>
+            <th class="num">vs. Prev</th>
           </tr>
         </thead>
         <tbody id="rivalBreakdownBody"></tbody>
@@ -355,6 +374,7 @@
             <th class="num"><button type="button" class="sort-btn" data-sort="matchups">MATCHUPS ↕</button></th>
             <th class="num"><button type="button" class="sort-btn" data-sort="avg">AVERAGE SCORE ↕</button></th>
             <th class="num"><button type="button" class="sort-btn" data-sort="cum">CUMULATIVE POINTS ↕</button></th>
+            <th class="num"><button type="button" class="sort-btn" data-sort="trend">VS. PREV ↕</button></th>
           </tr>
         </thead>
         <tbody id="rivalsBody"></tbody>
@@ -380,8 +400,6 @@
   </div>
 
   <div id="cards"></div>
-
-
 </div>
 
 <script>
@@ -418,23 +436,60 @@ function escapeAttr(s) {
   return escapeHtml(s).replace(/'/g, "&#39;");
 }
 
+function computeDelta(currentVal, prevVal) {
+  const cur = Number(currentVal);
+  const prev = Number(prevVal);
+  if (!Number.isFinite(cur) || !Number.isFinite(prev) || prev <= 0) return null;
+  const diff = cur - prev;
+  const pct = (diff / prev) * 100;
+  const direction = pct > 0.05 ? "up" : pct < -0.05 ? "down" : "flat";
+  const symbol = direction === "up" ? "▲" : direction === "down" ? "▼" : "—";
+  const sign = pct > 0 ? "+" : "";
+  return { diff, pct, direction, symbol, label: `${symbol} ${sign}${pct.toFixed(1)}%` };
+}
+
+function buildClubRoundHistory() {
+  const orderedShots = [...shots].sort((a, b) => (Number(b.entry_num) || 0) - (Number(a.entry_num) || 0));
+  const byClub = new Map();
+  orderedShots.forEach(shot => {
+    (shot.standings || []).forEach(s => {
+      if (s.is_user_club) return;
+      const key = String(s.club || "").trim().toLowerCase();
+      if (!key) return;
+      if (!byClub.has(key)) byClub.set(key, []);
+      byClub.get(key).push({
+        round: shot.entry_num,
+        eventType: shot.event_type,
+        screenshot: shot.screenshot,
+        rank: s.rank,
+        score: Number(s.score) || 0
+      });
+    });
+  });
+
+  const roundDeltaMap = new Map(); // `${key}|${round}` -> delta
+  const latestDeltaByClub = new Map(); // key -> delta
+
+  byClub.forEach((rounds, key) => {
+    for (let i = 0; i < rounds.length; i += 1) {
+      const cur = rounds[i];
+      const prev = i + 1 < rounds.length ? rounds[i + 1] : null;
+      const delta = prev ? computeDelta(cur.score, prev.score) : null;
+      roundDeltaMap.set(`${key}|${cur.round}`, delta);
+      if (i === 0) latestDeltaByClub.set(key, delta);
+    }
+  });
+
+  return { byClub, roundDeltaMap, latestDeltaByClub };
+}
+
+const { byClub: clubRoundsMap, roundDeltaMap, latestDeltaByClub } = buildClubRoundHistory();
+
 function openRivalBreakdown(clubName) {
   const targetKey = String(clubName || "").trim().toLowerCase();
   if (!targetKey) return;
 
-  const rounds = [];
-  shots.forEach(shot => {
-    const match = (shot.standings || []).find(s => String(s.club || "").trim().toLowerCase() === targetKey);
-    if (match) {
-      rounds.push({
-        round: shot.entry_num,
-        eventType: shot.event_type,
-        screenshot: shot.screenshot,
-        rank: match.rank,
-        score: Number(match.score) || 0
-      });
-    }
-  });
+  const rounds = (clubRoundsMap.get(targetKey) || []).slice().sort((a, b) => (Number(a.round) || 0) - (Number(b.round) || 0));
 
   const card = document.getElementById("rivalBreakdownCard");
   const titleEl = document.getElementById("rivalBreakdownTitle");
@@ -445,8 +500,14 @@ function openRivalBreakdown(clubName) {
   const total = rounds.reduce((acc, r) => acc + r.score, 0);
   const avg = rounds.length ? Math.round(total / rounds.length) : 0;
   const best = rounds.length ? Math.max(...rounds.map(r => r.score)) : 0;
+  const latestRound = rounds.length ? rounds[rounds.length - 1] : null;
+  const latestDelta = latestRound ? roundDeltaMap.get(`${targetKey}|${latestRound.round}`) : null;
 
-  titleEl.textContent = `${clubName} — Scores per Round`;
+  titleEl.innerHTML = `${escapeHtml(clubName)} — Scores per Round${
+    latestDelta
+      ? `<span class="trend-pill ${latestDelta.direction}" title="Latest round vs previous logged round">${escapeHtml(latestDelta.label)} latest</span>`
+      : ""
+  }`;
   subEl.textContent = `${rounds.length} logged round${rounds.length === 1 ? "" : "s"} · Cumulative ${fmt(total)}`;
 
   statsEl.innerHTML = `
@@ -454,18 +515,26 @@ function openRivalBreakdown(clubName) {
     <div class="breakdown-stat"><div class="k">Cumulative Score</div><div class="v">${fmtCompact(total)}</div></div>
     <div class="breakdown-stat"><div class="k">Average / Round</div><div class="v">${fmtCompact(avg)}</div></div>
     <div class="breakdown-stat"><div class="k">Best Round</div><div class="v">${fmtCompact(best)}</div></div>
+    <div class="breakdown-stat"><div class="k">Latest vs. Prev</div><div class="v ${latestDelta ? `trend-${latestDelta.direction}` : "trend-flat"}">${latestDelta ? escapeHtml(latestDelta.label) : "—"}</div></div>
   `;
 
   bodyEl.innerHTML = rounds.length
-    ? rounds.map(r => `
-        <tr>
-          <td><strong>Round ${r.round}</strong></td>
-          <td><span class="badge" style="margin-left:0;">${escapeHtml(r.eventType)}</span></td>
-          <td class="num">#${r.rank}</td>
-          <td class="num cum-val">${fmt(r.score)}</td>
-        </tr>
-      `).join("")
-    : `<tr><td colspan="4" style="color: var(--muted);">No round scores found for this club.</td></tr>`;
+    ? rounds.map(r => {
+        const delta = roundDeltaMap.get(`${targetKey}|${r.round}`);
+        const deltaHtml = delta
+          ? `<span class="trend-${delta.direction}" title="vs previous logged round for this club">${escapeHtml(delta.label)}</span>`
+          : `<span class="trend-flat">—</span>`;
+        return `
+          <tr>
+            <td><strong>Round ${r.round}</strong></td>
+            <td><span class="badge" style="margin-left:0;">${escapeHtml(r.eventType)}</span></td>
+            <td class="num">#${r.rank}</td>
+            <td class="num cum-val">${fmt(r.score)}</td>
+            <td class="num">${deltaHtml}</td>
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="5" style="color: var(--muted);">No round scores found for this club.</td></tr>`;
 
   card.classList.remove("hidden");
   card.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -504,15 +573,25 @@ function render() {
         <div style="color:var(--muted);font-size:0.88rem;">${escapeHtml(summary)}</div>
       </div>
       <table>
-        <thead><tr><th style="width:72px;">Rank</th><th>Club (Click for Rounds)</th><th class="num">Score</th></tr></thead>
+        <thead><tr><th style="width:72px;">Rank</th><th>Club (Click for Rounds)</th><th class="num">Score</th><th class="num">vs. Prev</th></tr></thead>
         <tbody>
-          ${shot.standings.map(s => `
-            <tr class="${s.is_user_club ? "user-club" : ""}">
-              <td>#${s.rank}</td>
-              <td>${s.is_user_club ? escapeHtml(s.club) : `<button type="button" class="rival-link" data-rival-club="${escapeAttr(s.club)}">${escapeHtml(s.club)}</button>`}</td>
-              <td class="num">${fmt(s.score)}</td>
-            </tr>
-          `).join("")}
+          ${shot.standings.map(s => {
+            const key = String(s.club || "").trim().toLowerCase();
+            const delta = s.is_user_club ? null : roundDeltaMap.get(`${key}|${shot.entry_num}`);
+            const deltaHtml = s.is_user_club
+              ? `<span class="trend-flat">—</span>`
+              : (delta
+                  ? `<span class="trend-${delta.direction}" title="vs previous logged round for this club">${escapeHtml(delta.label)}</span>`
+                  : `<span class="trend-flat">—</span>`);
+            return `
+              <tr class="${s.is_user_club ? "user-club" : ""}">
+                <td>#${s.rank}</td>
+                <td>${s.is_user_club ? escapeHtml(s.club) : `<button type="button" class="rival-link" data-rival-club="${escapeAttr(s.club)}">${escapeHtml(s.club)}</button>`}</td>
+                <td class="num">${fmt(s.score)}</td>
+                <td class="num">${deltaHtml}</td>
+              </tr>
+            `;
+          }).join("")}
         </tbody>
       </table>
     `;
@@ -537,10 +616,14 @@ shots.forEach(shot => {
     rivalsMap.set(key, cur);
   });
 });
-const rivalsList = Array.from(rivalsMap.values()).map(r => ({
-  ...r,
-  avg: r.matchups ? Math.round(r.cum / r.matchups) : 0
-}));
+const rivalsList = Array.from(rivalsMap.values()).map(r => {
+  const key = String(r.club || "").trim().toLowerCase();
+  return {
+    ...r,
+    avg: r.matchups ? Math.round(r.cum / r.matchups) : 0,
+    latestDelta: latestDeltaByClub.get(key) || null
+  };
+});
 let rivalsSort = { key: "cum", dir: "desc" };
 
 function renderRivals() {
@@ -551,13 +634,20 @@ function renderRivals() {
     if (rivalsSort.key === "club") cmp = a.club.localeCompare(b.club);
     else if (rivalsSort.key === "matchups") cmp = a.matchups - b.matchups;
     else if (rivalsSort.key === "avg") cmp = a.avg - b.avg;
-    else cmp = a.cum - b.cum;
+    else if (rivalsSort.key === "trend") {
+      const vA = a.latestDelta ? a.latestDelta.pct : -Infinity;
+      const vB = b.latestDelta ? b.latestDelta.pct : -Infinity;
+      cmp = vA - vB;
+    } else cmp = a.cum - b.cum;
     return rivalsSort.dir === "asc" ? cmp : -cmp;
   });
 
   rivalsBodyEl.innerHTML = sorted.map((r, i) => {
     const rankCell = i < 3 ? `<span class="rank-pill">${i + 1}</span>` : `${i + 1}`;
     const matchupsCell = r.matchups >= 3 ? `<span class="matchup-pill">${r.matchups}</span>` : `${r.matchups}`;
+    const deltaHtml = r.latestDelta
+      ? `<span class="trend-${r.latestDelta.direction}" title="Latest round vs previous logged round">${escapeHtml(r.latestDelta.label)}</span>`
+      : `<span class="trend-flat">—</span>`;
     return `
       <tr>
         <td>${rankCell}</td>
@@ -565,6 +655,7 @@ function renderRivals() {
         <td class="num">${matchupsCell}</td>
         <td class="num">${fmt(r.avg)}</td>
         <td class="num cum-val">${fmt(r.cum)}</td>
+        <td class="num">${deltaHtml}</td>
       </tr>
     `;
   }).join("");
