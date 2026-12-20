@@ -15,6 +15,7 @@
       --gold: #f5b942;
       --accent: #38bdf8;
       --green: #4ade80;
+      --red: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
@@ -243,6 +244,33 @@
     .player-btn:hover {
       color: var(--gold);
     }
+    .trend-up { color: var(--green); font-weight: 700; }
+    .trend-down { color: var(--red); font-weight: 700; }
+    .trend-flat { color: var(--muted); font-weight: 700; }
+    .trend-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .trend-pill.up {
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(74, 222, 128, 0.28);
+    }
+    .trend-pill.down {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+    }
+    .trend-pill.flat {
+      background: rgba(147, 164, 188, 0.14);
+      color: var(--muted);
+      border: 1px solid rgba(147, 164, 188, 0.25);
+    }
     .selected-player-banner {
       display: flex;
       justify-content: space-between;
@@ -330,7 +358,7 @@
     <div class="dash-header">
       <div>
         <div class="dash-title">RELAX TOP 3 CLUB — PREVIOUS ROUND DASHBOARD</div>
-        <div class="dash-subtitle">Interactive round breakdown (Rounds 72–86) with Last 5 Rounds (R82–R86) view</div>
+        <div class="dash-subtitle">Interactive round breakdown (Rounds 72–86) with Last 5 Rounds (R82–R86) &amp; R86 vs. R85 trend indicators</div>
       </div>
       <span class="round-pill">ROUNDS 72–86</span>
     </div>
@@ -345,6 +373,7 @@
           <option value="last5Total">Sort: Last 5 Rounds (R82–R86)</option>
           <option value="last5Avg">Sort: Last 5 Avg / Round</option>
           <option value="latestScore">Sort: Round 86 Score</option>
+          <option value="trendPct">Sort: vs. R85 Trend (%)</option>
           <option value="avg15">Sort: 15-Round Avg</option>
           <option value="player">Sort: Player Name (A–Z)</option>
         </select>
@@ -355,7 +384,7 @@
     <div class="main-grid">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">Top Performers & Standings</div>
+          <div class="panel-title">Top Performers &amp; Standings</div>
           <div class="panel-note">Click any player row to inspect rounds</div>
         </div>
         <div class="table-wrap">
@@ -366,8 +395,8 @@
                 <th>Player</th>
                 <th class="num">R72–R86 Total</th>
                 <th class="num highlight-col">Last 5 (R82–R86)</th>
-                <th class="num highlight-col">Last 5 Avg</th>
                 <th class="num">Round 86</th>
+                <th class="num">vs. R85</th>
               </tr>
             </thead>
             <tbody id="standings-tbody"></tbody>
@@ -391,6 +420,7 @@
               <tr>
                 <th>Round</th>
                 <th class="num">Score</th>
+                <th class="num">vs. Prev</th>
               </tr>
             </thead>
             <tbody id="breakdown-tbody"></tbody>
@@ -406,6 +436,24 @@
     const PLAYERS_DATA = [{"player": "XMOH74X", "scores": [76535860, 70997010, 76723540, 62068320, 76482930, 65589500, 71229640, 76447990, 123500230, 145077480, 72064310, 80177270, 100182250, 101327020, 224649740], "total15": 1423053090, "avg15": 94870206.0, "latestScore": 224649740, "last5Total": 578400590, "last5Avg": 115680118.0}, {"player": "TEAMMISSOURI", "scores": [63204240, 60144380, 32686910, 31021390, 31710250, 32448100, 62649040, 62695580, 93515580, 105302230, 61611200, 40051350, 130597700, 65189560, 214166761], "total15": 1086994271, "avg15": 72466284.7, "latestScore": 214166761, "last5Total": 511616571, "last5Avg": 102323314.2}, {"player": "BRADB19", "scores": [69146460, 60897450, 63740200, 65810130, 62700460, 64253540, 62950550, 68653820, 68358370, 63961170, 69787970, 64912080, 73341640, 72644090, 96459780], "total15": 1027617710, "avg15": 68507847.3, "latestScore": 96459780, "last5Total": 377145560, "last5Avg": 75429112.0}, {"player": "JESTER70", "scores": [62177280, 65280120, 63944300, 39193770, 52243150, 40307260, 67703890, 66034010, 61972110, 119160070, 66365060, 32232920, 83778650, 46313920, 117690530], "total15": 984397040, "avg15": 65626469.3, "latestScore": 117690530, "last5Total": 346381080, "last5Avg": 69276216.0}, {"player": "WJ6262", "scores": [71469120, 63840510, 35303680, 31295850, 34527350, 40638430, 62295070, 60466080, 63129820, 98476140, 62975780, 62665150, 64078260, 64651750, 128676480], "total15": 944489470, "avg15": 62965964.7, "latestScore": 128676480, "last5Total": 383047420, "last5Avg": 76609484.0}, {"player": "SLAYER197200", "scores": [61750860, 66113120, 63390880, 61164740, 61584920, 61912100, 60800250, 62105490, 60781360, 62055660, 67589270, 61481010, 62425750, 67647430, 62051490], "total15": 942854330, "avg15": 62856955.3, "latestScore": 62051490, "last5Total": 321194950, "last5Avg": 64238990.0}, {"player": "SKEV01", "scores": [54303050, 68754040, 41719810, 48591950, 53269780, 55328410, 37270590, 67449210, 47321640, 90231670, 68093060, 43185730, 63628910, 73396430, 103034830], "total15": 915579110, "avg15": 61038607.3, "latestScore": 103034830, "last5Total": 351338960, "last5Avg": 70267792.0}, {"player": "EXPOS1994", "scores": [62152920, 64877450, 66366520, 62796770, 65870550, 63010880, 60272800, 33845030, 38751950, 67608540, 62648110, 62517640, 63764470, 36112070, 70024620], "total15": 880620320, "avg15": 58708021.3, "latestScore": 70024620, "last5Total": 295066910, "last5Avg": 59013382.0}, {"player": "DUTCH", "scores": [36315540, 46090150, 25080300, 30364590, 38677570, 36234150, 39022980, 44317960, 67497730, 89997600, 41112880, 30375600, 78511470, 73896320, 152554710], "total15": 830049550, "avg15": 55336636.7, "latestScore": 152554710, "last5Total": 376450980, "last5Avg": 75290196.0}, {"player": "HARTY", "scores": [38672980, 108233790, 24087600, 30286600, 18711820, 30047200, 30444410, 32121980, 47712170, 34497320, 40067320, 30345150, 52837250, 41911540, 124876170], "total15": 684853300, "avg15": 45656886.7, "latestScore": 124876170, "last5Total": 290037430, "last5Avg": 58007486.0}, {"player": "UMFAN1909", "scores": [62027780, 36525510, 30979500, 30834210, 30170520, 31084310, 31280960, 32695530, 34273770, 100681350, 34191440, 19079120, 61275130, 30965080, 103097660], "total15": 669161870, "avg15": 44610791.3, "latestScore": 103097660, "last5Total": 248608430, "last5Avg": 49721686.0}, {"player": "GRAYBEARD", "scores": [33538750, 64956150, 32575910, 32658720, 35465190, 34095900, 17896180, 37227440, 66638210, 62892180, 61169820, 39612390, 33712070, 36432340, 77740200], "total15": 666611450, "avg15": 44440763.3, "latestScore": 77740200, "last5Total": 248666820, "last5Avg": 49733364.0}, {"player": "MISSDODGEBALL927", "scores": [17540390, 41543640, 22013040, 18617420, 33245330, 38445970, 36625730, 33869070, 70903740, 52378640, 61617030, 32773200, 68946000, 47377140, 84707350], "total15": 660603690, "avg15": 44040246.0, "latestScore": 84707350, "last5Total": 295420720, "last5Avg": 59084144.0}, {"player": "RAZNCANE 70", "scores": [34115830, 25582630, 34337830, 41591910, 31581090, 35027870, 24399630, 20165730, 42392300, 69204020, 38241600, 55353560, 62277000, 31092690, 86618850], "total15": 631982540, "avg15": 42132169.3, "latestScore": 86618850, "last5Total": 273583700, "last5Avg": 54716740.0}, {"player": "CASSINO-D", "scores": [24038740, 61456110, 60025110, 23525110, 12726950, 31342840, 66877330, 30254370, 10279900, 65749340, 30553490, 31205980, 60283580, 44264430, 67985600], "total15": 620568880, "avg15": 41371258.7, "latestScore": 67985600, "last5Total": 234293080, "last5Avg": 46858616.0}, {"player": "MADPLANTER15", "scores": [30571350, 30212440, 30027930, 30265650, 31079620, 31907870, 19133880, 36446030, 31810750, 68288980, 61572300, 38184600, 60551520, 30232010, 60117600], "total15": 590402530, "avg15": 39360168.7, "latestScore": 60117600, "last5Total": 250658030, "last5Avg": 50131606.0}, {"player": "SATURATEDDROUGHT3", "scores": [30002770, 24553790, 22377200, 21735480, 20775620, 26735190, 23789500, 30577970, 32573430, 60070250, 31561000, 31363990, 69998270, 66277310, 70761360], "total15": 563153130, "avg15": 37543542.0, "latestScore": 70761360, "last5Total": 269961930, "last5Avg": 53992386.0}, {"player": "FVDES", "scores": [60978880, 69545360, 15490520, 19863410, 22969340, 23463430, 18874300, 22093470, 34401490, 61715170, 61714140, 61929890, 32060030, 16850160, 32145620], "total15": 554095210, "avg15": 36939680.7, "latestScore": 32145620, "last5Total": 204699840, "last5Avg": 40939968.0}, {"player": "STEELCITYCRUSH", "scores": [28860540, 66799900, 20964120, 15055210, 18479490, 20092180, 21285450, 36439910, 54483760, 68678650, 38991380, 37224500, 35310620, 38387050, 43514090], "total15": 544566850, "avg15": 36304456.7, "latestScore": 43514090, "last5Total": 193427640, "last5Avg": 38685528.0}, {"player": "THE REAL 606", "scores": [33314780, 34349250, 33556710, 30078830, 41740480, 31017970, 31643250, 34401380, 38608270, 44699120, 41806010, 34194370, 36421180, 41908700, 36691380], "total15": 544431680, "avg15": 36295445.3, "latestScore": 36691380, "last5Total": 191021640, "last5Avg": 38204328.0}, {"player": "VLADDYPLAKATA", "scores": [32048170, 38234860, 24667950, 26776300, 26677660, 30674700, 30233010, 30755160, 33104980, 45409670, 31283790, 31699040, 41733660, 30651180, 51593560], "total15": 505543690, "avg15": 33702912.7, "latestScore": 51593560, "last5Total": 186961230, "last5Avg": 37392246.0}, {"player": "QUAN422", "scores": [26477100, 43146810, 17323350, 15086190, 22881260, 35240720, 15643810, 15302760, 28620400, 20618450, 30870820, 18963890, 72028870, 44838590, 75685780], "total15": 482728800, "avg15": 32181920.0, "latestScore": 75685780, "last5Total": 242387950, "last5Avg": 48477590.0}, {"player": "PHILLY 70", "scores": [15430510, 16886550, 30571520, 15139830, 16623430, 30514080, 30803370, 18328800, 39669430, 60702650, 24284490, 30430410, 30470580, 30314360, 73695190], "total15": 463865200, "avg15": 30924346.7, "latestScore": 73695190, "last5Total": 189195030, "last5Avg": 37839006.0}, {"player": "LAPE\u03a1ADA", "scores": [17401570, 30778520, 15790400, 15283530, 30340520, 30619840, 30484220, 33058520, 31269500, 32779970, 34178420, 34125650, 34001490, 30514610, 60371310], "total15": 460998070, "avg15": 30733204.7, "latestScore": 60371310, "last5Total": 193191480, "last5Avg": 38638296.0}, {"player": "MAKINBETTS26", "scores": [32492050, 20210600, 19026120, 36365560, 17705360, 34569490, 13496070, 9457890, 28188050, 31239030, 36320670, 30003730, 37069290, 30591910, 55870320], "total15": 432606140, "avg15": 28840409.3, "latestScore": 55870320, "last5Total": 189855920, "last5Avg": 37971184.0}, {"player": "SHAWN1974", "scores": [31311700, 21514300, 21056100, 28227690, 21762410, 33519670, 24096670, 23477020, 30776530, 21520090, 36517900, 33140400, 25617230, 34408740, 31795170], "total15": 418741620, "avg15": 27916108.0, "latestScore": 31795170, "last5Total": 161479440, "last5Avg": 32295888.0}, {"player": "HARWOODOOO", "scores": [17940340, 16358270, 16770020, 21100770, 28531610, 15721490, 16555160, 30167300, 25819210, 27598910, 30036680, 19557350, 54343790, 32121320, 60259940], "total15": 412882160, "avg15": 27525477.3, "latestScore": 60259940, "last5Total": 196319080, "last5Avg": 39263816.0}, {"player": "RICKEYGONE24", "scores": [37066420, 36142560, 32151220, 18491920, 16043910, 20807310, 16806080, 39655290, 31126070, 24995530, 15710370, 33184270, 34984220, 26187840, 22810130], "total15": 406163140, "avg15": 27077542.7, "latestScore": 22810130, "last5Total": 132876830, "last5Avg": 26575366.0}, {"player": "ANGRYMANTIS", "scores": [24370150, 27774130, 35195130, 18444370, 15957440, 16327120, 16836120, 15916810, 38778350, 48456450, 15882230, 23242330, 34519120, 30260960, 36770110], "total15": 398730820, "avg15": 26582054.7, "latestScore": 36770110, "last5Total": 140674750, "last5Avg": 28134950.0}, {"player": "JEFF496497", "scores": [16188650, 29327610, 24616150, 19845970, 15313220, 16621430, 18506720, 20571990, 15722390, 30115010, 26813140, 31655110, 33621330, 25138940, 30785840], "total15": 354843500, "avg15": 23656233.3, "latestScore": 30785840, "last5Total": 148014360, "last5Avg": 29602872.0}, {"player": "BIGPAPAPUMP76", "scores": [23726370, 20160850, 131920, 16736720, 16770190, 15649630, 15363170, 20497600, 19142990, 31735560, 25738590, 28909090, 34040120, 31487520, 34614740], "total15": 334705060, "avg15": 22313670.7, "latestScore": 34614740, "last5Total": 154790060, "last5Avg": 30958012.0}, {"player": "CRAINE88 88", "scores": [18053330, 18156350, 60065350, 16501720, 30266160, 15788410, 15663050, 15034820, 18531680, 15165830, 15169720, 16480060, 16902000, 30112420, 30133080], "total15": 332023980, "avg15": 22134932.0, "latestScore": 30133080, "last5Total": 108797280, "last5Avg": 21759456.0}, {"player": "F1REMAN1717", "scores": [18293020, 15800270, 15214340, 23653320, 15370130, 16348350, 17579040, 14913780, 22578100, 30114820, 22072560, 23178990, 24631170, 31493050, 39414060], "total15": 330655000, "avg15": 22043666.7, "latestScore": 39414060, "last5Total": 140789830, "last5Avg": 28157966.0}, {"player": "FUNGOBOMBZ", "scores": [19775810, 20293050, 15548850, 31403270, 18711290, 17899440, 16967170, 20660610, 30439190, 30686530, 22337720, 20576190, 31420210, 10315830, 21802830], "total15": 328837990, "avg15": 21922532.7, "latestScore": 21802830, "last5Total": 106452780, "last5Avg": 21290556.0}, {"player": "PROJECTPAT", "scores": [0, 22040150, 21477400, 22068870, 15179250, 17882110, 16973600, 18424540, 22354920, 22182610, 22576940, 18301820, 27523300, 33376140, 32470270], "total15": 312831920, "avg15": 20855461.3, "latestScore": 32470270, "last5Total": 134248470, "last5Avg": 26849694.0}, {"player": "LOCALBOY808", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 43773410, 47908960, 33134100, 30521790, 47231060, 30361820, 65990000], "total15": 298921140, "avg15": 19928076.0, "latestScore": 65990000, "last5Total": 207238770, "last5Avg": 41447754.0}, {"player": "SWEETDJ23", "scores": [21113000, 19657090, 16989010, 20837230, 20918540, 16744610, 15200730, 33237020, 16802280, 18308500, 16672540, 22835470, 15693940, 17597650, 20218530], "total15": 292826140, "avg15": 19521742.7, "latestScore": 20218530, "last5Total": 93018130, "last5Avg": 18603626.0}, {"player": "JONOCOP53", "scores": [18680320, 18171250, 16571360, 23122460, 15366530, 15717250, 18558930, 15670330, 18014480, 35373560, 16159830, 19052650, 21902310, 15404970, 21288520], "total15": 289054750, "avg15": 19270316.7, "latestScore": 21288520, "last5Total": 93808280, "last5Avg": 18761656.0}, {"player": "TWRIGHT", "scores": [15007150, 15514870, 15222530, 17938260, 16489080, 18317050, 19252170, 15274800, 20637470, 23132050, 16867450, 26591070, 17765010, 20370550, 28120920], "total15": 286500430, "avg15": 19100028.7, "latestScore": 28120920, "last5Total": 109715000, "last5Avg": 21943000.0}, {"player": "DONTWORRYBEHAPPY", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31592080, 31932450, 65346140, 32333530, 40487030], "total15": 201691230, "avg15": 13446082.0, "latestScore": 40487030, "last5Total": 201691230, "last5Avg": 40338246.0}, {"player": "CHICAG055", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 61158490, 62445010, 67555990], "total15": 191159490, "avg15": 12743966.0, "latestScore": 67555990, "last5Total": 191159490, "last5Avg": 38231898.0}, {"player": "DARTHMILO", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63884100, 63853930, 51940170], "total15": 179678200, "avg15": 11978546.7, "latestScore": 51940170, "last5Total": 179678200, "last5Avg": 35935640.0}, {"player": "FLACOTRXPZ", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 16185350, 24791870, 30411120, 23696740, 33534980, 11462780, 15334780], "total15": 155417620, "avg15": 10361174.7, "latestScore": 15334780, "last5Total": 114440400, "last5Avg": 22888080.0}, {"player": "CHUMBLERCAT9", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19652780, 23912310, 24322540, 21594730, 16858950], "total15": 106341310, "avg15": 7089420.7, "latestScore": 16858950, "last5Total": 106341310, "last5Avg": 21268262.0}, {"player": "DODGERSQUILLAMI", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31351800, 35929500, 32184510], "total15": 99465810, "avg15": 6631054.0, "latestScore": 32184510, "last5Total": 99465810, "last5Avg": 19893162.0}, {"player": "DARTHVADERXP9", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10088800, 15133320, 15254020, 15284250, 9793730], "total15": 65554120, "avg15": 4370274.7, "latestScore": 9793730, "last5Total": 65554120, "last5Avg": 13110824.0}, {"player": "PAPAPIEROGI", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38325810], "total15": 38325810, "avg15": 2555054.0, "latestScore": 38325810, "last5Total": 38325810, "last5Avg": 7665162.0}, {"player": "GEORGEF10YD", "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17709520], "total15": 17709520, "avg15": 1180634.7, "latestScore": 17709520, "last5Total": 17709520, "last5Avg": 3541904.0}];
 
     let selectedPlayerName = PLAYERS_DATA.length ? PLAYERS_DATA[0].player : "";
+
+    function computeDelta(currentVal, prevVal) {
+      const cur = Number(currentVal);
+      const prev = Number(prevVal);
+      if (!Number.isFinite(cur) || !Number.isFinite(prev) || prev <= 0) return null;
+      const diff = cur - prev;
+      const pct = (diff / prev) * 100;
+      const direction = pct > 0.05 ? "up" : pct < -0.05 ? "down" : "flat";
+      const symbol = direction === "up" ? "▲" : direction === "down" ? "▼" : "—";
+      const sign = pct > 0 ? "+" : "";
+      return { diff, pct, direction, symbol, label: `${symbol} ${sign}${pct.toFixed(1)}%` };
+    }
+
+    function getPlayerLatestTrend(playerObj) {
+      const scores = Array.isArray(playerObj?.scores) ? playerObj.scores : [];
+      if (scores.length < 2) return null;
+      return computeDelta(scores[scores.length - 1], scores[scores.length - 2]);
+    }
 
     function formatCompact(n) {
       const num = Number(n) || 0;
@@ -461,6 +509,14 @@
       const filtered = PLAYERS_DATA.filter(p => !q || p.player.toLowerCase().includes(q));
       filtered.sort((a, b) => {
         if (sortKey === "player") return a.player.localeCompare(b.player);
+        if (sortKey === "trendPct") {
+          const tA = getPlayerLatestTrend(a);
+          const tB = getPlayerLatestTrend(b);
+          const vA = tA ? tA.pct : -Infinity;
+          const vB = tB ? tB.pct : -Infinity;
+          if (vB !== vA) return vB - vA;
+          return a.player.localeCompare(b.player);
+        }
         const diff = (Number(b[sortKey]) || 0) - (Number(a[sortKey]) || 0);
         if (diff !== 0) return diff;
         return a.player.localeCompare(b.player);
@@ -542,9 +598,14 @@
       }
 
       const overallRank = PLAYERS_DATA.findIndex(p => p.player === playerObj.player) + 1;
+      const latestTrend = getPlayerLatestTrend(playerObj);
+      const trendPillHtml = latestTrend
+        ? `<span class="trend-pill ${latestTrend.direction}" title="Round 86 vs Round 85">${escapeHtml(latestTrend.label)} vs R85</span>`
+        : "";
+
       bannerEl.innerHTML = `
         <div>
-          <div class="selected-name">${escapeHtml(playerObj.player)}</div>
+          <div class="selected-name">${escapeHtml(playerObj.player)}${trendPillHtml}</div>
           <div class="selected-meta">Rank #${overallRank} • Last 5 Avg: ${Number(playerObj.last5Avg).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / round</div>
         </div>
         <div class="selected-meta" style="text-align:right;">
@@ -569,10 +630,15 @@
       const rowsHtml = ROUNDS.map((rNum, idx) => {
         const sc = Number(playerObj.scores[idx] || 0);
         const isLast5 = idx >= LAST_5_START_INDEX;
+        const delta = idx > 0 ? computeDelta(sc, playerObj.scores[idx - 1]) : null;
+        const deltaHtml = delta
+          ? `<span class="trend-${delta.direction}">${escapeHtml(delta.label)}</span>`
+          : `<span class="trend-flat">—</span>`;
         return `
           <tr class="${isLast5 ? "last5-row" : ""}">
             <td>Round ${rNum}${isLast5 ? " (Last 5)" : ""}</td>
             <td class="num">${sc.toLocaleString()}</td>
+            <td class="num">${deltaHtml}</td>
           </tr>
         `;
       }).join("");
@@ -581,10 +647,12 @@
         <tr class="sub-total-row">
           <td>Last 5 Rounds Total (R82–R86)</td>
           <td class="num">${playerObj.last5Total.toLocaleString()}</td>
+          <td class="num">${latestTrend ? escapeHtml(latestTrend.label) : "—"}</td>
         </tr>
         <tr class="total-row">
           <td>15-Round Total (R72–R86)</td>
           <td class="num">${playerObj.total15.toLocaleString()}</td>
+          <td class="num">${latestTrend ? escapeHtml(latestTrend.label) : "—"}</td>
         </tr>
       `;
     }
@@ -602,14 +670,18 @@
       } else {
         tbody.innerHTML = items.map((p, idx) => {
           const isSel = p.player === selectedPlayerName;
+          const trend = getPlayerLatestTrend(p);
+          const trendHtml = trend
+            ? `<span class="trend-${trend.direction}" title="Round 86 vs Round 85">${escapeHtml(trend.label)}</span>`
+            : `<span class="trend-flat">—</span>`;
           return `
             <tr class="${isSel ? "selected-row" : ""}" onclick="selectPlayer('${escapeHtml(p.player).replace(/'/g, "&#39;")}', false)">
               <td class="num">${idx + 1}</td>
               <td><a href="#breakdown-panel" class="player-btn" onclick="event.preventDefault(); event.stopPropagation(); selectPlayer('${escapeHtml(p.player).replace(/'/g, "&#39;")}', true)">${escapeHtml(p.player)}</a></td>
               <td class="num"><strong>${p.total15.toLocaleString()}</strong></td>
               <td class="num highlight-col"><strong>${p.last5Total.toLocaleString()}</strong></td>
-              <td class="num highlight-col">${Number(p.last5Avg).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
               <td class="num">${p.latestScore.toLocaleString()}</td>
+              <td class="num">${trendHtml}</td>
             </tr>
           `;
         }).join("");
