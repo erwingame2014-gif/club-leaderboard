@@ -1869,19 +1869,24 @@
       `;
     }
 
-    async function syncRound84ToLeaderboard() {
+    async function syncRound84ToLeaderboard(pruneMissing = false) {
       if (!isAdmin) return;
-      if (!confirm("Sync Round 84 roster to the Members leaderboard (removes players not in Round 84 and upserts missing ones without double-adding points)?")) return;
+      const confirmMsg = pruneMissing
+        ? "Sync Round 84 roster AND remove players not in Round 84?"
+        : "Sync Round 84 roster to the Members leaderboard (adds missing players and keeps existing GM/AGM/recruit rows)?";
+      if (!confirm(confirmMsg)) return;
 
       const msgEl = document.getElementById("admin-msg");
       const r84NamesLower = new Set(Object.keys(ROUND_84_SCORES).map(n => n.toLowerCase()));
 
-      for (const p of currentPlayers) {
-        if (!r84NamesLower.has(String(p.username || "").trim().toLowerCase())) {
-          const { error } = await db.from(MEMBERS_TABLE).delete().eq("id", p.id);
-          if (error) {
-            if (msgEl) { msgEl.style.color = "#f87171"; msgEl.textContent = error.message; }
-            return;
+      if (pruneMissing) {
+        for (const p of currentPlayers) {
+          if (!r84NamesLower.has(String(p.username || "").trim().toLowerCase())) {
+            const { error } = await db.from(MEMBERS_TABLE).delete().eq("id", p.id);
+            if (error) {
+              if (msgEl) { msgEl.style.color = "#f87171"; msgEl.textContent = error.message; }
+              return;
+            }
           }
         }
       }
@@ -1941,14 +1946,14 @@
 
     function renderSectionContent(rawContent, tabKey = currentTab) {
       if (tabKey === "our_rivals") {
-        return `<iframe src="./rivals-dashboard.html" title="RELAX TOP 3 CLUB — Our Rivals" style="width: 100%; min-height: 1180px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
+        return `<iframe id="our-rivals-iframe" src="./rivals-dashboard.html" title="RELAX TOP 3 CLUB — Our Rivals" style="width: 100%; min-height: 780px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
       }
       if (tabKey === "prev_round") {
-        return `<iframe src="./prev-round-dashboard.html" title="RELAX TOP 3 CLUB — Previous Round Dashboard" style="width: 100%; min-height: 1120px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
+        return `<iframe id="prev-round-iframe" src="./prev-round-dashboard.html" title="RELAX TOP 3 CLUB — Previous Round Dashboard" style="width: 100%; min-height: 780px; border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
       }
       if (tabKey === "prev_event") {
         const iframeSrc = isAdmin ? "./prev-event-dashboard.html?admin=1" : "./prev-event-dashboard.html?admin=0";
-        return `<iframe id="prev-event-iframe" src="${iframeSrc}" data-admin="${isAdmin ? "1" : "0"}" title="RELAX TOP 3 CLUB — Previous Event Dashboard" style="width: 100%; min-height: 1120px; border: 0; border-radius: 12px;" loading="lazy" onload="syncPrevEventIframePermissions(this)"></iframe>`;
+        return `<iframe id="prev-event-iframe" src="${iframeSrc}" data-admin="${isAdmin ? "1" : "0"}" title="RELAX TOP 3 CLUB — Previous Event Dashboard" style="width: 100%; min-height: 780px; border: 0; border-radius: 12px;" loading="lazy" onload="syncPrevEventIframePermissions(this)"></iframe>`;
       }
       if (!rawContent) return "";
 
@@ -2529,13 +2534,26 @@
       });
     }
 
+    const FRAME_IDS = {
+      our_rivals: "our-rivals-iframe",
+      prev_round: "prev-round-iframe",
+      prev_event: "prev-event-iframe"
+    };
 
     window.addEventListener("message", (event) => {
-      if (event.data && event.data.type === "scrollDashboardTop") {
+      const data = event?.data;
+      if (!data) return;
+      if (data.type === "scrollDashboardTop") {
         scrollPageTop();
         window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (data.type === "frameHeight" && data.frame && Number.isFinite(Number(data.height))) {
+        const frame = document.getElementById(FRAME_IDS[data.frame]);
+        if (frame) {
+          frame.style.height = `${Math.max(640, Number(data.height) + 24)}px`;
+        }
       }
     });
+
     function scrollPageTop() {
       const topEl = document.getElementById("page-top");
       if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2663,3 +2681,4 @@
   </script>
 </body>
 </html>
+
