@@ -110,21 +110,6 @@
     }
     .tag-role { color: var(--gold); }
     .tag-avg { color: var(--accent); }
-    .tag-trend-up {
-      background: rgba(74, 222, 128, 0.14);
-      color: var(--up);
-      border: 1px solid rgba(74, 222, 128, 0.28);
-    }
-    .tag-trend-down {
-      background: rgba(248, 113, 113, 0.14);
-      color: var(--down);
-      border: 1px solid rgba(248, 113, 113, 0.28);
-    }
-    .tag-trend-flat {
-      background: rgba(147, 164, 188, 0.14);
-      color: var(--muted);
-      border: 1px solid rgba(147, 164, 188, 0.25);
-    }
     .right { text-align: right; }
     .points { font-weight: 800; font-size: 16px; color: var(--gold); }
     .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
@@ -2430,8 +2415,7 @@
       const enriched = currentPlayers.map((p, idx) => ({
         ...p,
         _overallRank: idx + 1,
-        _avgScore: getPlayerAverage(p.username),
-        _trend: getRoundOverRoundTrend(p.username)
+        _avgScore: getPlayerAverage(p.username)
       }));
 
       const filtered = enriched.filter(p => {
@@ -2481,17 +2465,12 @@
       container.innerHTML = sorted.map((p, idx) => {
         const displayRank = sortBy === "points" ? p._overallRank : idx + 1;
         const avgScore = p._avgScore;
-        const trend = p._trend;
         const badges = (p.badges || "")
           .split(",")
           .map(b => b.trim())
           .filter(Boolean)
           .map(b => `<span class="tag">${escapeHtml(b)}</span>`)
           .join("");
-
-        const trendTag = trend
-          ? `<span class="tag tag-trend-${trend.direction}" title="Round 86 vs Round 85">${escapeHtml(trend.label)}</span>`
-          : "";
 
         const primaryMetric =
           sortBy === "avg"
@@ -2525,7 +2504,6 @@
                 </div>
                 <div class="meta">
                   ${p.roles ? `<span class="tag tag-role">${escapeHtml(p.roles)}</span>` : ""}
-                  ${trendTag}
                   ${p.team_power ? `<span class="tag">⚡ ${formatPoints(p.team_power)}</span>` : ""}
                   ${avgScore !== null ? `<span class="tag tag-avg">Avg: ${formatPoints(avgScore)}</span>` : ""}
                   ${sortBy !== "points" ? `<span class="tag">Pts: ${formatPoints(p.points)}</span>` : ""}
