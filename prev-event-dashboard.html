@@ -322,17 +322,17 @@
     <div class="dash-header">
       <div>
         <div class="dash-title">RELAX TOP 3 CLUB — PREVIOUS EVENT DASHBOARD</div>
-        <div class="dash-subtitle"><span id="event-range-sub">56 logged events (2026-08-13 to 2026-12-17) • Rankings, trends &amp; event details</span></div>
+        <div class="dash-subtitle"><span id="event-range-sub">57 logged events (2026-08-13 to 2026-12-19) • Rankings, trends &amp; event details</span></div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
-        <span class="event-pill" id="event-pill-count">56 EVENTS</span>
+        <span class="event-pill" id="event-pill-count">57 EVENTS</span>
         <button id="update-json-btn" type="button" class="top-btn hidden" onclick="toggleJsonEditor()">Update JSON</button>
       </div>
     </div>
 
     <div id="json-editor" class="json-box hidden">
-      <div class="panel-note">Paste a JSON array of event objects (<code>[{"date":"2026-12-15","rank":3,"total_score":830302814}]</code>) to update immediately:</div>
-      <textarea id="json-input" placeholder='[{"date": "2026-12-15", "rank": 3, "total_score": 830302814}]'></textarea>
+      <div class="panel-note">Paste a JSON array of event objects (<code>[{"date":"2026-12-19","rank":3,"total_score":2091094747}]</code>) to update immediately:</div>
+      <textarea id="json-input" placeholder='[{"date": "2026-12-19", "rank": 3, "total_score": 2091094747}]'></textarea>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="top-btn" onclick="applyJsonInput()">Apply JSON</button>
         <button type="button" class="top-btn" onclick="resetDefaultEvents()">Reset Default Events</button>
@@ -345,10 +345,10 @@
       <div class="controls-left">
         <input id="event-search" type="search" placeholder="Search date (e.g. 2026-11 or 12-06)..." oninput="renderAll()" />
         <select id="rank-filter" aria-label="Filter by rank" onchange="renderAll()">
-          <option value="all" selected>All Ranks (56)</option>
+          <option value="all" selected>All Ranks (57)</option>
           <option value="1">Rank 1 (14)</option>
           <option value="2">Rank 2 (25)</option>
-          <option value="3">Rank 3 (12)</option>
+          <option value="3">Rank 3 (13)</option>
           <option value="other">Outside Top 3 (5)</option>
         </select>
         <select id="event-sort" aria-label="Sort events" onchange="renderAll()">
@@ -397,6 +397,7 @@
 
   <script>
     const DEFAULT_EVENTS = [
+      { "date": "2026-12-19", "rank": 3, "total_score": 2091094747, "club_name": "RELAX TOP 3 CLUB!" },
       { "date": "2026-12-17", "rank": 2, "total_score": 3079299369, "club_name": "RELAX TOP 3 CLUB!" },
       { "date": "2026-12-15", "rank": 3, "total_score": 830302814 },
       { "date": "2026-12-07", "rank": 2, "total_score": 1721152746 },
@@ -580,7 +581,6 @@
         }
       });
 
-      const avgScore = eventsData.length ? totalScore / eventsData.length : 0;
       const latestEv = eventsData[0] || null;
       const latestTrend = latestEv ? trendMap.get(latestEv._id)?.delta : null;
 
