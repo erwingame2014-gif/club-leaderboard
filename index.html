@@ -609,6 +609,7 @@
     let importantMessages = [];
     let currentUser = null;
     let isAdmin = false;
+    let latestPrevEventStats = null;
 
     function slugifyPlayer(name) {
       return String(name || "")
@@ -1218,29 +1219,32 @@
       }
     }
 
-    function renderEventRankSummary(rows) {
-      const counts = { 1: 0, 2: 0, 3: 0 };
-      rows.forEach(item => {
-        const r = Number(item?.rank);
-        if (r === 1 || r === 2 || r === 3) {
-          counts[r] += 1;
-        }
-      });
-
+    function renderEventRankSummary(counts) {
       return `
         <div class="rank-stat-card">
           <div class="rank-stat-label">Rank 1</div>
-          <div class="rank-stat-value">${counts[1]}</div>
+          <div class="rank-stat-value">${counts.rank1}</div>
         </div>
         <div class="rank-stat-card">
           <div class="rank-stat-label">Rank 2</div>
-          <div class="rank-stat-value">${counts[2]}</div>
+          <div class="rank-stat-value">${counts.rank2}</div>
         </div>
         <div class="rank-stat-card">
           <div class="rank-stat-label">Rank 3</div>
-          <div class="rank-stat-value">${counts[3]}</div>
+          <div class="rank-stat-value">${counts.rank3}</div>
         </div>
       `;
+    }
+
+    function computeRankCountsFromRows(rows) {
+      const counts = { rank1: 0, rank2: 0, rank3: 0 };
+      rows.forEach(item => {
+        const r = Number(item?.rank);
+        if (r === 1) counts.rank1 += 1;
+        else if (r === 2) counts.rank2 += 1;
+        else if (r === 3) counts.rank3 += 1;
+      });
+      return counts;
     }
 
     function renderEventRankingsTable(rows) {
@@ -2246,10 +2250,14 @@
           ? (boardMessages[0]?.created_at || item.updated_at)
           : isImportantTab
             ? (importantMessages[0]?.created_at || item.updated_at)
-            : item.updated_at;
+            : (currentTab === "prev_event" && latestPrevEventStats?.latestDate)
+              ? latestPrevEventStats.latestDate
+              : item.updated_at;
 
         document.getElementById("section-updated").textContent = latestDate
-          ? "Updated " + new Date(latestDate).toLocaleDateString()
+          ? "Updated " + (typeof latestDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(latestDate)
+              ? latestDate
+              : new Date(latestDate).toLocaleDateString())
           : "";
 
         addMsgBtn.classList.toggle("hidden", !isInjuryTab);
@@ -2271,8 +2279,11 @@
         }
 
         const parsedArray = currentTab === "prev_event" ? tryParseJsonArray(item.content) : null;
-        if (parsedArray) {
-          summaryEl.innerHTML = renderEventRankSummary(parsedArray);
+        if (currentTab === "prev_event" && latestPrevEventStats) {
+          summaryEl.innerHTML = renderEventRankSummary(latestPrevEventStats);
+          summaryEl.classList.remove("hidden");
+        } else if (parsedArray) {
+          summaryEl.innerHTML = renderEventRankSummary(computeRankCountsFromRows(parsedArray));
           summaryEl.classList.remove("hidden");
         } else {
           summaryEl.innerHTML = "";
@@ -2650,6 +2661,26 @@
         const frame = document.getElementById(FRAME_IDS[data.frame]);
         if (frame) {
           frame.style.height = `${Math.max(640, Number(data.height) + 24)}px`;
+        }
+      } else if (data.type === "prevEventStats") {
+        latestPrevEventStats = {
+          rank1: Number(data.rank1) || 0,
+          rank2: Number(data.rank2) || 0,
+          rank3: Number(data.rank3) || 0,
+          total: Number(data.total) || 0,
+          latestDate: String(data.latestDate || "")
+        };
+        if (currentTab === "prev_event") {
+          const summaryEl = document.getElementById("rank-summary-bar");
+          if (summaryEl) {
+            summaryEl.innerHTML = renderEventRankSummary(latestPrevEventStats);
+            summaryEl.classList.remove("hidden");
+          }
+          const updatedEl = document.getElementById("section-updated");
+          const dbUpdated = sectionsData.prev_event?.updated_at;
+          if (updatedEl && latestPrevEventStats.latestDate && !dbUpdated) {
+            updatedEl.textContent = "Updated " + latestPrevEventStats.latestDate;
+          }
         }
       }
     });
