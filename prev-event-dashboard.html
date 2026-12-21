@@ -660,19 +660,44 @@
       }
     }
 
+    function broadcastStatsToParent(counts, otherCount, totalScore, dates) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: "prevEventStats",
+            total: eventsData.length,
+            rank1: counts[1],
+            rank2: counts[2],
+            rank3: counts[3],
+            top3: counts[1] + counts[2] + counts[3],
+            other: otherCount,
+            totalScore,
+            latestDate: dates.length ? dates[dates.length - 1] : ""
+          }, "*");
+        }
+      } catch (_e) {}
+    }
+
     function renderAll() {
       const totalEv = eventsData.length;
       const pillEl = document.getElementById("event-pill-count");
       if (pillEl) pillEl.textContent = `${totalEv} EVENTS`;
+      const dates = eventsData.map(e => String(e.date || "")).filter(Boolean).sort();
       const rangeSubEl = document.getElementById("event-range-sub");
       if (rangeSubEl && totalEv) {
-        const dates = eventsData.map(e => String(e.date || "")).filter(Boolean).sort();
         const spanText = dates.length > 1 ? ` (${dates[0]} to ${dates[dates.length - 1]})` : "";
         rangeSubEl.textContent = `${totalEv} logged events${spanText} • Rankings, trends & event details`;
       }
-      const c1 = eventsData.filter(e => Number(e.rank) === 1).length;
-      const c2 = eventsData.filter(e => Number(e.rank) === 2).length;
-      const c3 = eventsData.filter(e => Number(e.rank) === 3).length;
+      const counts = { 1: 0, 2: 0, 3: 0 };
+      let totalScore = 0;
+      eventsData.forEach(e => {
+        const r = Number(e.rank);
+        if (r === 1 || r === 2 || r === 3) counts[r] += 1;
+        totalScore += parseScore(e.total_score);
+      });
+      const c1 = counts[1];
+      const c2 = counts[2];
+      const c3 = counts[3];
       const cOther = eventsData.filter(e => ![1, 2, 3].includes(Number(e.rank))).length;
       const rf = document.getElementById("rank-filter");
       if (rf && rf.options.length >= 5) {
@@ -684,6 +709,7 @@
       }
       const trendMap = buildChronologicalTrendMap();
       renderKpis(trendMap);
+      broadcastStatsToParent(counts, cOther, totalScore, dates);
       const items = getFilteredAndSorted(trendMap);
       document.getElementById("event-count").textContent =
         items.length === eventsData.length
