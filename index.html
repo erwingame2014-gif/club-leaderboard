@@ -470,46 +470,14 @@
 
       <!-- Views -->
       <div id="view-members">
-        <div class="members-controls">
-          <div class="members-controls-top">
-            <div class="members-search-wrap">
-              <input
-                id="member-search-input"
-                type="search"
-                placeholder="Search player, role (GM/AGM), or badge..."
-                oninput="onMemberFilterChange()"
-                autocomplete="off"
-              />
-              <button
-                id="member-search-clear"
-                type="button"
-                class="members-clear-btn hidden"
-                aria-label="Clear search"
-                onclick="clearMemberSearch()"
-              >✕</button>
-            </div>
-            <select
-              id="member-sort-select"
-              class="members-sort-select"
-              aria-label="Sort players by"
-              onchange="onMemberFilterChange()"
-            >
-              <option value="points" selected>Sort: Total Points</option>
-              <option value="avg">Sort: Avg / Round</option>
-              <option value="power">Sort: Team Power</option>
-            </select>
-          </div>
-          <div class="members-controls-bottom">
-            <div class="role-filter-pills" id="member-role-pills">
-              <button type="button" class="role-pill active" data-role="ALL" onclick="setMemberRoleFilter('ALL')">All</button>
-              <button type="button" class="role-pill" data-role="GM" onclick="setMemberRoleFilter('GM')">GM</button>
-              <button type="button" class="role-pill" data-role="AGM" onclick="setMemberRoleFilter('AGM')">AGM</button>
-              <button type="button" class="role-pill" data-role="Member" onclick="setMemberRoleFilter('Member')">Member</button>
-            </div>
-            <span id="members-result-count" class="members-count-label"></span>
-          </div>
-        </div>
-        <div id="leaderboard-list"></div>
+        <iframe
+          id="members-iframe"
+          src="./members-dashboard.html"
+          title="RELAX TOP 3 CLUB — Members Dashboard"
+          style="width: 100%; min-height: 820px; border: 0; border-radius: 12px;"
+          loading="lazy"
+          onload="syncMembersIframe()"
+        ></iframe>
       </div>
 
       <div id="view-text-section" class="section-card hidden">
@@ -2678,6 +2646,7 @@
       });
 
       renderLeaderboard();
+      syncMembersIframe();
     }
 
     async function loadSections() {
@@ -2691,7 +2660,8 @@
     const FRAME_IDS = {
       our_rivals: "our-rivals-iframe",
       prev_round: "prev-round-iframe",
-      prev_event: "prev-event-iframe"
+      prev_event: "prev-event-iframe",
+      members: "members-iframe"
     };
 
     window.addEventListener("message", (event) => {
@@ -2700,6 +2670,8 @@
       if (data.type === "scrollDashboardTop") {
         scrollPageTop();
         window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (data.type === "membersReady" || data.type === "membersSync") {
+        syncMembersIframe();
       } else if (data.type === "frameHeight" && data.frame && Number.isFinite(Number(data.height))) {
         const frame = document.getElementById(FRAME_IDS[data.frame]);
         if (frame) {
@@ -2734,6 +2706,20 @@
       else window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function syncMembersIframe() {
+      const frame = document.getElementById("members-iframe");
+      if (!frame || !frame.contentWindow) return;
+      try {
+        frame.contentWindow.postMessage({
+          type: "membersData",
+          isAdmin: Boolean(isAdmin),
+          players: currentPlayers
+        }, "*");
+      } catch (_err) {
+        // Ignore cross-origin frame access errors if hosted separately
+      }
+    }
+
     function syncPrevEventIframePermissions(iframeEl) {
       const frame = iframeEl || document.getElementById("prev-event-iframe");
       if (!frame) return;
@@ -2762,6 +2748,7 @@
             ]);
             renderActiveTab();
             syncPrevEventIframePermissions();
+            syncMembersIframe();
           } else {
             lastLoadedUserId = null;
           }
