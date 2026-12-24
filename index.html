@@ -2489,6 +2489,7 @@
 
     function renderLeaderboard() {
       const container = document.getElementById("leaderboard-list");
+      if (!container) return;
       const countEl = document.getElementById("members-result-count");
       const searchInput = document.getElementById("member-search-input");
       const clearBtn = document.getElementById("member-search-clear");
@@ -2618,7 +2619,9 @@
 
       const container = document.getElementById("leaderboard-list");
       if (error) {
-        container.innerHTML = `<p style="color:#f87171;">Error loading scores: ${escapeHtml(error.message)}</p>`;
+        if (container) {
+          container.innerHTML = `<p style="color:#f87171;">Error loading scores: ${escapeHtml(error.message)}</p>`;
+        }
         return;
       }
 
