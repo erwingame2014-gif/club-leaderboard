@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RELAX TOP 3 CLUB — Members Dashboard</title>
   <style>
-    /* Design tokens matching the club's dark theme */
     :root {
       --bg: #0b111a;
       --card: #131c2b;
-      --card-elev: #172235;
-      --border: #223047;
+      --card-border: #223047;
       --text: #f3f6fa;
       --muted: #93a4bc;
       --gold: #f5b942;
@@ -19,146 +17,77 @@
       --down: #f87171;
       --badge-bg: #1e2d44;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.5;
-    }
-
-    .wrap {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    /* Top header */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+    .header-card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-
-    .title-row {
+    .header-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-
-    .title-row h1 {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-
-    .pill {
+    .round-pill {
       background: rgba(245, 185, 66, 0.14);
       color: var(--gold);
-      border: 1px solid rgba(245, 185, 66, 0.35);
-      border-radius: 999px;
-      padding: 3px 10px;
+      border: 1px solid rgba(245, 185, 66, 0.45);
       font-size: 11px;
       font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
+    .header-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
-    .subtitle {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 3px;
-    }
-
-    button {
-      background: var(--accent);
-      color: #071019;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: filter 0.15s ease;
-    }
-
-    button:hover {
-      filter: brightness(1.08);
-    }
-
-    button.secondary {
-      background: #25354e;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    /* Spotlight grid (no graphs) */
+    /* 3 spotlight categories side-by-side */
     .spotlight-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-
+    @media (max-width: 900px) {
+      .spotlight-grid { grid-template-columns: 1fr; }
+    }
     .spot-card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      gap: 12px;
     }
-
-    .spot-card:hover {
-      border-color: var(--gold);
-      transform: translateY(-1px);
-    }
-
-    .spot-label {
+    .spot-kicker {
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--accent);
+      margin-bottom: 6px;
     }
-
-    .spot-player {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--gold);
-      margin-top: 2px;
-    }
-
-    .spot-metric {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .spot-detail {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
+    .spot-winner { font-size: 21px; font-weight: 900; color: var(--gold); line-height: 1.15; }
+    .spot-metric { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 6px; }
+    .spot-sub { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
     .spot-runners {
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--card-border);
       padding-top: 10px;
       font-size: 12px;
       color: var(--muted);
@@ -166,630 +95,269 @@
       flex-direction: column;
       gap: 4px;
     }
+    .spot-runners strong { color: var(--text); }
+    .up { color: var(--up); font-weight: 800; }
+    .down { color: var(--down); font-weight: 800; }
 
-    .spot-runners strong {
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    /* Filter & sort bar */
+    /* Controls */
     .controls-card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-
-    .controls-top {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .search-wrap {
-      position: relative;
-      flex: 1 1 260px;
-    }
-
-    input[type="search"],
-    select {
+    .controls-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .search-wrap { position: relative; flex: 1 1 240px; }
+    input, select {
       width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--card-border);
       background: var(--bg);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-
-    input[type="search"] {
-      padding-right: 36px;
-    }
-
-    .clear-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
-      color: var(--muted);
-      padding: 4px 8px;
       font-size: 13px;
     }
-
-    .sort-select {
-      width: auto;
-      min-width: 220px;
-      font-weight: 700;
+    .search-wrap input { padding-right: 34px; }
+    .clear-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; color: var(--muted); border: none; cursor: pointer;
+      font-size: 14px; padding: 2px 6px;
     }
-
-    .controls-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+    .sort-select { width: auto; min-width: 170px; font-weight: 700; }
+    .controls-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--card-border);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
+    .pill.active { background: var(--accent); color: #071019; border-color: var(--accent); }
+    .count-label { font-size: 12px; color: var(--muted); font-weight: 700; }
 
-    .role-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .role-pill {
-      background: var(--bg);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .role-pill.active {
-      background: var(--accent);
-      color: #071019;
-      border-color: var(--accent);
-    }
-
-    .count-label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    /* Roster table */
+    /* Roster Table */
     .table-card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
       overflow: hidden;
     }
-
-    .table-scroll {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    thead th {
-      background: var(--badge-bg);
-      color: var(--gold);
-      text-align: left;
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    thead th.num,
-    tbody td.num {
-      text-align: right;
-    }
-
-    tbody tr {
-      border-bottom: 1px solid rgba(34, 48, 71, 0.65);
-      cursor: pointer;
-      transition: background 0.12s ease;
-    }
-
-    tbody tr:hover {
-      background: rgba(56, 189, 248, 0.08);
-    }
-
-    tbody td {
-      padding: 10px 12px;
-      white-space: nowrap;
-    }
-
-    .rank-badge {
-      display: inline-grid;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: #253349;
-      font-weight: 800;
-      font-size: 12px;
-    }
-
-    .rank-1 {
-      background: var(--gold);
-      color: #1b1404;
-    }
-
-    .player-cell {
-      font-weight: 700;
-      color: var(--text);
-    }
-
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: var(--badge-bg); }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--card-border); text-align: left; white-space: nowrap; }
+    th { color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.num, th.num { text-align: right; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
     .role-tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--badge-bg);
-      color: var(--muted);
+      display: inline-block; padding: 2px 7px; border-radius: 6px;
+      font-size: 11px; font-weight: 800; background: var(--badge-bg); color: var(--gold);
     }
-
-    .role-tag.GM,
-    .role-tag.AGM {
-      color: var(--gold);
-    }
-
-    .delta-up {
-      color: var(--up);
-      font-weight: 700;
-    }
-
-    .delta-down {
-      color: var(--down);
-      font-weight: 700;
-    }
-
-    .delta-flat {
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    /* Detail drawer / modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 8, 14, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 520px;
-      background: var(--card-elev);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--gold);
-    }
-
-    .modal-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .stat-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .stat-val {
-      font-size: 15px;
-      font-weight: 800;
-      margin-top: 3px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    @media (max-width: 820px) {
-      .spotlight-grid {
-        grid-template-columns: 1fr;
-      }
-      .sort-select {
-        width: 100%;
-      }
-    }
+    .empty { padding: 24px; text-align: center; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- Top Header -->
-    <header class="topbar">
+    <div class="header-card">
       <div>
-        <div class="title-row">
-          <h1>RELAX TOP 3 CLUB — Members Dashboard</h1>
-          <span class="pill">Round 89</span>
+        <div class="header-title">
+          <span>RELAX TOP 3 CLUB — Members Dashboard</span>
+          <span class="round-pill">Round 89</span>
         </div>
-        <p class="subtitle">Round 89 Spotlight, Roster &amp; Search</p>
+        <div class="header-sub">Round 89 Spotlight, Roster &amp; Search</div>
       </div>
-      <button type="button" class="secondary" onclick="backToMainApp()">Back to Main App</button>
-    </header>
+    </div>
 
-    <!-- 3 Spotlight Cards (No graphs) -->
-    <section class="spotlight-grid" aria-label="Round 89 Spotlight">
-      <!-- 1. MVP -->
-      <article class="spot-card" onclick="openPlayerModal('XMOH74X')">
+    <div class="spotlight-grid">
+      <div class="spot-card">
         <div>
-          <div class="spot-label">MVP — Highest Score Last Round</div>
-          <div class="spot-player">XMOH74X</div>
-          <div class="spot-metric">411,888,071 pts <span class="delta-up">(+351.5% vs R88)</span></div>
-          <p class="spot-detail">5,975,176,636 total across 70 rounds</p>
+          <div class="spot-kicker">MVP — Highest Score Last Round</div>
+          <div class="spot-winner">XMOH74X</div>
+          <div class="spot-metric">411,888,071 pts <span class="up">(+351.5% vs R88)</span></div>
+          <div class="spot-sub">5,975,176,636 total across 70 rounds</div>
         </div>
         <div class="spot-runners">
           <div>Runners-up: <strong>TEAMMISSOURI</strong> (411,392,351)</div>
           <div><strong>JESTER70</strong> (255,223,781)</div>
         </div>
-      </article>
+      </div>
 
-      <!-- 2. Most Improved -->
-      <article class="spot-card" onclick="openPlayerModal('DUTCH')">
+      <div class="spot-card">
         <div>
-          <div class="spot-label">Most Improved (R88 → R89 %)</div>
-          <div class="spot-player">DUTCH</div>
-          <div class="spot-metric"><span class="delta-up">+556.7%</span> (33,106,790 → 217,410,280)</div>
-          <p class="spot-detail">+184,303,490 gain · Min. 2 rounds</p>
+          <div class="spot-kicker">Most Improved (R88 &rarr; R89 %)</div>
+          <div class="spot-winner">DUTCH</div>
+          <div class="spot-metric"><span class="up">+556.7%</span> (33,106,790 &rarr; 217,410,280)</div>
+          <div class="spot-sub">+184,303,490 gain &middot; Min. 2 rounds</div>
         </div>
         <div class="spot-runners">
           <div>Abs. gain: <strong>TEAMMISSOURI</strong> (+345,094,461 / +520.5%)</div>
-          <div>Runners-up: <strong>XMOH74X</strong> (+351.5%) · <strong>JESTER70</strong> (+425.5%)</div>
+          <div>Runners-up: <strong>XMOH74X</strong> (+351.5%) &middot; <strong>JESTER70</strong> (+425.5%)</div>
         </div>
-      </article>
+      </div>
 
-      <!-- 3. Rookie of the Week -->
-      <article class="spot-card" onclick="openPlayerModal('ALLRISE1966UK')">
+      <div class="spot-card">
         <div>
-          <div class="spot-label">Rookie of the Week (≤ 10 Rounds)</div>
-          <div class="spot-player">ALLRISE1966UK</div>
-          <div class="spot-metric">101,239,430 in R89 <span class="delta-up">(First round)</span></div>
-          <p class="spot-detail">1 round played · Best in last 2 rounds</p>
+          <div class="spot-kicker">Rookie of the Week (&le; 10 Rounds)</div>
+          <div class="spot-winner">ALLRISE1966UK</div>
+          <div class="spot-metric">101,239,430 in R89 <span class="up">(First round)</span></div>
+          <div class="spot-sub">1 round played &middot; Best in last 2 rounds</div>
         </div>
         <div class="spot-runners">
           <div><strong>REMISCOTT</strong>: 69,080,660 in R89 (107,429,310 2-round sum)</div>
           <div><strong>PAPAPIEROGI</strong>: 35,113,910 best in last 2 rounds</div>
         </div>
-      </article>
-    </section>
+      </div>
+    </div>
 
-    <!-- Search, Role Filter & Sort Controls -->
-    <section class="controls-card" aria-label="Filter and Sort Roster">
+    <div class="controls-card">
       <div class="controls-top">
         <div class="search-wrap">
-          <input
-            id="search-input"
-            type="search"
-            placeholder="Search player, role (GM/AGM/Member), or badge..."
-            oninput="renderTable()"
-            autocomplete="off"
-          />
-          <button id="clear-btn" type="button" class="clear-btn hidden" onclick="clearSearch()" aria-label="Clear search">✕</button>
+          <input id="search-input" type="search" placeholder="Search player, role (GM/AGM), or badge..." oninput="renderTable()" autocomplete="off" />
+          <button id="clear-btn" class="clear-btn" type="button" aria-label="Clear search" onclick="clearSearch()" style="display:none;">&#10005;</button>
         </div>
-        <select id="sort-select" class="sort-select" onchange="renderTable()" aria-label="Sort members">
-          <option value="total" selected>Sort: Total Points</option>
-          <option value="avg">Sort: Avg / Round</option>
-          <option value="r89">Sort: Last Round (R89)</option>
-          <option value="pct">Sort: % Change (R88→R89)</option>
+        <select id="sort-select" class="sort-select" aria-label="Sort players" onchange="renderTable()">
+          <option value="points" selected>Sort: Total Points</option>
           <option value="power">Sort: Team Power</option>
+          <option value="name">Sort: Name (A-Z)</option>
         </select>
       </div>
       <div class="controls-bottom">
-        <div class="role-pills" id="role-pills">
-          <button type="button" class="role-pill active" data-role="ALL" onclick="setRole('ALL')">All</button>
-          <button type="button" class="role-pill" data-role="GM" onclick="setRole('GM')">GM</button>
-          <button type="button" class="role-pill" data-role="AGM" onclick="setRole('AGM')">AGM</button>
-          <button type="button" class="role-pill" data-role="Member" onclick="setRole('Member')">Member</button>
+        <div class="pills" id="role-pills">
+          <button class="pill active" type="button" data-role="ALL" onclick="setRole('ALL')">All</button>
+          <button class="pill" type="button" data-role="GM" onclick="setRole('GM')">GM</button>
+          <button class="pill" type="button" data-role="AGM" onclick="setRole('AGM')">AGM</button>
+          <button class="pill" type="button" data-role="Member" onclick="setRole('Member')">Member</button>
         </div>
-        <span id="count-label" class="count-label">45 players</span>
+        <div class="count-label" id="count-label">0 players</div>
       </div>
-    </section>
+    </div>
 
-    <!-- Members Roster Table -->
-    <section class="table-card" aria-label="Members Roster Table">
-      <div class="table-scroll">
+    <div class="table-card">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Rank</th>
+              <th class="num">#</th>
               <th>Player</th>
               <th>Role</th>
-              <th class="num">Power</th>
-              <th class="num">Last Round (R89)</th>
-              <th class="num">vs. R88</th>
-              <th class="num">Avg / Round</th>
+              <th class="num">Team Power</th>
               <th class="num">Total Points</th>
-              <th class="num">Rounds</th>
+              <th>Badges</th>
             </tr>
           </thead>
-          <tbody id="roster-tbody"></tbody>
+          <tbody id="roster-body">
+            <tr><td colspan="6" class="empty">Waiting for roster data from parent app...</td></tr>
+          </tbody>
         </table>
       </div>
-    </section>
-  </div>
-
-  <!-- Player Detail Modal -->
-  <div id="player-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-player-name" onclick="backdropClose(event)">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <div id="modal-player-name" class="modal-title">PLAYER</div>
-          <div id="modal-player-sub" class="modal-sub">Role · Rank</div>
-        </div>
-        <button type="button" class="secondary" onclick="closePlayerModal()">Close</button>
-      </div>
-      <div class="stat-grid" id="modal-stat-grid"></div>
-      <p id="modal-notes" class="spot-detail"></p>
     </div>
   </div>
 
   <script>
-    /**
-     * All 45 Round 89 roster players with accurate R89, R88, rounds played,
-     * average/round, and cumulative total points from the scoresheet.
-     */
-    const ROSTER_DATA = [
-      { player: "XMOH74X", role: "AGM", power: 21200, r89: 411888071, r88: 91229830, rounds: 70, avg: 85359666.2, total: 5975176636, badges: ["MVP", "Top Hitter"] },
-      { player: "TEAMMISSOURI", role: "AGM", power: 19800, r89: 411392351, r88: 66297890, rounds: 78, avg: 50150907.7, total: 3911770799, badges: ["Top Hitter"] },
-      { player: "BRADB19", role: "AGM", power: 19800, r89: 169799870, r88: 82455720, rounds: 83, avg: 39856146.7, total: 3308060180, badges: ["Top Hitter"] },
-      { player: "WJ6262", role: "Member", power: 17600, r89: 166769420, r88: 84251270, rounds: 46, avg: 60332813.0, total: 2775309400, badges: ["Top Hitter"] },
-      { player: "SKEV01", role: "Member", power: 18300, r89: 60218280, r88: 76080440, rounds: 75, avg: 35572472.3, total: 2667935420, badges: ["Top Hitter"] },
-      { player: "DUTCH", role: "Member", power: 17400, r89: 217410280, r88: 33106790, rounds: 89, avg: 29492127.3, total: 2624799330, badges: ["Most Improved"] },
-      { player: "GRAYBEARD", role: "Member", power: 16900, r89: 159216420, r88: 40943810, rounds: 89, avg: 27597462.5, total: 2456174165 },
-      { player: "SLAYER197200", role: "Member", power: 18100, r89: 65063790, r88: 72682470, rounds: 46, avg: 50333043.3, total: 2315319990 },
-      { player: "EXPOS1994", role: "Member", power: 17900, r89: 138292780, r88: 68633800, rounds: 37, avg: 55569383.5, total: 2056067190 },
-      { player: "THE REAL 606", role: "Member", power: 16200, r89: 100428090, r88: 43184240, rounds: 89, avg: 22325366.1, total: 1986957585 },
-      { player: "FVDES", role: "Member", power: 16800, r89: 104596000, r88: 44459620, rounds: 34, avg: 52762344.4, total: 1793919710 },
-      { player: "CASSINO-D", role: "Member", power: 16500, r89: 61741210, r88: 35766350, rounds: 48, avg: 32601499.0, total: 1564871950 },
-      { player: "SHAWN1974", role: "Member", power: 15600, r89: 48591240, r88: 44082320, rounds: 87, avg: 17800772.0, total: 1548667165 },
-      { player: "RAZNCANE 70", role: "Member", power: 16400, r89: 70611270, r88: 49867270, rounds: 44, avg: 35061759.1, total: 1542717400 },
-      { player: "JESTER70", role: "Member", power: 18900, r89: 255223781, r88: 48568870, rounds: 23, avg: 66868463.1, total: 1537974651 },
-      { player: "MADPLANTER15", role: "Member", power: 16600, r89: 68844280, r88: 61009040, rounds: 43, avg: 35654287.9, total: 1533134380 },
-      { player: "MAKINBETTS26", role: "Member", power: 15800, r89: 60554480, r88: 60691220, rounds: 76, avg: 19162479.3, total: 1456348425 },
-      { player: "SATURATEDDROUGHT3", role: "Member", power: 16300, r89: 72451560, r88: 31414740, rounds: 48, avg: 30259901.5, total: 1452475270 },
-      { player: "QUAN422", role: "Member", power: 16100, r89: 64127780, r88: 40812100, rounds: 47, avg: 30561397.9, total: 1436385700 },
-      { player: "UMFAN1909", role: "Member", power: 16700, r89: 108202400, r88: 24047770, rounds: 35, avg: 40154386.3, total: 1405403520 },
-      { player: "LAPEΡADA", role: "Member", power: 15500, r89: 36209200, r88: 32582850, rounds: 78, avg: 17684515.7, total: 1379392225 },
-      { player: "PHILLY 70", role: "Member", power: 15200, r89: 84570210, r88: 32977520, rounds: 82, avg: 16537567.9, total: 1356080570 },
-      { player: "MISSDODGEBALL927", role: "Member", power: 16900, r89: 245301011, r88: 45259960, rounds: 28, avg: 44646585.8, total: 1250104401 },
-      { player: "SWEETDJ23", role: "Member", power: 14800, r89: 47777080, r88: 41218700, rounds: 86, avg: 14478715.0, total: 1245169490 },
-      { player: "VLADDYPLAKATA", role: "Member", power: 15900, r89: 63638890, r88: 42474980, rounds: 41, avg: 29804067.6, total: 1221966770 },
-      { player: "F1REMAN1717", role: "Member", power: 14500, r89: 47451080, r88: 30404870, rounds: 85, avg: 13804651.2, total: 1173395355 },
-      { player: "STEELCITYCRUSH", role: "Member", power: 15700, r89: 60347290, r88: 32509380, rounds: 39, avg: 29122137.4, total: 1135763360 },
-      { player: "HARWOODOOO", role: "Member", power: 15400, r89: 72620680, r88: 43970580, rounds: 35, avg: 25026731.4, total: 875935600 },
-      { player: "HARTY", role: "Member", power: 16200, r89: 101496500, r88: 33640750, rounds: 21, avg: 41473855.8, total: 870950972 },
-      { player: "BIGPAPAPUMP76", role: "Member", power: 15100, r89: 63272420, r88: 22822920, rounds: 38, avg: 21807925.3, total: 828701160 },
-      { player: "ANGRYMANTIS", role: "Member", power: 14900, r89: 22217070, r88: 21127620, rounds: 21, avg: 24347674.3, total: 511301160 },
-      { player: "JEFF496497", role: "Member", power: 14700, r89: 22988300, r88: 30045410, rounds: 22, avg: 22863855.5, total: 503004820 },
-      { player: "FUNGOBOMBZ", role: "Member", power: 14600, r89: 31306210, r88: 19081540, rounds: 22, avg: 21939643.6, total: 482672160 },
-      { player: "CRAINE88 88", role: "Member", power: 14300, r89: 30545820, r88: 15161390, rounds: 21, avg: 21156980.5, total: 444296590 },
-      { player: "TWRIGHT", role: "Member", power: 14400, r89: 37796150, r88: 37267050, rounds: 21, avg: 18671893.3, total: 392109760 },
-      { player: "CHICAG055", role: "Member", power: 17100, r89: 72438640, r88: 61440170, rounds: 6, avg: 64890290.0, total: 389341740 },
-      { player: "DARTHMILO", role: "Member", power: 17000, r89: 75786410, r88: 69016530, rounds: 6, avg: 64416551.7, total: 386499310 },
-      { player: "DONTWORRYBEHAPPY", role: "Member", power: 16000, r89: 106610030, r88: 28723620, rounds: 8, avg: 47189342.5, total: 377514740 },
-      { player: "FLACOTRXPZ", role: "Member", power: 14200, r89: 61235970, r88: 30499160, rounds: 10, avg: 28477861.0, total: 284778610 },
-      { player: "DODGERSQUILLAMI", role: "Member", power: 15300, r89: 40522540, r88: 34733120, rounds: 6, avg: 35589276.7, total: 213535660 },
-      { player: "CHUMBLERCAT9", role: "Member", power: 14500, r89: 44116430, r88: 30186630, rounds: 8, avg: 26462180.0, total: 211697440 },
-      { player: "REMISCOTT", role: "Member", power: 16400, r89: 69080660, r88: 38348650, rounds: 3, avg: 48818956.7, total: 146456870, badges: ["Rookie Runner-Up"] },
-      { player: "PAPAPIEROGI", role: "Member", power: 15000, r89: 33633560, r88: 35113910, rounds: 4, avg: 35244367.5, total: 140977470, badges: ["Rookie"] },
-      { player: "DARTHVADERXP9", role: "Member", power: 13800, r89: 24634810, r88: 22164630, rounds: 8, avg: 16084305.0, total: 128674440 },
-      { player: "ALLRISE1966UK", role: "Member", power: 16800, r89: 101239430, r88: null, rounds: 1, avg: 101239430.0, total: 101239430, badges: ["Rookie of the Week"] }
-    ];
+    let players = [];
+    let roleFilter = "ALL";
 
-    let activeRole = "ALL";
-
-    // Assign overall rank by cumulative total points
-    const OVERALL_RANKS = new Map(
-      [...ROSTER_DATA]
-        .sort((a, b) => b.total - a.total)
-        .map((row, idx) => [row.player, idx + 1])
-    );
-
-    function fmtNum(n) {
-      return Number(n || 0).toLocaleString();
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function computePctChange(r89, r88) {
-      if (r88 === null || r88 === undefined || r88 <= 0) return null;
-      return ((r89 - r88) / r88) * 100;
+    function fmtNum(n) {
+      const num = Number(n) || 0;
+      return num.toLocaleString();
     }
 
     function setRole(role) {
-      activeRole = role;
-      document.querySelectorAll("#role-pills .role-pill").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.role === role);
+      roleFilter = role;
+      document.querySelectorAll("#role-pills .pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.role === role);
       });
       renderTable();
     }
 
     function clearSearch() {
-      const el = document.getElementById("search-input");
-      el.value = "";
-      el.focus();
+      const inp = document.getElementById("search-input");
+      inp.value = "";
+      inp.focus();
       renderTable();
     }
 
     function renderTable() {
       const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
       const sortBy = document.getElementById("sort-select").value;
-      const clearBtn = document.getElementById("clear-btn");
-      clearBtn.classList.toggle("hidden", q.length === 0);
+      document.getElementById("clear-btn").style.display = q ? "block" : "none";
 
-      const enriched = ROSTER_DATA.map(p => ({
-        ...p,
-        overallRank: OVERALL_RANKS.get(p.player) || 0,
-        pctChange: computePctChange(p.r89, p.r88)
-      }));
+      const ranked = [...players]
+        .sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0))
+        .map((p, i) => ({ ...p, _rank: i + 1 }));
 
-      const filtered = enriched.filter(p => {
-        if (activeRole !== "ALL" && p.role !== activeRole) return false;
-        if (!q) return true;
-        const hay = [p.player, p.role, ...(p.badges || [])].join(" ").toLowerCase();
-        return hay.includes(q);
-      });
-
-      filtered.sort((a, b) => {
-        if (sortBy === "avg") return b.avg - a.avg;
-        if (sortBy === "r89") return b.r89 - a.r89;
-        if (sortBy === "pct") {
-          const pa = a.pctChange === null ? -Infinity : a.pctChange;
-          const pb = b.pctChange === null ? -Infinity : b.pctChange;
-          return pb - pa;
+      const filtered = ranked.filter(p => {
+        if (roleFilter !== "ALL") {
+          const r = String(p.roles || "Member").trim().toLowerCase();
+          if (r !== roleFilter.toLowerCase()) return false;
         }
-        if (sortBy === "power") return b.power - a.power;
-        return b.total - a.total;
+        if (!q) return true;
+        return [p.username, p.roles, p.badges].join(" ").toLowerCase().includes(q);
       });
+
+      if (sortBy === "power") {
+        filtered.sort((a, b) => (Number(b.team_power) || 0) - (Number(a.team_power) || 0));
+      } else if (sortBy === "name") {
+        filtered.sort((a, b) => String(a.username || "").localeCompare(String(b.username || "")));
+      }
 
       document.getElementById("count-label").textContent =
-        filtered.length === ROSTER_DATA.length
-          ? `${ROSTER_DATA.length} players`
-          : `Showing ${filtered.length} of ${ROSTER_DATA.length} players`;
+        filtered.length === players.length
+          ? `${players.length} players`
+          : `Showing ${filtered.length} of ${players.length}`;
 
-      const tbody = document.getElementById("roster-tbody");
+      const tbody = document.getElementById("roster-body");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">No players match your filter.</td></tr>`;
-        emitFrameHeight();
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">No matching players found.</td></tr>`;
+        postHeight();
         return;
       }
 
-      tbody.innerHTML = filtered.map((p, i) => {
-        const displayRank = sortBy === "total" && activeRole === "ALL" && !q ? p.overallRank : i + 1;
-        let vsHtml = `<span class="delta-flat">New</span>`;
-        if (p.pctChange !== null) {
-          const sign = p.pctChange > 0 ? "+" : "";
-          const cls = p.pctChange > 0 ? "delta-up" : p.pctChange < 0 ? "delta-down" : "delta-flat";
-          vsHtml = `<span class="${cls}">${sign}${p.pctChange.toFixed(1)}%</span>`;
-        }
+      tbody.innerHTML = filtered.map(p => `
+        <tr>
+          <td class="num">${p._rank}</td>
+          <td><strong>${esc(p.username)}</strong></td>
+          <td><span class="role-tag">${esc(p.roles || "Member")}</span></td>
+          <td class="num">${fmtNum(p.team_power)}</td>
+          <td class="num"><strong>${fmtNum(p.points)}</strong></td>
+          <td>${esc(p.badges || "")}</td>
+        </tr>
+      `).join("");
 
-        return `
-          <tr onclick="openPlayerModal('${p.player.replace(/'/g, "\\'")}')">
-            <td><span class="rank-badge ${p.overallRank === 1 ? "rank-1" : ""}">${displayRank}</span></td>
-            <td class="player-cell">${p.player}</td>
-            <td><span class="role-tag ${p.role}">${p.role}</span></td>
-            <td class="num">${fmtNum(p.power)}</td>
-            <td class="num" style="color:var(--gold); font-weight:700;">${fmtNum(p.r89)}</td>
-            <td class="num">${vsHtml}</td>
-            <td class="num" style="color:var(--accent);">${fmtNum(Math.round(p.avg))}</td>
-            <td class="num" style="font-weight:700;">${fmtNum(p.total)}</td>
-            <td class="num">${p.rounds}</td>
-          </tr>
-        `;
-      }).join("");
-
-      emitFrameHeight();
+      postHeight();
     }
 
-    function openPlayerModal(playerName) {
-      const p = ROSTER_DATA.find(item => item.player === playerName);
-      if (!p) return;
-      const rank = OVERALL_RANKS.get(p.player) || "-";
-      const pct = computePctChange(p.r89, p.r88);
-      const pctText = pct === null ? "First Round (New)" : `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
-      const deltaAbs = p.r88 === null ? "N/A" : `${(p.r89 - p.r88) >= 0 ? "+" : ""}${fmtNum(p.r89 - p.r88)}`;
-
-      document.getElementById("modal-player-name").textContent = p.player;
-      document.getElementById("modal-player-sub").textContent = `${p.role} · Overall Rank #${rank}`;
-      document.getElementById("modal-stat-grid").innerHTML = `
-        <div class="stat-box"><div class="stat-label">Last Round (R89)</div><div class="stat-val" style="color:var(--gold);">${fmtNum(p.r89)}</div></div>
-        <div class="stat-box"><div class="stat-label">Previous Round (R88)</div><div class="stat-val">${p.r88 === null ? "—" : fmtNum(p.r88)}</div></div>
-        <div class="stat-box"><div class="stat-label">% Change (R88 → R89)</div><div class="stat-val ${pct !== null && pct >= 0 ? "delta-up" : pct !== null ? "delta-down" : ""}">${pctText}</div></div>
-        <div class="stat-box"><div class="stat-label">Point Delta</div><div class="stat-val">${deltaAbs}</div></div>
-        <div class="stat-box"><div class="stat-label">Avg / Round</div><div class="stat-val" style="color:var(--accent);">${fmtNum(Math.round(p.avg))}</div></div>
-        <div class="stat-box"><div class="stat-label">Rounds Played</div><div class="stat-val">${p.rounds}</div></div>
-        <div class="stat-box" style="grid-column: 1 / -1;"><div class="stat-label">Total Points</div><div class="stat-val">${fmtNum(p.total)}</div></div>
-      `;
-      document.getElementById("modal-notes").textContent =
-        p.badges && p.badges.length ? `Spotlight / Badges: ${p.badges.join(", ")}` : "Click outside or Close to dismiss.";
-      document.getElementById("player-modal").classList.add("open");
-    }
-
-    function closePlayerModal() {
-      document.getElementById("player-modal").classList.remove("open");
-    }
-
-    function backdropClose(e) {
-      if (e.target.id === "player-modal") closePlayerModal();
-    }
-
-    function backToMainApp() {
+    function postHeight() {
+      const h = document.documentElement.scrollHeight || document.body.scrollHeight || 820;
       try {
-        window.parent?.postMessage({ type: "scrollDashboardTop" }, "*");
-      } catch (_err) {}
-      window.scrollTo({ top: 0, behavior: "smooth" });
+        window.parent?.postMessage({ type: "frameHeight", frame: "members", height: h }, "*");
+      } catch (_e) {}
     }
 
-    function emitFrameHeight() {
-      try {
-        const height = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-        window.parent?.postMessage({ type: "frameHeight", frame: "members", height }, "*");
-      } catch (_err) {}
-    }
-
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(() => emitFrameHeight());
-      ro.observe(document.body);
-    }
+    window.addEventListener("message", (event) => {
+      const data = event?.data;
+      if (!data) return;
+      if (data.type === "membersData" && Array.isArray(data.players)) {
+        players = data.players;
+        renderTable();
+      }
+    });
 
     window.addEventListener("DOMContentLoaded", () => {
-      renderTable();
-      emitFrameHeight();
+      try {
+        window.parent?.postMessage({ type: "membersReady" }, "*");
+      } catch (_e) {}
+      postHeight();
     });
   </script>
 </body>
