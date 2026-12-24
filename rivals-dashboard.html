@@ -270,18 +270,18 @@
   <div class="hero-banner">
     <div>
       <h1 class="hero-title">Relax Top 3 Club — Rivals Dashboard</h1>
-      <div class="hero-sub">62 logged matchups · Click any rival club name to view scores per round &amp; trends</div>
+      <div class="hero-sub">63 logged matchups · Click any rival club name to view scores per round &amp; trends</div>
     </div>
     <div class="hero-pills">
-      <span class="pill-gold">62 MATCHUPS</span>
+      <span class="pill-gold">63 MATCHUPS</span>
     </div>
   </div>
 
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Club Wins (#1)</div><div class="value">14</div><div class="sub">First-place finishes</div></div>
-    <div class="kpi"><div class="label">Top-3 Finishes</div><div class="value">54</div><div class="sub">Podium placements</div></div>
+    <div class="kpi"><div class="label">Top-3 Finishes</div><div class="value">55</div><div class="sub">Podium placements</div></div>
     <div class="kpi"><div class="label">Avg Club Score</div><div class="value">1.19B</div><div class="sub">Per logged matchup</div></div>
-    <div class="kpi"><div class="label">Peak Club Score</div><div class="value">3.08B</div><div class="sub">Best single matchup</div></div>
+    <div class="kpi"><div class="label">Peak Club Score</div><div class="value">4.47B</div><div class="sub">Best single matchup</div></div>
   </div>
 
   <div class="breakdown-card hidden" id="rivalBreakdownCard" aria-live="polite">
@@ -363,6 +363,7 @@
 
 <script>
 const shots = [
+  {"entry_num": 63, "screenshot": "Screenshot_20261223_182723_Baseball Hits.jpg", "event_type": "Majors: Top Clubs", "user_club_label": null, "user_rank": 3, "user_score": 4469240821, "standings": [{"rank": 1, "club": "SMOKE", "score": 8137025233, "is_user_club": false}, {"rank": 2, "club": "- 1 GLOVE 1 LOVE -", "score": 8020728367, "is_user_club": false}, {"rank": 4, "club": "ACES.", "score": 2159830286, "is_user_club": false}, {"rank": 5, "club": "LEGEND DAIRY", "score": 1644712125, "is_user_club": false}, {"rank": 6, "club": "DIAMOND DYNASTY", "score": 1263170304, "is_user_club": false}, {"rank": 7, "club": "GRIFFEYJR", "score": 544458752, "is_user_club": false}, {"rank": 8, "club": "SON OF PITCHES BD", "score": 252412751, "is_user_club": false}, {"rank": 9, "club": "OLE GA FOLKS", "score": 164382971, "is_user_club": false}, {"rank": 10, "club": "WHITE SOX", "score": 163753221, "is_user_club": false}]},
   {"entry_num": 62, "screenshot": "35b0c96e-b2eb-4154-ba7c-f16a94cd8e76-1_all_25822.jpg", "event_type": "Prime Event", "user_club_label": null, "user_rank": null, "user_score": null, "standings": [{"rank": 2, "club": "DIAMOND CUTTERS", "score": 1548012566, "is_user_club": false}, {"rank": 3, "club": "BREADMEN", "score": 777915853, "is_user_club": false}, {"rank": 4, "club": "COOPERSTOWN LL", "score": 577925023, "is_user_club": false}, {"rank": 5, "club": "SALTYDWALKS DOGPOUND", "score": 325814592, "is_user_club": false}, {"rank": 6, "club": "DOWHATUCAN", "score": 152786371, "is_user_club": false}, {"rank": 7, "club": "SHOHAI O MOMMY", "score": 145489481, "is_user_club": false}, {"rank": 8, "club": "USUAL SUSPECTS", "score": 142349501, "is_user_club": false}, {"rank": 9, "club": "GAMERS AND WINNERS", "score": 128456121, "is_user_club": false}, {"rank": 10, "club": "ATL BRAVES", "score": 127806681, "is_user_club": false}]},
   {"entry_num": 61, "screenshot": "Screenshot_20261219_182917_Baseball Hits.jpg", "event_type": "Majors: Top Clubs", "user_club_label": null, "user_rank": 3, "user_score": 2091094747, "standings": [{"rank": 1, "club": "DIRTY 52", "score": 5094169144, "is_user_club": false}, {"rank": 2, "club": "SMOK4", "score": 3670157361, "is_user_club": false}, {"rank": 4, "club": "CLUTCH BUNTZ", "score": 1029582984, "is_user_club": false}, {"rank": 5, "club": "ACES AA", "score": 663667293, "is_user_club": false}, {"rank": 6, "club": "DA WAGON", "score": 417136472, "is_user_club": false}, {"rank": 7, "club": "FOR LOVE OF THE GAME", "score": 118939411, "is_user_club": false}, {"rank": 8, "club": "CHI CITY BLUES", "score": 102484911, "is_user_club": false}, {"rank": 9, "club": "BENNYZ BALLERZ", "score": 89635221, "is_user_club": false}, {"rank": 10, "club": "ANYTHING GOES", "score": 78460631, "is_user_club": false}]},
   {"entry_num": 1, "screenshot": "1000018204.jpg", "event_type": "Club Event", "user_club_label": "RELAX TOP 3 CLUB!", "user_rank": 2, "user_score": 3079299369, "standings": [{"rank": 1, "club": "THE STANDARD", "score": 3598030899, "is_user_club": false}, {"rank": 2, "club": "RELAX TOP 3 CLUB!", "score": 3079299369, "is_user_club": true}, {"rank": 3, "club": "BREAKAWAY", "score": 2775789169, "is_user_club": false}, {"rank": 4, "club": "THIRD BASE COACH", "score": 209768461, "is_user_club": false}, {"rank": 5, "club": "89WORLDCHAMPS", "score": 204485191, "is_user_club": false}, {"rank": 6, "club": "CUP OF COFFEE", "score": 169407421, "is_user_club": false}, {"rank": 7, "club": "MILK DUDS", "score": 76331401, "is_user_club": false}, {"rank": 8, "club": "BREWERS11", "score": 29095810, "is_user_club": false}, {"rank": 9, "club": "HEAVY LUMBER", "score": 24348430, "is_user_club": false}, {"rank": 10, "club": "DADS WITH JOBS", "score": 19064420, "is_user_club": false}]},
@@ -542,7 +543,7 @@ function render() {
 
     const summary = shot.user_club_label
       ? `${shot.user_club_label} #${shot.user_rank} — ${fmt(shot.user_score)}`
-      : (shot.entry_num === 62 ? "Prime Event · 2026-12-22 (Relax Top 3 Club! in Previous Event)" : (shot.entry_num === 61 ? "Majors: Top Clubs · 2026-12-19" : "User club not visible in screenshot"));
+      : (shot.entry_num === 63 ? "Majors: Top Clubs · 2026-12-23 (Relax Top 3 Club! excluded)" : (shot.entry_num === 62 ? "Prime Event · 2026-12-22 (Relax Top 3 Club! in Previous Event)" : (shot.entry_num === 61 ? "Majors: Top Clubs · 2026-12-19" : "User club not visible in screenshot")));
 
     const card = document.createElement("div");
     card.className = "shot-card";
@@ -627,3 +628,4 @@ renderRivals();
 </script>
 </body>
 </html>
+
