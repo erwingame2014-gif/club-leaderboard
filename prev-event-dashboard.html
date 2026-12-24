@@ -1,6 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RELAX TOP 3 CLUB — Previous Event Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b111a;
+      --card: #131c2b;
+      --card-2: #182438;
+      --border: #223047;
+      --text: #f3f6fa;
+      --muted: #93a4bc;
+      --gold: #f5b942;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.45; }
+    .dash-wrap { max-width: 1120px; margin: 0 auto; }
+    .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding: 14px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .dash-title { font-size: 18px; font-weight: 800; letter-spacing: 0.02em; }
+    .dash-subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .event-pill { background: rgba(245, 185, 66, 0.14); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35); font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .controls-bar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .controls-left { display: flex; gap: 10px; flex: 1 1 340px; flex-wrap: wrap; }
+    input[type="search"], select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 13px; }
+    input[type="search"] { flex: 1 1 180px; min-width: 160px; }
+    select { font-weight: 700; cursor: pointer; }
+    .count-text { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .main-grid { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 14px; margin-bottom: 14px; align-items: start; }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; scroll-margin-top: 16px; }
+    .top-btn { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .top-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .panel-title { font-size: 15px; font-weight: 800; }
+    .panel-note { font-size: 12px; color: var(--muted); }
+    .table-wrap { max-height: 430px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { position: sticky; top: 0; background: #1a263a; color: var(--gold); text-align: left; font-size: 12px; z-index: 1; white-space: nowrap; }
+    th.num, td.num { text-align: right; white-space: nowrap; }
+    tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+    tbody tr.selected-row { background: rgba(245, 185, 66, 0.16); }
+    .rank-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(56, 189, 248, 0.14); color: var(--accent); }
+    .rank-badge.podium-1 { background: rgba(245, 185, 66, 0.22); color: var(--gold); }
+    .rank-badge.podium-2, .rank-badge.podium-3 { background: rgba(74, 222, 128, 0.16); color: var(--green); }
+    .trend-up { color: var(--green); font-weight: 700; }
+    .trend-down { color: var(--red); font-weight: 700; }
+    .trend-flat { color: var(--muted); font-weight: 700; }
+    .trend-pill { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+    .trend-pill.up { background: rgba(74, 222, 128, 0.14); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.28); }
+    .trend-pill.down { background: rgba(248, 113, 113, 0.14); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.28); }
+    .trend-pill.flat { background: rgba(147, 164, 188, 0.14); color: var(--muted); border: 1px solid rgba(147, 164, 188, 0.25); }
+    .detail-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .detail-title { font-size: 16px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+    .detail-meta { font-size: 12px; color: var(--muted); }
+    .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .stat-row:last-child { border-bottom: none; }
+    .json-box { margin-top: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .json-box textarea { width: 100%; min-height: 92px; margin-top: 8px; margin-bottom: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="event-dash-top" class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">RELAX TOP 3 CLUB — PREVIOUS EVENT DASHBOARD</div>
+        <div class="dash-subtitle"><span id="event-range-sub">58 logged events (2026-08-13 to 2026-12-22) • Rankings, trends &amp; event details</span></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="event-pill" id="event-pill-count">58 EVENTS</span>
+        <button id="update-json-btn" type="button" class="top-btn hidden" onclick="toggleJsonEditor()">Update JSON</button>
+      </div>
+    </div>
+
+    <div id="json-editor" class="json-box hidden">
+      <div class="panel-note">Paste a JSON array of event objects (<code>[{"date":"2026-12-22","rank":1,"total_score":2058826336}]</code>) to update immediately:</div>
+      <textarea id="json-input"></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="top-btn" onclick="applyJsonInput()">Apply JSON</button>
+        <button type="button" class="top-btn" onclick="resetDefaultEvents()">Reset Default Events</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="event-kpis"></div>
+
+    <div class="controls-bar">
+      <div class="controls-left">
+        <input id="event-search" type="search" placeholder="Search date (e.g. 2026-11 or 12-22)..." oninput="renderAll()" />
+        <select id="rank-filter" aria-label="Filter by rank" onchange="renderAll()">
+          <option value="all" selected>All Ranks (58)</option>
+          <option value="1">Rank 1 (15)</option>
+          <option value="2">Rank 2 (25)</option>
+          <option value="3">Rank 3 (13)</option>
+          <option value="other">Outside Top 3 (5)</option>
+        </select>
+        <select id="event-sort" aria-label="Sort events" onchange="renderAll()">
+          <option value="date_desc" selected>Sort: Newest First</option>
+          <option value="score_desc">Sort: Highest Score</option>
+          <option value="rank_asc">Sort: Best Rank (1 → N)</option>
+          <option value="trend_desc">Sort: Trend vs. Prev (%)</option>
+        </select>
+      </div>
+      <div class="count-text" id="event-count"></div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel" id="event-list-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Logged Events</div>
+            <div class="panel-note">Click any event row to inspect details</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>Date</th>
+                <th class="num">Rank</th>
+                <th class="num">Total Score</th>
+                <th class="num">vs. Prev</th>
+              </tr>
+            </thead>
+            <tbody id="event-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="event-detail-panel">
+        <div class="panel-header">
+          <div class="panel-title">Selected Event Details</div>
+          <button type="button" class="top-btn" onclick="scrollToTop()">Back to Top</button>
+        </div>
+        <div id="event-detail-body"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_EVENTS = [
-      { "date": "2026-12-23", "rank": 3, "total_score": 4469240821, "club_name": "RELAX TOP 3 CLUB!", "event_type": "Majors: Top Clubs" },
+      { "date": "2026-12-23", "rank": 3, "total_score": 4469240821 },
       { "date": "2026-12-22", "rank": 1, "total_score": 2058826336, "club_name": "RELAX TOP 3 CLUB!", "event_type": "Prime Event" },
       { "date": "2026-12-19", "rank": 3, "total_score": 2091094747, "club_name": "RELAX TOP 3 CLUB!" },
       { "date": "2026-12-17", "rank": 2, "total_score": 3079299369, "club_name": "RELAX TOP 3 CLUB!" },
@@ -254,4 +407,5 @@
     applyFrameAdminUi();
     renderAll();
   </script>
-
+</body>
+</html>
