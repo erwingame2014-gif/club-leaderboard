@@ -470,6 +470,14 @@
 
       <!-- Views -->
       <div id="view-members">
+        <iframe
+          id="members-iframe"
+          src="./members-dashboard.html"
+          title="RELAX TOP 3 CLUB — Members Dashboard"
+          style="width: 100%; min-height: 820px; border: 0; border-radius: 12px; margin-bottom: 14px;"
+          loading="lazy"
+          onload="syncMembersIframe()"
+        ></iframe>
         <div class="members-controls">
           <div class="members-controls-top">
             <div class="members-search-wrap">
@@ -2741,7 +2749,18 @@
       else window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function syncMembersIframe() { /* card layout active */ }
+    function syncMembersIframe(iframeEl) {
+      const frame = iframeEl || document.getElementById("members-iframe");
+      if (!frame) return;
+      try {
+        frame.contentWindow?.postMessage(
+          { type: "membersData", players: Array.isArray(currentPlayers) ? currentPlayers : [] },
+          "*"
+        );
+      } catch (_err) {
+        // Ignore cross-origin frame access errors if hosted separately
+      }
+    }
 
     function syncPrevEventIframePermissions(iframeEl) {
       const frame = iframeEl || document.getElementById("prev-event-iframe");
