@@ -211,154 +211,18 @@
       </div>
     </div>
 
-    <div class="controls-card">
-      <div class="controls-top">
-        <div class="search-wrap">
-          <input id="search-input" type="search" placeholder="Search player, role (GM/AGM), or badge..." oninput="renderTable()" autocomplete="off" />
-          <button id="clear-btn" class="clear-btn" type="button" aria-label="Clear search" onclick="clearSearch()" style="display:none;">&#10005;</button>
-        </div>
-        <select id="sort-select" class="sort-select" aria-label="Sort players" onchange="renderTable()">
-          <option value="points" selected>Sort: Total Points</option>
-          <option value="power">Sort: Team Power</option>
-          <option value="name">Sort: Name (A-Z)</option>
-        </select>
       </div>
-      <div class="controls-bottom">
-        <div class="pills" id="role-pills">
-          <button class="pill active" type="button" data-role="ALL" onclick="setRole('ALL')">All</button>
-          <button class="pill" type="button" data-role="GM" onclick="setRole('GM')">GM</button>
-          <button class="pill" type="button" data-role="AGM" onclick="setRole('AGM')">AGM</button>
-          <button class="pill" type="button" data-role="Member" onclick="setRole('Member')">Member</button>
-        </div>
-        <div class="count-label" id="count-label">0 players</div>
-      </div>
-    </div>
-
-    <div class="table-card">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th class="num">#</th>
-              <th>Player</th>
-              <th>Role</th>
-              <th class="num">Team Power</th>
-              <th class="num">Total Points</th>
-              <th>Badges</th>
-            </tr>
-          </thead>
-          <tbody id="roster-body">
-            <tr><td colspan="6" class="empty">Waiting for roster data from parent app...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
 
   <script>
-    let players = [];
-    let roleFilter = "ALL";
-
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function fmtNum(n) {
-      const num = Number(n) || 0;
-      return num.toLocaleString();
-    }
-
-    function setRole(role) {
-      roleFilter = role;
-      document.querySelectorAll("#role-pills .pill").forEach(b => {
-        b.classList.toggle("active", b.dataset.role === role);
-      });
-      renderTable();
-    }
-
-    function clearSearch() {
-      const inp = document.getElementById("search-input");
-      inp.value = "";
-      inp.focus();
-      renderTable();
-    }
-
-    function renderTable() {
-      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
-      const sortBy = document.getElementById("sort-select").value;
-      document.getElementById("clear-btn").style.display = q ? "block" : "none";
-
-      const ranked = [...players]
-        .sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0))
-        .map((p, i) => ({ ...p, _rank: i + 1 }));
-
-      const filtered = ranked.filter(p => {
-        if (roleFilter !== "ALL") {
-          const r = String(p.roles || "Member").trim().toLowerCase();
-          if (r !== roleFilter.toLowerCase()) return false;
-        }
-        if (!q) return true;
-        return [p.username, p.roles, p.badges].join(" ").toLowerCase().includes(q);
-      });
-
-      if (sortBy === "power") {
-        filtered.sort((a, b) => (Number(b.team_power) || 0) - (Number(a.team_power) || 0));
-      } else if (sortBy === "name") {
-        filtered.sort((a, b) => String(a.username || "").localeCompare(String(b.username || "")));
-      }
-
-      document.getElementById("count-label").textContent =
-        filtered.length === players.length
-          ? `${players.length} players`
-          : `Showing ${filtered.length} of ${players.length}`;
-
-      const tbody = document.getElementById("roster-body");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty">No matching players found.</td></tr>`;
-        postHeight();
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(p => `
-        <tr>
-          <td class="num">${p._rank}</td>
-          <td><strong>${esc(p.username)}</strong></td>
-          <td><span class="role-tag">${esc(p.roles || "Member")}</span></td>
-          <td class="num">${fmtNum(p.team_power)}</td>
-          <td class="num"><strong>${fmtNum(p.points)}</strong></td>
-          <td>${esc(p.badges || "")}</td>
-        </tr>
-      `).join("");
-
-      postHeight();
-    }
-
     function postHeight() {
-      const h = document.documentElement.scrollHeight || document.body.scrollHeight || 820;
+      const h = document.documentElement.scrollHeight || document.body.scrollHeight || 360;
       try {
         window.parent?.postMessage({ type: "frameHeight", frame: "members", height: h }, "*");
       } catch (_e) {}
     }
 
-    window.addEventListener("message", (event) => {
-      const data = event?.data;
-      if (!data) return;
-      if (data.type === "membersData" && Array.isArray(data.players)) {
-        players = data.players;
-        renderTable();
-      }
-    });
-
-    window.addEventListener("DOMContentLoaded", () => {
-      try {
-        window.parent?.postMessage({ type: "membersReady" }, "*");
-      } catch (_e) {}
-      postHeight();
-    });
+    window.addEventListener("DOMContentLoaded", postHeight);
+    window.addEventListener("resize", postHeight);
   </script>
 </body>
 </html>
