@@ -17,7 +17,7 @@
       --down: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 0; }
+    body { background: var(--bg); color: var(--text); padding: 0; overflow: hidden; }
     .wrap { max-width: 1120px; margin: 0 auto; }
 
     .header-card {
@@ -54,7 +54,6 @@
     }
     .header-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
-    /* 3 spotlight categories side-by-side */
     .spotlight-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -153,8 +152,13 @@
   </div>
 
   <script>
+    let lastPostedHeight = 0;
+
     function postHeight() {
-      const h = document.documentElement.scrollHeight || document.body.scrollHeight || 520;
+      const wrap = document.querySelector(".wrap");
+      const h = Math.ceil((wrap ? wrap.getBoundingClientRect().height : 0) || 0);
+      if (!h || Math.abs(h - lastPostedHeight) < 4) return;
+      lastPostedHeight = h;
       try {
         window.parent?.postMessage({ type: "frameHeight", frame: "members", height: h }, "*");
       } catch (_e) {}
@@ -165,9 +169,16 @@
         window.parent?.postMessage({ type: "membersReady" }, "*");
       } catch (_e) {}
       postHeight();
-      setTimeout(postHeight, 120);
+      setTimeout(postHeight, 150);
+
+      if (typeof ResizeObserver !== "undefined") {
+        const wrap = document.querySelector(".wrap");
+        if (wrap) {
+          const ro = new ResizeObserver(() => postHeight());
+          ro.observe(wrap);
+        }
+      }
     });
-    window.addEventListener("resize", postHeight);
   </script>
 </body>
 </html>
