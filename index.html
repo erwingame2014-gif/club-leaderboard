@@ -470,6 +470,17 @@
 
       <!-- Views -->
       <div id="view-members">
+        <div class="section-card" style="margin-bottom: 14px;">
+          <iframe
+            id="members-iframe"
+            src="./members-dashboard.html"
+            title="RELAX TOP 3 CLUB — Members Dashboard"
+            style="width: 100%; min-height: 780px; border: 0; border-radius: 12px;"
+            loading="lazy"
+            onload="syncMembersIframe(this)"
+          ></iframe>
+        </div>
+
         <div class="members-controls">
           <div class="members-controls-top">
             <div class="members-search-wrap">
@@ -2877,3 +2888,4 @@
   </script>
 </body>
 </html>
+
