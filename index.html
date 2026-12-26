@@ -475,7 +475,7 @@
             id="members-iframe"
             src="./members-dashboard.html"
             title="RELAX TOP 3 CLUB — Members Dashboard"
-            style="width: 100%; min-height: 780px; border: 0; border-radius: 12px;"
+            style="width: 100%; min-height: 480px; border: 0; border-radius: 12px;"
             loading="lazy"
             onload="syncMembersIframe(this)"
           ></iframe>
@@ -2721,7 +2721,7 @@
       } else if (data.type === "frameHeight" && data.frame && Number.isFinite(Number(data.height))) {
         const frame = document.getElementById(FRAME_IDS[data.frame]);
         if (frame) {
-          const minH = data.frame === "members" ? 240 : 640;
+          const minH = data.frame === "members" ? 200 : 640;
           frame.style.height = `${Math.max(minH, Number(data.height) + 16)}px`;
         }
       } else if (data.type === "prevEventStats") {
@@ -2888,4 +2888,3 @@
   </script>
 </body>
 </html>
-
